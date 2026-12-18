@@ -1,0 +1,52 @@
+# Checks: checks the code of AggioCad on each push, with the shared workflows of Aggio Labs
+# (Aggio-Labs/.github: the latest linters, the settings of .github/linters, of which ours are
+# copies) and the checks of this repository (Installer/Check, BuildDocs.py --check), so a file
+# that breaks a convention shows on the branch before it is merged (see "Checks to run" in
+# AGENTS.md). Markdown has its own workflow (markdown.yml); the C# is checked by the build of
+# each plugin (core.yml, lineweights.yml...).
+name: Checks
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  files:
+    uses: Aggio-Labs/.github/.github/workflows/files.yml@main
+
+  python:
+    uses: Aggio-Labs/.github/.github/workflows/python.yml@main
+    with:
+      # Ruff skips the hidden .vscode folder unless it is named.
+      paths: . .vscode/lmsnippets.py
+
+  html:
+    uses: Aggio-Labs/.github/.github/workflows/html.yml@main
+    with:
+      # The pages of the LeeMac module are left out in .htmlvalidateignore until they are clean.
+      paths: Contents
+
+  css:
+    uses: Aggio-Labs/.github/.github/workflows/css.yml@main
+
+  powershell:
+    uses: Aggio-Labs/.github/.github/workflows/powershell.yml@main
+    with:
+      path: Installer
+
+  aggiocad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check the crossings between the host and the modules
+        run: python3 Installer/Check/Boundary.py
+
+      - name: Check the AutoLISP code
+        run: python3 Installer/Check/Lisp.py
+
+      - name: Check that the docs pages and their lists are up to date
+        run: python3 Installer/Docs/BuildDocs.py --check

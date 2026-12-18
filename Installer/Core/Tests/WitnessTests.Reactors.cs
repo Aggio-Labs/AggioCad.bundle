@@ -32,31 +32,54 @@ namespace AggioCad.Core.Tests
 {
     public partial class WitnessTests
     {
-        static readonly string[] Ints =
+        private static readonly string[] Ints =
         {
             "99999999999", "-99999999999", "2147483647", "2147483648", "-2147483648", " +7x", "0x1A", "12abc", "  -0012",
             "1000", "999", "05", "+0"
         };
-        static readonly int[] Acis = { 0, 1, 5, 7, 10, 25, 99, 200, 205, 249, 255 };
-        static readonly string[] Froms = { null, "E", "D", "N" };
-        static readonly string[] Bases = { "A-DETL-THIN", "A-WALL-FULL", "A-ANNO" };
-        static readonly string[] Langs = { "en", "fr", "es" };
 
-        // The rows of In\<name>.csv, n cells each (no rows when it is missing):
-        static List<string[]> InRows(string name, int n, Encoding enc) =>
+        private static readonly int[] Acis = { 0, 1, 5, 7, 10, 25, 99, 200, 205, 249, 255 };
+        private static readonly string[] Froms = { null, "E", "D", "N" };
+        private static readonly string[] Bases = { "A-DETL-THIN", "A-WALL-FULL", "A-ANNO" };
+        private static readonly string[] Langs = { "en", "fr", "es" };
+
+        [Fact]
+        public void TheReactorsReadWhatTheLispReads()
+        {
+            var file = Path.Combine(LispDir, "Reactors.txt");
+            if (!File.Exists(file))
+            {
+                // (not taken yet: the C# run all the same, so it never fails on a file of In)
+                Assert.NotEmpty(Reactors(CodePage(null), 1));
+                return;
+            }
+
+            var lisp = ReadLines(file);
+            var ext = lisp.Select(l => l.Split(Us)).FirstOrDefault(c => c[0] == "extnames");
+            Same("Reactors", lisp, Reactors(CodePage(Info()["codepage"]), ext != null ? int.Parse(ext[1], CultureInfo.InvariantCulture) : 1));
+        }
+
+        /// <summary>
+        /// The rows of In\&lt;name&gt;.csv, n cells each (no rows when it is missing):
+        /// </summary>
+        private static List<string[]> InRows(string name, int n, Encoding enc) =>
             new Bundle(Path.Combine(In, "none"), ",", enc, null).Rows(Path.Combine(In, name + ".csv"), n);
 
-        static List<string> InCol(string name, Encoding enc) => InRows(name, 1, enc).Select(r => r[0]).ToList();
+        private static List<string> InCol(string name, Encoding enc) => InRows(name, 1, enc).Select(r => r[0]).ToList();
 
-        // The names of In\<pre>-*.csv, then "missing" (wt:infiles):
-        static List<string> InFiles(string pre) =>
+        /// <summary>
+        /// The names of In\&lt;pre&gt;-*.csv, then "missing" (wt:infiles):
+        /// </summary>
+        private static List<string> InFiles(string pre) =>
             Directory.GetFiles(In, pre + "-*.csv").Select(f => Path.GetFileNameWithoutExtension(f).Substring(pre.Length + 1))
                      .OrderBy(x => x, StringComparer.Ordinal).Concat(new[] { "missing" }).ToList();
 
-        static string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        private static string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-        // The lines of Reactors.txt, as wt:reactors writes them:
-        static List<string> Reactors(Encoding enc, int extnames)
+        /// <summary>
+        /// The lines of Reactors.txt, as wt:reactors writes them:
+        /// </summary>
+        private static List<string> Reactors(Encoding enc, int extnames)
         {
             var o = new Out();
             var names = Names(enc);
@@ -95,38 +118,59 @@ namespace AggioCad.Core.Tests
                 foreach (var r in keys) o.Put(Line(new[] { r[0], I(LayerKeys.Lw(r)) }));
                 o.Sec("lk indrawing " + n);
                 foreach (bool auto in new[] { false, true })
+                {
                     foreach (var pha in new[] { null, "E", "N", "D" })
+                    {
                         foreach (var r in keys)
                             o.Put(Line(new[] { Cell(auto), Cell(pha) }.Concat(LayerKeys.InDrawing(r, auto, pha))));
+                    }
+                }
+
                 o.Sec("lk layer " + n);
                 foreach (var l in lays.Concat(keys.Select(r => r[1])))
                 {
                     var kc = LayerKeys.KeepColor(keys, l);
                     o.Put(Line(new[] { l, kc.HasValue ? I(kc.Value) : null }.Concat(LayerKeys.OfLayer(keys, l) ?? new string[0])));
                 }
+
                 o.Rows("lk phased " + n, new[] { LayerKeys.Phased(keys) });
             }
+
             foreach (var n in InFiles("ObjectLayerKeys"))
                 o.Rows("olk read " + n, ObjectKeys.Of(InRows("ObjectLayerKeys-" + n, 2, enc)));
             o.Sec("olk kind");
             foreach (var typ in typs)
+            {
                 foreach (var cmd in cmds)
                     o.Put(Line(new[] { typ, cmd, ObjectKeys.Kind(typ, cmd)?[0] }));
+            }
+
             foreach (var n in InFiles("Phase"))
+            {
                 foreach (var lang in Langs)
                     o.Rows("ph list " + n + " " + lang, Phases.List(Path.Combine(In, "Phase-" + n + ".csv"), lang));
+            }
+
             var codes = Phases.Defaults.ToList();
             o.Sec("ph of");
             foreach (var l in lays) o.Put(Line(new[] { l, Phases.Of(l, codes), Phases.Base(l, codes) }));
             o.Sec("ph target");
             foreach (var l in lays)
+            {
                 foreach (var c in new[] { "E", "N", "D" })
                     o.Put(Line(new[] { l, c, Phases.Target(l, c, codes, Bases) }));
+            }
+
             o.Sec("ph color");
             foreach (var a in Acis)
+            {
                 foreach (var f in Froms)
+                {
                     foreach (var to in Froms)
                         o.Put(Line(new[] { I(a), f, to, I(Phases.Color(a, f, to)) }));
+                }
+            }
+
             o.Sec("do orderp");
             foreach (var s in Nums.Concat(Ints)) o.Put(Line(new[] { s, Cell(DrawOrder.OrderP(s)) }));
             foreach (var n in InFiles("DrawOrder"))
@@ -135,25 +179,13 @@ namespace AggioCad.Core.Tests
                 o.Rows("do parse " + n, rules.Select(r => r.Cells()));
                 o.Sec("do rule " + n);
                 foreach (var l in lays)
+                {
                     foreach (var typ in typs)
                         o.Put(Line(new[] { l, typ, I(DrawOrder.LevelOf(l, typ, rules)), DrawOrder.RuleOf(Lisp.StrCase(l), typ, rules)?.Name }));
+                }
             }
-            return o.Lines;
-        }
 
-        [Fact]
-        public void TheReactorsReadWhatTheLispReads()
-        {
-            var file = Path.Combine(LispDir, "Reactors.txt");
-            if (!File.Exists(file))
-            {
-                // (not taken yet: the C# run all the same, so it never fails on a file of In)
-                Assert.NotEmpty(Reactors(CodePage(null), 1));
-                return;
-            }
-            var lisp = ReadLines(file);
-            var ext = lisp.Select(l => l.Split(Us)).FirstOrDefault(c => c[0] == "extnames");
-            Same("Reactors", lisp, Reactors(CodePage(Info()["codepage"]), ext != null ? int.Parse(ext[1], CultureInfo.InvariantCulture) : 1));
+            return o.Lines;
         }
     }
 }

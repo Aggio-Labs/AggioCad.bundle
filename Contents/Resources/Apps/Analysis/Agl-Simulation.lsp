@@ -35,34 +35,30 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Simulation
-;; Opens a window to pick the simulation zone of a 2D detail, edit the climates, place the climate zones, check the detail and simulate the heat through it.
-
+;;; Simulation
+;;; Opens a window to pick the simulation zone of a 2D detail, edit the climates, place the climate zones, check the detail and simulate the heat through it.
 (defun c:Agl-Simulation ()
   (Agl:SimulationDialog)
   (princ)
 )
 
-;; Simulation Zone
-;; Draws the simulation zone of a 2D detail (a rectangle) or makes a closed polyline picked into one.
-
+;;; Simulation Zone
+;;; Draws the simulation zone of a 2D detail (a rectangle) or makes a closed polyline picked into one.
 (defun c:Pst-SimulationZone (/ e)
   (if (setq e (Agl:SimZoneNew)) (setq *sim:zone* e))
   (princ)
 )
 
-;; Simulation Climate
-;; Draws a climate zone (Interior, Exterior...) over the air on one side of a 2D detail, or makes a closed polyline picked into one.
-
+;;; Simulation Climate
+;;; Draws a climate zone (Interior, Exterior...) over the air on one side of a 2D detail, or makes a closed polyline picked into one.
 (defun c:Pst-SimulationClimate (/ rows i)
   (setq rows (Agl:SimClimates))
   (if (setq i (Agl:SimClimateAsk rows)) (Agl:SimClimateNew (nth i rows)))
   (princ)
 )
 
-;; Simulation Check
-;; Reads the detail of a simulation zone and shows its grid and its problems over the drawing: hatches without a material, materials without data, holes.
-
+;;; Simulation Check
+;;; Reads the detail of a simulation zone and shows its grid and its problems over the drawing: hatches without a material, materials without data, holes.
 (defun c:Pst-SimulationCheck (/ z)
   (if (setq z (Agl:SimZonePick T))
     (progn (setq *sim:zone* z) (Agl:SimCheck z))
@@ -70,9 +66,8 @@
   (princ)
 )
 
-;; Simulation Play
-;; Solves the heat and the vapour through the detail of a simulation zone and shows its temperatures over the drawing, the dew point, the coldest interior surface and where vapour condenses.
-
+;;; Simulation Play
+;;; Solves the heat and the vapour through the detail of a simulation zone and shows its temperatures over the drawing, the dew point, the coldest interior surface and where vapour condenses.
 (defun c:Pst-SimulationPlay (/ z)
   (if (setq z (Agl:SimZonePick T))
     (progn (setq *sim:zone* z) (Agl:SimPlay z T))
@@ -80,9 +75,8 @@
   (princ)
 )
 
-;; Simulation Monthly
-;; Adds up month by month the water that condenses inside the detail of a simulation zone and dries out of it (the monthly balance of ISO 13788), from the climates of each month.
-
+;;; Simulation Monthly
+;;; Adds up month by month the water that condenses inside the detail of a simulation zone and dries out of it (the monthly balance of ISO 13788), from the climates of each month.
 (defun c:Pst-SimulationMonthly (/ z)
   (if (setq z (Agl:SimZonePick T))
     (progn (setq *sim:zone* z) (Agl:SimMonthly z T))
@@ -90,33 +84,29 @@
   (princ)
 )
 
-;; Simulation Probe
-;; Gives the temperature, the relative humidity and the material at the points picked in the detail of the last simulation.
-
+;;; Simulation Probe
+;;; Gives the temperature, the relative humidity and the material at the points picked in the detail of the last simulation.
 (defun c:Pst-SimulationProbe ()
   (Agl:SimProbe)
   (princ)
 )
 
-;; Simulation Keep
-;; Adds the result of the last simulation to the drawing, to print it: its isotherms, the dew point line and a hatch where vapour condenses, on their layer keys.
-
+;;; Simulation Keep
+;;; Adds the result of the last simulation to the drawing, to print it: its isotherms, the dew point line and a hatch where vapour condenses, on their layer keys.
 (defun c:Pst-SimulationKeep ()
   (Agl:SimKeep)
   (princ)
 )
 
-;; Simulation Report
-;; Writes a text report of the last simulation: the zone, the climates, the materials and their data, the results and the methods.
-
+;;; Simulation Report
+;;; Writes a text report of the last simulation: the zone, the climates, the materials and their data, the results and the methods.
 (defun c:Pst-SimulationReport ()
   (Agl:SimReportWrite)
   (princ)
 )
 
-;; Simulation Clear
-;; Clears what the simulation shows over the drawing.
-
+;;; Simulation Clear
+;;; Clears what the simulation shows over the drawing.
 (defun c:Pst-SimulationClear ()
   (if Agl:SimulationClear (Agl:SimulationClear))
   (princ)
@@ -135,8 +125,10 @@
                       )
 )
 
-;;  The columns of the values of a climate (2 to 29), and a row r padded to all of them:
+;;  The columns of the values of a climate (2 to 29):
 (setq *sim:climcols* '(2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29))
+
+;;;  Return the row r padded with empty cells to the 30 cells of a climate.
 (defun Agl:SimPad (r)
   (while (< (length r) 30) (setq r (append r (list ""))))
   r
@@ -159,11 +151,12 @@
 ;;  The imperial factors of the values shown (a temperature in F is C x 1.8 + 32), by column:
 (setq *sim:climdata* (append '((2 . T) (4 . 5.678263) (5 . 5.678263)) (mapcar '(lambda (c) (cons c T)) '(6 7 8 9 10 11 12 13 14 15 16 17))))
 
+;;;  Return the climates file of the host (its user copy is read and written, see Agl:UserFile).
 (defun Agl:SimClimFile ()
   (strcat *agl:res "\\Climates.csv")
 )
 
-;;  The climates (rows of *sim:climhead*), the defaults when the file has none:
+;;;  The climates (rows of *sim:climhead*), the defaults when the file has none:
 (defun Agl:SimClimates (/ f rows)
   (if (findfile (setq f (Agl:UserFile (Agl:SimClimFile))))
     (setq rows (vl-remove-if '(lambda (r) (= "" (car r))) (Agl:CsvRead f 30)))
@@ -171,17 +164,17 @@
   (cond (rows) (*sim:climdefs*))
 )
 
-;;  Save the climates rows; T when saved:
+;;;  Save the climates rows; T when saved:
 (defun Agl:SimClimatesWrite (rows)
   (Agl:CsvWrite (cons *sim:climhead* rows) (Agl:UserFileW (Agl:SimClimFile)))
 )
 
-;;  A number of a text (a decimal comma read as a point), nil for an empty text:
+;;;  A number of a text (a decimal comma read as a point), nil for an empty text:
 (defun Agl:SimNum (s)
   (if (and s (/= "" (setq s (vl-string-trim " " s)))) (distof (vl-string-translate "," "." s) 2))
 )
 
-;;  The value v of the column c of a climate (SI) as it is shown, and back (imp: imperial):
+;;;  The value v of the column c of a climate (SI) as it is shown, and back (imp: imperial):
 (defun Agl:SimShown (v c imp / x f)
   (cond
     ((not (setq x (Agl:SimNum v))) "")
@@ -190,6 +183,9 @@
     ((Remote>>Agl:MaterialNumP (* x f) 4))
   )
 )
+
+;;;  The inverse of Agl:SimShown: return the value v of column c as it is stored (SI), from v as
+;;;  shown (imp T: in imperial units), "" when v is not a number.
 (defun Agl:SimStored (v c imp / x f)
   (cond
     ((not (setq x (Agl:SimNum v))) "")
@@ -199,10 +195,10 @@
   )
 )
 
-;;  The row of the window of a climate r: id name, its values as shown (temperature humidity
-;;  rs rscond, the temperatures of the months, their humidities: the columns 2 to 29), then the
-;;  values of the file (30 to 57) and those shown (58 to 85), so a value shown and not changed
-;;  is saved as it was, never rounded by opening the window:
+;;;  The row of the window of a climate r: id name, its values as shown (temperature humidity
+;;;  rs rscond, the temperatures of the months, their humidities: the columns 2 to 29), then the
+;;;  values of the file (30 to 57) and those shown (58 to 85), so a value shown and not changed
+;;;  is saved as it was, never rounded by opening the window:
 (defun Agl:SimClimRow (r imp / shown)
   (setq r     (Agl:SimPad r)
         shown (mapcar '(lambda (c) (Agl:SimShown (nth c r) c imp)) *sim:climcols*)
@@ -210,8 +206,8 @@
   (append (list (car r) (cadr r)) shown (mapcar '(lambda (c) (nth c r)) *sim:climcols*) shown)
 )
 
-;;  The climate of a row of the window w (see Agl:SimClimRow), its id made from its name when
-;;  it is new (cl-<name without spaces>, unique among used):
+;;;  The climate of a row of the window w (see Agl:SimClimRow), its id made from its name when
+;;;  it is new (cl-<name without spaces>, unique among used):
 (defun Agl:SimClimOf (w imp used / id k base)
   (setq id (car w))
   (if (= "" id)
@@ -233,7 +229,7 @@
   )
 )
 
-;;  The climates of the rows of the window rows (see Agl:SimClimOf):
+;;;  The climates of the rows of the window rows (see Agl:SimClimOf):
 (defun Agl:SimClimsOf (rows imp / used res r)
   (setq used (mapcar 'strcase (vl-remove "" (mapcar 'car rows))))
   (foreach w rows
@@ -247,7 +243,7 @@
   (reverse res)
 )
 
-;;  The index of a climate of rows asked on the command line (nil: none):
+;;;  The index of a climate of rows asked on the command line (nil: none):
 (defun Agl:SimClimateAsk (rows / i n)
   (setq i 0)
   (princ "\nClimates:")
@@ -275,22 +271,23 @@
       *sim:grids*   '(("Coarse" 0.010) ("Medium" 0.005) ("Fine" 0.002))
 )
 
-;;  The value of the role of the entity e ("" when it has none, upper case):
+;;;  The value of the role of the entity e ("" when it has none, upper case):
 (defun Agl:SimRole (e)
   (strcase (cond ((and e (entget e) (Remote>>Agl:MaterialTag e "Role"))) ("")))
 )
 
+;;;  T when the entity e is a simulation zone (its Role tag).
 (defun Agl:SimZone-p (e)
   (= "SIMULATIONZONE" (Agl:SimRole e))
 )
 
-;;  The grid of the zone z ("Medium" when it has none or one not known):
+;;;  The grid of the zone z ("Medium" when it has none or one not known):
 (defun Agl:SimZoneGrid (z / g)
   (setq g (Remote>>Agl:MaterialTag z "Grid"))
   (cond ((and g (assoc g *sim:grids*)) g) ("Medium"))
 )
 
-;;  The simulation zones of the drawing (enames):
+;;;  The simulation zones of the drawing (enames):
 (defun Agl:SimZones (/ ss i e res)
   (if (setq ss (ssget "_X" (list (list -3 (list *mt:apps*)))))
     (progn
@@ -306,8 +303,8 @@
   res
 )
 
-;;  The zone to work on: the one of the session when it still exists, else the only one of the
-;;  drawing, else nil:
+;;;  The zone to work on: the one of the session when it still exists, else the only one of the
+;;;  drawing, else nil:
 (defun Agl:SimZoneCurrent (/ zs)
   (cond
     ((and *sim:zone* (entget *sim:zone*) (Agl:SimZone-p *sim:zone*)) *sim:zone*)
@@ -315,7 +312,7 @@
   )
 )
 
-;;  A simulation zone picked (Enter: the current one when cur is T), nil when none:
+;;;  A simulation zone picked (Enter: the current one when cur is T), nil when none:
 (defun Agl:SimZonePick (cur / z e)
   (setq z (if cur (Agl:SimZoneCurrent)))
   (while
@@ -330,8 +327,8 @@
   z
 )
 
-;;  A closed outline asked on the command line: a rectangle by two corners, or a closed
-;;  polyline picked (Pick). Returns (ename . drawn) (drawn: T when it was drawn), nil: none:
+;;;  A closed outline asked on the command line: a rectangle by two corners, or a closed
+;;;  polyline picked (Pick). Returns (ename . drawn) (drawn: T when it was drawn), nil: none:
 (defun Agl:SimOutline (what / p q e res)
   (initget "Pick")
   (setq p (getpoint (strcat "\nFirst corner of the " what " or [Pick]: ")))
@@ -367,8 +364,8 @@
   res
 )
 
-;;  A new simulation zone (see Agl:SimOutline), on the layer of its layer key when it is
-;;  drawn, its grid kept (Medium for a new one). Returns its ename, nil when none:
+;;;  A new simulation zone (see Agl:SimOutline), on the layer of its layer key when it is
+;;;  drawn, its grid kept (Medium for a new one). Returns its ename, nil when none:
 (defun Agl:SimZoneNew (/ o)
   (if (setq o (Agl:SimOutline "simulation zone"))
     (progn
@@ -381,8 +378,8 @@
   )
 )
 
-;;  A new climate zone of the climate row r (see Agl:SimOutline), on the layer of its layer key
-;;  when it is drawn, red for Interior and blue for Exterior:
+;;;  A new climate zone of the climate row r (see Agl:SimOutline), on the layer of its layer key
+;;;  when it is drawn, red for Interior and blue for Exterior:
 (defun Agl:SimClimateNew (r / o)
   (if (setq o (Agl:SimOutline (strcat (cadr r) " climate zone")))
     (progn
@@ -403,7 +400,7 @@
   )
 )
 
-;;  The size of the zone z, in the units of the drawing ("600 x 400"):
+;;;  The size of the zone z, in the units of the drawing ("600 x 400"):
 (defun Agl:SimZoneSize (z / mn mx)
   (vla-GetBoundingBox (vlax-ename->vla-object z) 'mn 'mx)
   (setq mn (vlax-safearray->list mn)
@@ -414,10 +411,10 @@
 
 ;;-------------------------=={ Check }==------------------------;;
 
-;;  The materials for the plugin: (known data table names), the ids of every material, of
-;;  those that have a thermal conductivity or a fixed thermal resistance (columns 5 and 7),
-;;  their texts "id|conductivity|resistance|permeability|permeance" (SI, columns 5, 7, 8 and 9)
-;;  and ((id . name) ...) of every material:
+;;;  The materials for the plugin: (known data table names), the ids of every material, of
+;;;  those that have a thermal conductivity or a fixed thermal resistance (columns 5 and 7),
+;;;  their texts "id|conductivity|resistance|permeability|permeance" (SI, columns 5, 7, 8 and 9)
+;;;  and ((id . name) ...) of every material:
 (defun Agl:SimMaterials (/ ms data)
   (setq ms   (cadr (Remote>>Agl:MaterialBoth))
         data (vl-remove-if-not '(lambda (m) (or (Agl:SimNum (nth 5 m)) (Agl:SimNum (nth 7 m)))) ms)
@@ -434,12 +431,12 @@
   )
 )
 
-;;  A value of a file as a number in text for the plugin ("" when empty):
+;;;  A value of a file as a number in text for the plugin ("" when empty):
 (defun Agl:SimText (v / x)
   (if (setq x (Agl:SimNum v)) (rtos x 2 8) "")
 )
 
-;;  The climates for the plugin: "id|temperature|humidity|rs|rscondensation" (SI):
+;;;  The climates for the plugin: "id|temperature|humidity|rs|rscondensation" (SI):
 (defun Agl:SimClimTexts (rows)
   (mapcar '(lambda (r) (strcat (car r) "|" (Agl:SimText (nth 2 r)) "|" (Agl:SimText (nth 3 r)) "|"
                                (Agl:SimText (nth 4 r)) "|" (Agl:SimText (nth 5 r))
@@ -449,8 +446,8 @@
   )
 )
 
-;;  The months of the climates for the plugin: "id|t1|...|t12|rh1|...|rh12" (SI), for the
-;;  climates with a month typed:
+;;;  The months of the climates for the plugin: "id|t1|...|t12|rh1|...|rh12" (SI), for the
+;;;  climates with a month typed:
 (defun Agl:SimMonthTexts (rows / v)
   (vl-remove nil
     (mapcar '(lambda (r)
@@ -462,8 +459,8 @@
   )
 )
 
-;;  The climates of the zone (their ids, item 13 of a check r) that have no temperature, by
-;;  their names:
+;;;  The climates of the zone (their ids, item 13 of a check r) that have no temperature, by
+;;;  their names:
 (defun Agl:SimNoTemp (r rows / c res)
   (foreach id (nth 13 r)
     (if (and (setq c (assoc id rows)) (not (Agl:SimNum (nth 2 c)))) (setq res (cons (cadr c) res)))
@@ -471,13 +468,13 @@
   (reverse res)
 )
 
-;;  n things, their noun one or many:
+;;;  n things, their noun one or many:
 (defun Agl:SimCount (n one many)
   (strcat (itoa n) " " (if (= 1 n) one many))
 )
 
-;;  What the check of a zone found (the result of Agl:SimulationRead, see Plugin.cs), a line per
-;;  item, the problems first; and whether it found one: (text problems-p):
+;;;  What the check of a zone found (the result of Agl:SimulationRead, see Plugin.cs), a line per
+;;;  item, the problems first; and whether it found one: (text problems-p):
 (defun Agl:SimReport (r grid notemp / n bad lines)
   (cond
     ((not r) (list "The zone could not be read." T))
@@ -510,8 +507,8 @@
   )
 )
 
-;;  Check the zone z: read its detail, show its grid and its problems over the drawing (the
-;;  plugin), and say what was found. Returns the text of the report (kept for the window):
+;;;  Check the zone z: read its detail, show its grid and its problems over the drawing (the
+;;;  plugin), and say what was found. Returns the text of the report (kept for the window):
 (defun Agl:SimCheck (z / grid m res rep)
   (cond
     ((not Agl:SimulationRead)
@@ -537,7 +534,7 @@
 
 ;;-------------------------=={ Play }==------------------------;;
 
-;;  A temperature deg (C) as it is shown in the drawing ("-12.3 C", "9.9 F"):
+;;;  A temperature deg (C) as it is shown in the drawing ("-12.3 C", "9.9 F"):
 (defun Agl:SimDeg (deg imp)
   (if imp
     (strcat (Remote>>Agl:MaterialNumP (+ 32.0 (* 1.8 deg)) 1) " F")
@@ -545,22 +542,22 @@
   )
 )
 
-;;  The value of the key k of a result (nil when not known):
+;;;  The value of the key k of a result (nil when not known):
 (defun Agl:SimGet (k res) (cdr (assoc k res)))
 
-;;  The name of a climate id (its id when it is not a climate of the file):
+;;;  The name of a climate id (its id when it is not a climate of the file):
 (defun Agl:SimClimName (id rows / r)
   (if (setq r (assoc id rows)) (cadr r) id)
 )
 
-;;  The names of the material ids lst, divided by commas:
+;;;  The names of the material ids lst, divided by commas:
 (defun Agl:SimNames (lst names)
   (Agl:LM:lst->str (mapcar '(lambda (id) (cond ((cdr (assoc id names))) (id))) lst) ", ")
 )
 
-;;  What the vapour of a run res tells, a line (nil when it says nothing): where it condenses
-;;  inside the detail and how much, per metre (imperial: per foot) of its depth, or why it was
-;;  not computed:
+;;;  What the vapour of a run res tells, a line (nil when it says nothing): where it condenses
+;;;  inside the detail and how much, per metre (imperial: per foot) of its depth, or why it was
+;;;  not computed:
 (defun Agl:SimVapour (res rows names imp / v)
   (cond
     ((Agl:SimGet "Vapour" res)
@@ -592,7 +589,7 @@
   )
 )
 
-;;  What a run found (res, see Plugin.cs), a line per value, in the units of the drawing:
+;;;  What a run found (res, see Plugin.cs), a line per value, in the units of the drawing:
 (defun Agl:SimResult (res rows names imp / v lines dew)
   (setq dew (Agl:SimGet "Dew" res))
   (foreach x
@@ -643,9 +640,9 @@
   (Agl:LM:lst->str (reverse lines) "\n")
 )
 
-;;  Solve the zone z and show its temperatures (the plugin); say what was found. With ask, the
-;;  command line then offers to probe the detail, open the window or clear it. Returns the text
-;;  of the report (kept for the window):
+;;;  Solve the zone z and show its temperatures (the plugin); say what was found. With ask, the
+;;;  command line then offers to probe the detail, open the window or clear it. Returns the text
+;;;  of the report (kept for the window):
 (defun Agl:SimPlay (z ask / grid m rows imp res rep notemp)
   (setq imp (Remote>>Agl:MaterialImperial-p))
   (cond
@@ -690,14 +687,14 @@
 
 ;;-------------------------=={ Monthly Balance }==------------------------;;
 
-;;  A water w (g per metre of the depth of the detail) as it is shown (imperial: per foot):
+;;;  A water w (g per metre of the depth of the detail) as it is shown (imperial: per foot):
 (defun Agl:SimWater (w imp)
   (strcat (Remote>>Agl:MaterialSig (* w (if imp 0.3048 1.0))) (if imp " g/ft" " g/m"))
 )
 
-;;  What the monthly balance of a run res tells, a line per value (see Agl:SimulationMonthly
-;;  of Plugin.cs): the water, whether it dries out, a line per month, then the heat of the
-;;  month shown:
+;;;  What the monthly balance of a run res tells, a line per value (see Agl:SimulationMonthly
+;;;  of Plugin.cs): the water, whether it dries out, a line per month, then the heat of the
+;;;  month shown:
 (defun Agl:SimMonthResult (res rows names imp / v lines len)
   (setq len (Agl:SimGet "Length" res))
   (if (= 0 (cond ((Agl:SimGet "Start" res)) (0)))
@@ -756,7 +753,7 @@
   )
 )
 
-;;  What the monthly balance needs that it did not have (a run res without Monthly):
+;;;  What the monthly balance needs that it did not have (a run res without Monthly):
 (defun Agl:SimMonthMissing (res rows names / v lines)
   (if (Agl:SimGet "NoMonths" res)
     (setq lines (list "No climate of the zone has its months: type them with the open button of Months in the Simulation window"))
@@ -778,9 +775,9 @@
   (strcat "The monthly balance needs:\n" (Agl:LM:lst->str (reverse lines) "\n"))
 )
 
-;;  The monthly balance of the zone z (the plugin): solve each month, show the month that holds
-;;  the most water, say what was found. With ask, the command line then offers to probe the
-;;  detail, keep it, report it... Returns the text of the report (kept for the window):
+;;;  The monthly balance of the zone z (the plugin): solve each month, show the month that holds
+;;;  the most water, say what was found. With ask, the command line then offers to probe the
+;;;  detail, keep it, report it... Returns the text of the report (kept for the window):
 (defun Agl:SimMonthly (z ask / grid m rows imp res rep notemp r)
   (setq imp (Remote>>Agl:MaterialImperial-p))
   (cond
@@ -830,8 +827,8 @@
   rep
 )
 
-;;  After a run: probe the detail, show its humidity or its temperatures, open the window or
-;;  clear what is shown, until Enter (Humidity only when its vapour was computed: vap):
+;;;  After a run: probe the detail, show its humidity or its temperatures, open the window or
+;;;  clear what is shown, until Enter (Humidity only when its vapour was computed: vap):
 (defun Agl:SimAfter (vap / k)
   (while
     (progn
@@ -854,8 +851,8 @@
   )
 )
 
-;;  The temperature, the material and, with the vapour, the relative humidity at the points
-;;  picked, until Enter (the last run):
+;;;  The temperature, the material and, with the vapour, the relative humidity at the points
+;;;  picked, until Enter (the last run):
 (defun Agl:SimProbe (/ imp names rows p r)
   (setq imp   (Remote>>Agl:MaterialImperial-p)
         names (cadddr (Agl:SimMaterials))
@@ -890,10 +887,10 @@
 ;;  the session:
 (setq *sim:step* nil)
 
-;;  Add the last run of the drawing to it (Agl:SimulationKeep): the isotherms every interval
-;;  asked, the dew point line and the hatch of the condensation, each on its layer key, the
-;;  texts 2.5 mm high on paper and the hatch lines 3 mm apart at the drawing scale (CANNOSCALE),
-;;  in one undo:
+;;;  Add the last run of the drawing to it (Agl:SimulationKeep): the isotherms every interval
+;;;  asked, the dew point line and the hatch of the condensation, each on its layer key, the
+;;;  texts 2.5 mm high on paper and the hatch lines 3 mm apart at the drawing scale (CANNOSCALE),
+;;;  in one undo:
 (defun Agl:SimKeep (/ imp st m sc res n k)
   (setq imp (Remote>>Agl:MaterialImperial-p)
         m   (Remote>>Agl:MaterialUnitMetres)
@@ -934,7 +931,7 @@
   )
 )
 
-;;  Open the file f in the program Windows opens it with:
+;;;  Open the file f in the program Windows opens it with:
 (defun Agl:SimOpen (f / sh)
   (if (setq sh (vlax-create-object "Shell.Application"))
     (progn
@@ -944,12 +941,12 @@
   )
 )
 
-;;  A value v of a file with its unit u, or nil when it is empty:
+;;;  A value v of a file with its unit u, or nil when it is empty:
 (defun Agl:SimWith (label v u / x)
   (if (setq x (Agl:SimNum v)) (strcat label " " (Remote>>Agl:MaterialSig x) " " u))
 )
 
-;;  The lines of the report of the last run (*sim:lastrun*: zone grid res rows materials text):
+;;;  The lines of the report of the last run (*sim:lastrun*: zone grid res rows materials text):
 (defun Agl:SimReportLines (run / z grid res chk rows m names mats imp lines c d)
   (setq z     (nth 0 run)
         grid  (nth 1 run)
@@ -1059,7 +1056,7 @@
   )
 )
 
-;;  The lines of a text divided by new lines:
+;;;  The lines of a text divided by new lines:
 (defun Agl:SimLines (s / i res)
   (while (setq i (vl-string-search "\n" s))
     (setq res (cons (substr s 1 i) res)
@@ -1069,8 +1066,8 @@
   (reverse (cons s res))
 )
 
-;;  Write the report of the last run to a text file picked (beside the drawing by default),
-;;  then open it:
+;;;  Write the report of the last run to a text file picked (beside the drawing by default),
+;;;  then open it:
 (defun Agl:SimReportWrite (/ f h)
   (cond
     ((not *sim:lastrun*) (princ "\nNo simulation to report: run Play first."))
@@ -1095,9 +1092,9 @@
 
 ;;-------------------------=={ Window }==------------------------;;
 
-;;  The Simulation window (Res\Agl-Simulation.xaml): the zone, its grid, the climates and the
-;;  last check or run. Its buttons that act on the drawing close it with their number, and it is shown
-;;  again on the values it gave back (the climates edited are kept until OK or Cancel):
+;;;  The Simulation window (Res\Agl-Simulation.xaml): the zone, its grid, the climates and the
+;;;  last check or run. Its buttons that act on the drawing close it with their number, and it is shown
+;;;  again on the values it gave back (the climates edited are kept until OK or Cancel):
 (defun Agl:SimulationDialog (/ imp rows z go res code sel names gi climates)
   (setq imp  (Remote>>Agl:MaterialImperial-p)
         rows (mapcar '(lambda (r) (Agl:SimClimRow r imp)) (Agl:SimClimates))

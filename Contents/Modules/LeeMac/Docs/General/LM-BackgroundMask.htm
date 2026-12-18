@@ -64,13 +64,13 @@
 </table>
 </div>
 <h2 id="desc">Program Description</h2>
-<p>This program allows the user to manipulate all available properties of the background mask for a selection of Multiline Text (MText), 
+<p>This program allows the user to manipulate all available properties of the background mask for a selection of Multiline Text (MText),
                 Multileader (MLeader), and Dimension objects.</p>
 <p>Upon calling the program with the syntax <span class="fixw">bmask</span>, the user is prompted to make a selection of MText,
                 MLeaders and/or Dimensions for which to alter the background mask settings.</p>
-<p>Following a valid selection, the user is presented with a dialog interface, enabling the user to toggle the use of a background 
+<p>Following a valid selection, the user is presented with a dialog interface, enabling the user to toggle the use of a background
                 mask, change the mask offset (not applicable to dimensions), and change the mask colour for all objects in the selection simultaneously.</p>
-<p>The background mask for dimensions will be applied as a dimension style override unless the settings held by the dimension style 
+<p>The background mask for dimensions will be applied as a dimension style override unless the settings held by the dimension style
                 associated with the dimension match those selected by the user.</p>
 <p>The background mask offset is only applicable to MText &amp; MLeader objects and will therefore have no effect on selected Dimensions.</p>
 <div class="cent">
@@ -130,9 +130,9 @@
 <h3>Notes on Function Arguments</h3>
 <h4>Selection [sel]</h4>
 <p>A selection set containing a set of objects for which to manipulate the background mask properties.</p>
-<p>This selection may contain multiline text (MText), multileaders (MLeaders), and/or Dimensions of any type. 
+<p>This selection may contain multiline text (MText), multileaders (MLeaders), and/or Dimensions of any type.
                 If the selection contains other objects (i.e. with object type other than those listed above), then such objects
-                will be ignored when processing the selection and will not cause the program to error. Similarly, if the 
+                will be ignored when processing the selection and will not cause the program to error. Similarly, if the
                 selection set argument is null, the program will exit without error.</p>
 <h4>Enable/Disable Background Mask [msk]</h4>
 <p>This argument controls whether the background mask should be enabled or disabled for all objects in the supplied selection.</p>
@@ -143,7 +143,7 @@
 <p>This numerical argument determines the offset of the background mask from the extents of the object, as a factor of the
                 text height.</p>
 <p>This argument accepts numerical values within the range 1-5: a value of 1.0 will result in a background mask which exactly
-                fits the boundary of the MText or MLeader object (note that this is not necessarily the boundary of the text content, 
+                fits the boundary of the MText or MLeader object (note that this is not necessarily the boundary of the text content,
                 depending on how the background mask is implemented in the host application), a factor of 1.5 extends the border by 0.5
                 times the text height etc.</p>
 <p>This argument is ignored for Dimensions, as the background mask for Dimensions does not support an offset factor.
@@ -156,11 +156,11 @@
 <p>This argument is ignored if the <span class="fixw">msk</span> argument is <span class="fixw">nil</span>.</p>
 <h4>Background Mask Colour [col]</h4>
 <p>This argument determines the colour of the background mask applied to all objects in the selection.</p>
-<p>The argument takes the form of an association list of DXF groups as returned by the 
-                <span class="fixw">acad_truecolordlg</span> function, for example: 
-                <span class="fixw">'((62 . 3))</span> or, for a true colour value: 
+<p>The argument takes the form of an association list of DXF groups as returned by the
+                <span class="fixw">acad_truecolordlg</span> function, for example:
+                <span class="fixw">'((62 . 3))</span> or, for a true colour value:
                 <span class="fixw">((62 . 102) (420 . 1697309))</span>.</p>
-<p>This argument will be ignored if <span class="fixw">msk</span> is 
+<p>This argument will be ignored if <span class="fixw">msk</span> is
                 <span class="fixw">nil</span>, or if <span class="fixw">trn</span> is non-nil.</p>
 <h2 id="maskentity">Mask Entity</h2>
 <div class="programs">
@@ -208,7 +208,7 @@
 </tr>
 </table>
 </div>
-<p>This function operates in much the same way as the above <span class="fixw">mask:maskselection</span> function, 
+<p>This function operates in much the same way as the above <span class="fixw">mask:maskselection</span> function,
                 however, accepting a single entity in place of a selection set as the first argument.</p>
 <h2 id="getselection">Get Selection</h2>
 <div class="programs">
@@ -250,7 +250,7 @@
 <p>This convenience function allows the user to obtain a selection set containing MText, MLeaders and/or Dimensions with
                 a custom selection prompt.</p>
 <h2 id="examples">Example Programs</h2>
-<p>The following custom background mask programs evaluate the above described functions in order to manipulate the 
+<p>The following custom background mask programs evaluate the above described functions in order to manipulate the
                 background mask for a single object or selection of objects, whilst bypassing the main program dialog.</p>
 <h3>Example 1</h3>
 <p>The following example will apply a transparent background mask with an offset factor of 1.5 to a selection of

@@ -28,10 +28,7 @@ namespace AggioCad.Core.Tests
 {
     public class AsmWindowTests
     {
-        static Bundle Case() =>
-            new Bundle(Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness", "In", "shows", "Contents"), ";", Encoding.Latin1, null);
-
-        static readonly Units Metric = new Units { Measurement = 1, Insunits = 4, Dimzin = 0 };
+        private static readonly Units Metric = new Units { Measurement = 1, Insunits = 4, Dimzin = 0 };
 
         [Fact]
         public void TheMaterialsAreListedByGroupThenByName()
@@ -41,6 +38,7 @@ namespace AggioCad.Core.Tests
             var l = AsmWindow.Mats(b, 0, read.Select(r => new[] { r[3], r[4], r[5] }));
             Assert.Equal(new[] { "Board", "Insulation", "Wood", "Concrete", "Air", "Masonry", "Metal", "Generic" }, l.Groups);
             Assert.Equal(new[] { "mt-Gone2", "mt-Iso", "mt-NoData" }, l.Mats.Where(m => m.Group == "Generic").Select(m => m.Id));
+
             // the framing of as-F no longer exists: listed last, marked, without group nor row:
             var gone = l.Mats.Last();
             Assert.Equal(("mt-Gone", "mt-Gone   (missing material)", "", -1), (gone.Id, gone.Name, gone.Group, gone.Row));
@@ -65,6 +63,7 @@ namespace AggioCad.Core.Tests
             var b = Case();
             var mats = AsmWindow.Mats(b, 0, Enumerable.Empty<string[]>());
             var def = AsmWindow.Def(mats.Mats, "");
+
             // 89 mm in inches, 8 decimals; Line layers off on no key:
             var e = AsmWindow.Extras(b, new Units { Measurement = 0, Insunits = 1, Dimzin = 0 }, def, "",
                                      new[] { new[] { "P:mt-ins:89::::1", "", "1~THIN", "mm" } })[0];
@@ -76,6 +75,7 @@ namespace AggioCad.Core.Tests
             Assert.Equal("Insulation", row[43]);
             Assert.Equal(new[] { "0", "" }, e.Skip(1).Take(2));
             Assert.Equal(new[] { "1", "THIN" }, e.Skip(13).Take(2));
+
             // rows the window gave back not valid stay as they were; a key for lines without one:
             var t = AsmWindow.Extras(b, Metric, def, "MED", new[] { new[] { "P\tmt-A\tx", "", "", "" } })[0];
             Assert.Equal("P\tmt-A\tx", t[0]);
@@ -89,5 +89,8 @@ namespace AggioCad.Core.Tests
             Assert.Equal(new[] { "0.00625 0", "0 0.17", "" }, d.Rsi);
             Assert.Equal(new[] { "0.8", "", "" }, d.Mass);
         }
+
+        private static Bundle Case() =>
+            new Bundle(Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness", "In", "shows", "Contents"), ";", Encoding.Latin1, null);
     }
 }

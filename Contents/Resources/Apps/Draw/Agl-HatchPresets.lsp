@@ -23,9 +23,8 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Hatch Presets
-;; Opens a dialog to create and edit the hatch presets (pattern, scale and layer key of a hatch) that the materials share.
-
+;;; Hatch Presets
+;;; Opens a dialog to create and edit the hatch presets (pattern, scale and layer key of a hatch) that the materials share.
 (defun c:Agl-HatchPresets ()
   (Remote>>Agl:Manager "HatchPresets")
   (princ)

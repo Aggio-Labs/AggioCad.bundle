@@ -45,24 +45,24 @@
 <tr class="alt"><td>Original Page</td><td><a href="https://lee-mac.com/layerdirector.html" target="_blank">lee-mac.com/layerdirector.html</a></td></tr></table>
 </div>
 <h2>Program Description</h2>
-<p>This program uses a Visual LISP Command Reactor to automatically set the current layer when a command is called, 
+<p>This program uses a Visual LISP Command Reactor to automatically set the current layer when a command is called,
                 proceeding to reset to the previous current layer when the command is completed. The target layer will also be created if it doesn't
                 already exist in the drawing.</p>
 <p>The data controlling the layer to be set when certain commands are called is tabulated at the top of the code - this may be
                 altered and expanded to suit the user's requirements.</p>
-<p>The first item of each list in the table is the name of a standard AutoCAD command or custom AutoLISP command to trigger a layer change. 
-                This command name should be the full command name, not a command alias. 
+<p>The first item of each list in the table is the name of a standard AutoCAD command or custom AutoLISP command to trigger a layer change.
+                This command name should be the full command name, not a command alias.
                 The command is <u>not</u> case-sensitive and may use wildcards.</p>
 <p>To give a few examples, <span class="fixw">"[DM]TEXT,TEXT"</span> will cue a layer change for the Text, DText and MText commands;
                 <span class="fixw">"*LEADER"</span> will cue a layer change for the Leader, QLeader and MLeader commands.</p>
-<p>The second item is the name of the layer to be set to current when the command is called. This layer will be created if not 
+<p>The second item is the name of the layer to be set to current when the command is called. This layer will be created if not
                 present in the active drawing. The remaining items are basic layer properties to be applied to layers that are created by
                 the program - the required format for these properties is described in more detail in the program source code.</p>
 <p>A 'Force Layer Properties' parameter set in the code determines whether the program will automatically modify
                 the properties of existing layers in the drawing. If enabled, the properties of existing layers will be modified to
                 match those found in the Layer Data described above.</p>
 <p>The program also offers an xref-dependent layer assignment option, which will automatically insert external references
-                on a layer matching the xref name, with an optional prefix &amp; suffix, and predefined layer properties which may be 
+                on a layer matching the xref name, with an optional prefix &amp; suffix, and predefined layer properties which may be
                 configured from the program source code.</p>
 <p>Finally, the program also enables the user to automatically configure any number of system variables when a command is invoked,
                 with the system variables reset to their original values upon completing or cancelling the active command.</p>

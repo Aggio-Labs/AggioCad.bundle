@@ -36,64 +36,36 @@ using System.Linq;
 
 namespace AggioCad.Core.Data
 {
-    // A layer of an assembly (Remote>>Agl:MaterialLayers): its kind ("P" a material, "S" a space
-    // and "L" a line of an older file), its material (or layer key of a line), its thickness;
-    // for P: the key of its hatch (upper case, "" for that of its material), its band settings
-    // (14 values, null for none), its border (12 values, null), "1" when it is load-bearing, its
-    // hatch (on and its 10 overrides), its framing (id percent, null), "1" when its thickness
-    // varies, "1" for the layer of low permeance; null for each value the Lisp has nil:
-    public sealed class Layer
-    {
-        public string Kind, Ref, Thick, HatchKey;
-        public string[] Band, Border, Hatch, Framing;
-        public string Bearing, Variable, LowPerm;
-
-        public Layer With(string thick)
-        {
-            var l = (Layer)MemberwiseClone();
-            l.Thick = thick;
-            return l;
-        }
-    }
-
     public static class Assemblies
     {
-        public static PresetSpec Spec => Presets.QuickDrawAssembly;
-
-        // (Agl:LM:sublst *mt:new* 12 10): the overrides of a border, of a hatch or of lines,
-        // all off:
+        /// <summary>
+        /// (Agl:LM:sublst *mt:new* 12 10): the overrides of a border, of a hatch or of lines,
+        /// all off:
+        /// </summary>
         public static readonly string[] NewOverrides = { "0", "7", "0", "CONTINUOUS", "0", "1", "0", "25", "0", "50" };
 
-        // *mt:layerscale*: the scale and origin of the hatch of a layer in its band settings when
-        // it has none (an older file):
+        /// <summary>
+        /// *mt:layerscale*: the scale and origin of the hatch of a layer in its band settings when
+        /// it has none (an older file):
+        /// </summary>
         public static readonly string[] LayerScale = { "0", "1", "0", "0", "0" };
 
-        // (Agl:LM:lst->str lst del): nil (null) for an empty list:
-        static string Join(IList<string> lst, string del) => lst == null || lst.Count == 0 ? null : string.Join(del, lst);
+        public static PresetSpec Spec => Presets.QuickDrawAssembly;
 
-        // (Agl:LM:str->lst str del):
-        static string[] Split(string s, string del) => s.Split(new[] { del }, StringSplitOptions.None);
-
-        // (vl-string-translate a b s) for one character:
-        static string Tr(string s, char a, char b) => s?.Replace(a, b);
-
-        static string[] Cat(params IEnumerable<string>[] parts) => parts.SelectMany(p => p).ToArray();
-
-        static string[] Sub(string[] a, int i, int n) => a.Skip(i).Take(n).ToArray();
-
-        // (Remote>>Agl:MaterialScale-p str): a number greater than 0:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialScale-p str): a number greater than 0:
+        /// </summary>
         public static bool ScaleP(string s) => Lisp.Distof(s) is double v && v > 0;
 
-        // (Remote>>Agl:MaterialShare-p v): a number greater than 0 and less than 100, a comma
-        // read as a point:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialShare-p v): a number greater than 0 and less than 100, a comma
+        /// read as a point:
+        /// </summary>
         public static bool ShareP(string s) => s != null && Lisp.Distof(Tr(s, ',', '.')) is double v && v > 0 && v < 100;
 
-        // A border or lines of 12 values as they are read: on, key in upper case, the comma of
-        // the color, the linetype in upper case:
-        static string[] Border12(string on, string[] d) =>
-            Cat(new[] { on, Lisp.StrCase(d[1]), d[2], Tr(d[3], '.', ','), d[4], Lisp.StrCase(d[5]) }, Sub(d, 6, 6));
-
-        // (Remote>>Agl:MaterialLayers str): the layers that are valid only:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialLayers str): the layers that are valid only:
+        /// </summary>
         public static List<Layer> Layers(string str)
         {
             var res = new List<Layer>();
@@ -108,14 +80,21 @@ namespace AggioCad.Core.Data
                 if (k == "P" && r != "" && ScaleP(w))
                 {
                     string[] band = null;
-                    if (b.Length == 14) band = b;
-                    else if (b.Length == 9) band = Cat(b, LayerScale);
+                    if (b.Length == 14)
+                    {
+                        band = b;
+                    }
+                    else if (b.Length == 9)
+                    {
+                        band = Cat(b, LayerScale);
+                    }
                     else if (b.Length == 10)
                     {
                         var s = Sub(b, 0, 9);
                         if (b[9] == "Edge" && b[1] == "Line") s = Lisp.Subst(s, 1, "Edge");
                         band = Cat(s, LayerScale);
                     }
+
                     string[] border = d.Length == 2 ? Cat(new[] { d[0], Lisp.StrCase(d[1]) }, NewOverrides)
                                     : d.Length == 12 ? Border12(d[0], d)
                                     : null;
@@ -133,32 +112,23 @@ namespace AggioCad.Core.Data
                         LowPerm = Lisp.Nth(x, 9) == "1" ? "1" : null,
                     });
                 }
-                else if (k == "S" && ScaleP(w)) res.Add(new Layer { Kind = "S", Ref = "", Thick = w });
-                else if (k == "L" && r != "") res.Add(new Layer { Kind = "L", Ref = Lisp.StrCase(r), Thick = "" });
+                else if (k == "S" && ScaleP(w))
+                {
+                    res.Add(new Layer { Kind = "S", Ref = "", Thick = w });
+                }
+                else if (k == "L" && r != "")
+                {
+                    res.Add(new Layer { Kind = "L", Ref = Lisp.StrCase(r), Thick = "" });
+                }
             }
+
             return res;
         }
 
-        // (Remote>>Agl:MaterialLayerBorderStr b): on and key alone when it overrides nothing,
-        // the commas of its color as dots; null for none:
-        static string[] BorderStr(string[] b)
-        {
-            if (b == null) return null;
-            if (!new[] { 2, 4, 6, 8, 10 }.Any(i => Lisp.Nth(b, i) == "1")) return new[] { b[0], b[1] };
-            return Lisp.Subst(b, 3, Tr(Lisp.Nth(b, 3) ?? "", ',', '.'));
-        }
-
-        // (Remote>>Agl:MaterialLayerHatchStr k h): its key, then its hatch when it has none or
-        // overrides a property of it:
-        static string HatchStr(string k, string[] h)
-        {
-            if (h != null && (h[0] == "0" || new[] { 1, 3, 5, 7, 9 }.Any(i => Lisp.Nth(h, i) == "1")))
-                return Join(Cat(new[] { k ?? "" }, Lisp.Subst(h, 2, Tr(Lisp.Nth(h, 2) ?? "", ',', '.'))), "~");
-            return k ?? "";
-        }
-
-        // (Remote>>Agl:MaterialLayersStr lst): the fields of a P layer after its thickness only
-        // when it has them:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialLayersStr lst): the fields of a P layer after its thickness only
+        /// when it has them:
+        /// </summary>
         public static string LayersStr(IEnumerable<Layer> lst)
         {
             var parts = new List<string>();
@@ -176,13 +146,17 @@ namespace AggioCad.Core.Data
                     x.Add(l.LowPerm == "1" ? "1" : "");
                     while (x.Count > 0 && x[x.Count - 1] == "") x.RemoveAt(x.Count - 1);
                 }
+
                 parts.Add(string.Join(":", new[] { l.Kind, l.Ref, l.Thick }.Concat(x)));
             }
+
             return parts.Count == 0 ? "" : string.Join("|", parts);
         }
 
-        // (Remote>>Agl:MaterialLines str): on "1" or "0", key, overrides; off on no key when str
-        // is not lines:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialLines str): on "1" or "0", key, overrides; off on no key when str
+        /// is not lines:
+        /// </summary>
         public static string[] Lines(string str)
         {
             var d = Split(str ?? "", "~");
@@ -191,11 +165,15 @@ namespace AggioCad.Core.Data
             return Cat(new[] { "0", "" }, NewOverrides);
         }
 
-        // (Remote>>Agl:MaterialLinesStr b):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialLinesStr b):
+        /// </summary>
         public static string LinesStr(string[] b) => Join(BorderStr(b), "~");
 
-        // (Agl:QuickDrawAsmFix row), defs the default assemblies (*qd:asmdefs*, null while they
-        // are read), case the case of a group (Remote>>Agl:GroupCase):
+        /// <summary>
+        /// (Agl:QuickDrawAsmFix row), defs the default assemblies (*qd:asmdefs*, null while they
+        /// are read), case the case of a group (Remote&gt;&gt;Agl:GroupCase):
+        /// </summary>
         public static string[] Fix(string[] row, List<string[]> defs, Func<string, string> groupCase)
         {
             row = Csv.Fit(row, 15);
@@ -207,6 +185,7 @@ namespace AggioCad.Core.Data
                 row = Lisp.Subst(row, 13, d != null ? d[13] : row[2]);
                 if (d != null && row[14] == "") row = Lisp.Subst(row, 14, d[14]);
             }
+
             row = Lisp.Subst(row, 6, Lisp.StrCase(row[6]) == "LAST" ? "Last" : "First");
             row = Lisp.Subst(row, 7, Lisp.StrCase(row[7]) == "MM" ? "mm" : "");
             row = Lisp.Subst(row, 1, groupCase(row[1]));
@@ -219,15 +198,21 @@ namespace AggioCad.Core.Data
             {
                 var l = ls[i];
                 if (l.Kind != "L")
+                {
                     res.Add(l.Kind == "S"
                         ? new Layer { Kind = "P", Ref = "mt-Void", Thick = l.Thick, HatchKey = "", Hatch = Cat(new[] { "1" }, NewOverrides) }
                         : l);
+                }
                 else if (ls.Take(i).Any(y => y.Kind != "L") && ls.Skip(i + 1).Any(y => y.Kind != "L"))
                 {
                     if (row[5] == "" && dk == null) dk = l.Ref;
                 }
-                else if (row[4] == "" && bk == null) bk = l.Ref;
+                else if (row[4] == "" && bk == null)
+                {
+                    bk = l.Ref;
+                }
             }
+
             if (bk != null) bl = Cat(new[] { "1", bk }, bl.Skip(2));
             if (dk != null) dl = Cat(new[] { "1", dk }, dl.Skip(2));
             row = Lisp.Subst(row, 3, LayersStr(res));
@@ -235,10 +220,12 @@ namespace AggioCad.Core.Data
             return Lisp.Subst(row, 5, LinesStr(dl) ?? "");
         }
 
-        // The layers of a row of an older file that the Lisp reads (the id of a Quick Draw preset
-        // in place of a material, see Agl:QuickDrawAsmFixLayer): true when a P layer has an id
-        // that is not that of a default material (mt-*) nor of a material, and that may be that
-        // of a preset (qd-*, or an id of the Quick Draw file), in any case:
+        /// <summary>
+        /// The layers of a row of an older file that the Lisp reads (the id of a Quick Draw preset
+        /// in place of a material, see Agl:QuickDrawAsmFixLayer): true when a P layer has an id
+        /// that is not that of a default material (mt-*) nor of a material, and that may be that
+        /// of a preset (qd-*, or an id of the Quick Draw file), in any case:
+        /// </summary>
         public static bool NeedsLisp(string[] row, ISet<string> mats, ISet<string> qds)
         {
             foreach (var l in Layers(Lisp.Nth(row, 3)))
@@ -248,11 +235,14 @@ namespace AggioCad.Core.Data
                 if (Lisp.Wcmatch(u, "MT-*") || (mats != null && mats.Contains(u))) continue;
                 if (mats == null || Lisp.Wcmatch(u, "QD-*") || qds.Contains(u)) return true;
             }
+
             return false;
         }
 
-        // (Agl:QuickDrawAsmDefs): the default assemblies (as-*, the default file, never its user
-        // copy) fixed, as they are written:
+        /// <summary>
+        /// (Agl:QuickDrawAsmDefs): the default assemblies (as-*, the default file, never its user
+        /// copy) fixed, as they are written:
+        /// </summary>
         public static List<string[]> Defs(Bundle b)
         {
             string fle = Presets.Default(b, Spec);
@@ -263,9 +253,11 @@ namespace AggioCad.Core.Data
                     .ToList();
         }
 
-        // (Agl:QuickDrawAsmScale row f n): an assembly in millimetres with its thicknesses
-        // multiplied by f, each with n decimals at most (dimzin: DIMZIN, which rtos follows); any
-        // other as it is, and one whose layers hold tabs (rows the window gave back not valid):
+        /// <summary>
+        /// (Agl:QuickDrawAsmScale row f n): an assembly in millimetres with its thicknesses
+        /// multiplied by f, each with n decimals at most (dimzin: DIMZIN, which rtos follows); any
+        /// other as it is, and one whose layers hold tabs (rows the window gave back not valid):
+        /// </summary>
         public static string[] Scale(string[] row, double f, int n, int dimzin)
         {
             if (Lisp.Nth(row, 7) != "mm" || f == 1.0 || row[3].Contains('\t', StringComparison.Ordinal)) return row;
@@ -273,13 +265,16 @@ namespace AggioCad.Core.Data
             return Lisp.Subst(row, 3, LayersStr(ls));
         }
 
-        // (Agl:QuickDrawAsmReadAll): the assemblies of the file fixed and cleaned, the defaults
-        // missing added (Remote>>Agl:PresetRead), in the units of the drawing (f: the drawing
-        // units in a millimetre, Agl:QuickDrawAsmFactor; 8 decimals); null when the file has a
-        // layer the Lisp reads (NeedsLisp). Kept while none of the files changed:
+        /// <summary>
+        /// (Agl:QuickDrawAsmReadAll): the assemblies of the file fixed and cleaned, the defaults
+        /// missing added (Remote&gt;&gt;Agl:PresetRead), in the units of the drawing (f: the drawing
+        /// units in a millimetre, Agl:QuickDrawAsmFactor; 8 decimals); null when the file has a
+        /// layer the Lisp reads (NeedsLisp). Kept while none of the files changed:
+        /// </summary>
         public static List<string[]> Read(Bundle b, double f, int dimzin)
         {
             string stamp = Presets.Stamps(b) + "|" + f.ToString("R", CultureInfo.InvariantCulture) + "|" + dimzin;
+
             // (kept for each factor: the Assembly Presets window reads them unscaled, Quick Draw
             // in the units of the drawing)
             string key = "Assemblies|" + f.ToString("R", CultureInfo.InvariantCulture);
@@ -298,13 +293,64 @@ namespace AggioCad.Core.Data
                 foreach (var d in defs) if (!ids.Contains(d[0])) lst.Add(d);
                 res = lst.Select(r => Scale(r, f, 8, dimzin)).ToList();
             }
+
             b.Reads[key] = new Kept { Stamp = stamp, Rows = res };
             return res;
         }
 
-        // The ids of the materials in upper case (those of the file and the defaults), null when
-        // the default file is missing (the materials of the code of the Lisp):
-        static HashSet<string> MaterialIds(Bundle b)
+        /// <summary>
+        /// (Agl:LM:lst-&gt;str lst del): nil (null) for an empty list:
+        /// </summary>
+        private static string Join(IList<string> lst, string del) => lst == null || lst.Count == 0 ? null : string.Join(del, lst);
+
+        /// <summary>
+        /// (Agl:LM:str-&gt;lst str del):
+        /// </summary>
+        private static string[] Split(string s, string del) => s.Split(new[] { del }, StringSplitOptions.None);
+
+        /// <summary>
+        /// (vl-string-translate a b s) for one character:
+        /// </summary>
+        private static string Tr(string s, char a, char b) => s?.Replace(a, b);
+
+        private static string[] Cat(params IEnumerable<string>[] parts) => parts.SelectMany(p => p).ToArray();
+
+        private static string[] Sub(string[] a, int i, int n) => a.Skip(i).Take(n).ToArray();
+
+        /// <summary>
+        /// A border or lines of 12 values as they are read: on, key in upper case, the comma of
+        /// the color, the linetype in upper case:
+        /// </summary>
+        private static string[] Border12(string on, string[] d) =>
+            Cat(new[] { on, Lisp.StrCase(d[1]), d[2], Tr(d[3], '.', ','), d[4], Lisp.StrCase(d[5]) }, Sub(d, 6, 6));
+
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialLayerBorderStr b): on and key alone when it overrides nothing,
+        /// the commas of its color as dots; null for none:
+        /// </summary>
+        private static string[] BorderStr(string[] b)
+        {
+            if (b == null) return null;
+            if (!new[] { 2, 4, 6, 8, 10 }.Any(i => Lisp.Nth(b, i) == "1")) return new[] { b[0], b[1] };
+            return Lisp.Subst(b, 3, Tr(Lisp.Nth(b, 3) ?? "", ',', '.'));
+        }
+
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:MaterialLayerHatchStr k h): its key, then its hatch when it has none or
+        /// overrides a property of it:
+        /// </summary>
+        private static string HatchStr(string k, string[] h)
+        {
+            if (h != null && (h[0] == "0" || new[] { 1, 3, 5, 7, 9 }.Any(i => Lisp.Nth(h, i) == "1")))
+                return Join(Cat(new[] { k ?? "" }, Lisp.Subst(h, 2, Tr(Lisp.Nth(h, 2) ?? "", ',', '.'))), "~");
+            return k ?? "";
+        }
+
+        /// <summary>
+        /// The ids of the materials in upper case (those of the file and the defaults), null when
+        /// the default file is missing (the materials of the code of the Lisp):
+        /// </summary>
+        private static HashSet<string> MaterialIds(Bundle b)
         {
             var defs = Presets.DefsOf(b, Presets.Material, null, null);
             if (defs == null) return null;
@@ -312,10 +358,38 @@ namespace AggioCad.Core.Data
             return new HashSet<string>(lst.Concat(defs).Select(r => Lisp.StrCase(r[0])), StringComparer.Ordinal);
         }
 
-        sealed class Kept
+        private sealed class Kept
         {
             public string Stamp;
             public List<string[]> Rows;
+        }
+    }
+
+    // A layer of an assembly (Remote>>Agl:MaterialLayers): its kind ("P" a material, "S" a space
+    // and "L" a line of an older file), its material (or layer key of a line), its thickness;
+    // for P: the key of its hatch (upper case, "" for that of its material), its band settings
+    // (14 values, null for none), its border (12 values, null), "1" when it is load-bearing, its
+    // hatch (on and its 10 overrides), its framing (id percent, null), "1" when its thickness
+    // varies, "1" for the layer of low permeance; null for each value the Lisp has nil:
+    public sealed class Layer
+    {
+        public string Kind;
+        public string Ref;
+        public string Thick;
+        public string HatchKey;
+        public string[] Band;
+        public string[] Border;
+        public string[] Hatch;
+        public string[] Framing;
+        public string Bearing;
+        public string Variable;
+        public string LowPerm;
+
+        public Layer With(string thick)
+        {
+            var l = (Layer)MemberwiseClone();
+            l.Thick = thick;
+            return l;
         }
     }
 }

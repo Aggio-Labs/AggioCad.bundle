@@ -33,9 +33,9 @@
       *tlp:quickshape* "AggioCad\\Apps\\Draw\\Agl-QuickShape.lsp"
 )
 
-;;  T once the functions of the drawing tool method ("QuickDraw" or "QuickShape") are
-;;  defined: turned on in the Startup Suite (asked to turn it on when it is off, when ask; never
-;;  loaded without asking), then loaded when its functions are not defined yet:
+;;;  T once the functions of the drawing tool method ("QuickDraw" or "QuickShape") are
+;;;  defined: turned on in the Startup Suite (asked to turn it on when it is off, when ask; never
+;;;  loaded without asking), then loaded when its functions are not defined yet:
 (defun Agl:ToolPaletteNeeds (method ask / pth fn name)
   (if (= "QuickShape" method)
     (setq pth  *tlp:quickshape*
@@ -69,9 +69,9 @@
   )
 )
 
-;;  The preset run draws ((kind method preset ((index value) ...) name size), see
-;;  Agl:CatalogRun): the row of its preset read by its drawing tool, each value of the size
-;;  put at its index; nil when the preset no longer exists:
+;;;  The preset run draws ((kind method preset ((index value) ...) name size), see
+;;;  Agl:CatalogRun): the row of its preset read by its drawing tool, each value of the size
+;;;  put at its index; nil when the preset no longer exists:
 (defun Agl:ToolPaletteRec (run / u rec)
   (setq u (strcase (caddr run)))
   (foreach r (if (= "QuickShape" (cadr run)) (Agl:QuickShapeRead) (Agl:QuickDrawRead))
@@ -85,9 +85,9 @@
   rec
 )
 
-;;  The preview of the tool run, as the Gallery shows its preset (see Agl:QuickDrawGallerySpecs):
-;;  views the materials joined to their Cut and Surface (Remote>>Agl:MaterialReadViews); "" for
-;;  a tool that draws no preset, or whose drawing tool is turned off:
+;;;  The preview of the tool run, as the Gallery shows its preset (see Agl:QuickDrawGallerySpecs):
+;;;  views the materials joined to their Cut and Surface (Remote>>Agl:MaterialReadViews); "" for
+;;;  a tool that draws no preset, or whose drawing tool is turned off:
 (defun Agl:ToolPaletteSpec (run views / rec mat qs)
   (setq qs (= "QuickShape" (cadr run)))
   (cond
@@ -111,8 +111,8 @@
   )
 )
 
-;;  The previews of the tools of the palettes: (id spec id spec ...), made at the scale of the
-;;  drawing (2 in a drawing at 1:1, see Agl:QuickDrawGallerySpecs):
+;;;  The previews of the tools of the palettes: (id spec id spec ...), made at the scale of the
+;;;  drawing (2 in a drawing at 1:1, see Agl:QuickDrawGallerySpecs):
 (defun Agl:ToolPaletteSpecs (/ views ds res run)
   (setq views (Remote>>Agl:MaterialReadViews)
         ds    (Remote>>Agl:MaterialDrawScale)
@@ -129,8 +129,8 @@
   (reverse res)
 )
 
-;;  Draw the tool id of the catalogs (sent by the palette when its tile is clicked), at the size
-;;  named size (nil: the size of its tile):
+;;;  Draw the tool id of the catalogs (sent by the palette when its tile is clicked), at the size
+;;;  named size (nil: the size of its tile):
 (defun Agl:ToolRun (id size / run rec)
   (setq run (if Agl:CatalogRun (Agl:CatalogRun *agl:contents id size)))
   (cond
@@ -153,10 +153,9 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Tool Palette
-;; Shows the tool palette, docked beside the drawing: the tools of the catalogs, each drawn
-;; by a click.
-
+;;; Tool Palette
+;;; Shows the tool palette, docked beside the drawing: the tools of the catalogs, each drawn
+;;; by a click.
 (defun c:Agl-ToolPalette (/ bad)
   (cond
     ((not (and Agl:ToolPalette Agl:CatalogRun))

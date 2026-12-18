@@ -24,38 +24,7 @@ namespace AggioCad.Simulation.Tests
 {
     public class ThermalTests
     {
-        static Shape Rect(double x0, double y0, double x1, double y1) =>
-            new Shape(new P(x0, y0), new P(x1, y0), new P(x1, y1), new P(x0, y1));
-
-        static Region Mat(Shape s, string id, int order = 0) => new Region { Shape = s, Material = id, Order = order };
-        static Region Clim(Shape s, string id, int order = 0) => new Region { Shape = s, Climate = id, Order = order };
-
-        // The values of each region of d, by a value of each material and climate id:
-        static double[] By(Detail d, Dictionary<string, double> v) =>
-            d.Regions.Select(r => v.TryGetValue(r.IsClimate ? r.Climate : r.Material, out var x) ? x : double.NaN).ToArray();
-
-        // A wall of two layers (100 mm of lambda 1.0, then 100 mm of lambda 0.04) between an
-        // interior at 20 C (Rs 0.13, 0.25 for the condensation) and an exterior at -10 C (Rs 0.04),
-        // 200 mm high, in millimetres:
-        static Detail Wall(double h, out double[] lambda, out double[] temp, out double[] rs, out double[] rsc, out double[] rh)
-        {
-            var regs = new List<Region>
-            {
-                Clim(Rect(0, 0, 50, 200), "cl-In"),
-                Mat(Rect(50, 0, 150, 200), "mt-Concrete"),
-                Mat(Rect(150, 0, 250, 200), "mt-Insulation"),
-                Clim(Rect(250, 0, 300, 200), "cl-Out"),
-            };
-            var d = Detail.Read(Rect(0, 0, 300, 200), regs, h);
-            lambda = By(d, new Dictionary<string, double> { ["mt-Concrete"] = 1.0, ["mt-Insulation"] = 0.04 });
-            temp = By(d, new Dictionary<string, double> { ["cl-In"] = 20, ["cl-Out"] = -10 });
-            rs = By(d, new Dictionary<string, double> { ["cl-In"] = 0.13, ["cl-Out"] = 0.04 });
-            rsc = By(d, new Dictionary<string, double> { ["cl-In"] = 0.25, ["cl-Out"] = 0.04 });
-            rh = By(d, new Dictionary<string, double> { ["cl-In"] = 50 });
-            return d;
-        }
-
-        const double RTotal = 0.13 + 0.1 / 1.0 + 0.1 / 0.04 + 0.04;
+        private const double RTotal = 0.13 + (0.1 / 1.0) + (0.1 / 0.04) + 0.04;
 
         [Theory]
         [InlineData(50)]
@@ -72,19 +41,21 @@ namespace AggioCad.Simulation.Tests
             Assert.Equal(0, th.Isolated);
 
             // The temperature is linear in each layer: at the interface, 20 - q (Rsi + 0.1 / 1.0):
-            double ti = 20 - 30 / RTotal * (0.13 + 0.1);
+            double ti = 20 - (30 / RTotal * (0.13 + 0.1));
             var g = d.Grid;
             for (int j = 0; j < g.Ny; j++)
+            {
                 for (int i = 0; i < g.Nx; i++)
                 {
                     double x = g.Cx(i) / 1000;
                     double expect = x < 0.05 || x > 0.25 ? double.NaN
-                                  : x < 0.15 ? 20 - 30 / RTotal * (0.13 + (x - 0.05) / 1.0)
-                                  : ti - 30 / RTotal * ((x - 0.15) / 0.04);
-                    var t = th.T[i + j * g.Nx];
+                                  : x < 0.15 ? 20 - (30 / RTotal * (0.13 + ((x - 0.05) / 1.0)))
+                                  : ti - (30 / RTotal * ((x - 0.15) / 0.04));
+                    var t = th.T[i + (j * g.Nx)];
                     if (double.IsNaN(expect)) Assert.True(double.IsNaN(t));
                     else Assert.Equal(expect, t, 6);
                 }
+            }
         }
 
         [Fact]
@@ -102,7 +73,7 @@ namespace AggioCad.Simulation.Tests
 
             // The coldest interior surface, with Rsi 0.25:
             double r2 = RTotal - 0.13 + 0.25;
-            double tsi = 20 - 30 / r2 * 0.25;
+            double tsi = 20 - (30 / r2 * 0.25);
             Assert.Equal(tsi, s.Tsi, 6);
             Assert.Equal((tsi + 10) / 30, s.FRsi, 6);
             Assert.Equal(50, s.TsiAt.X, 9);
@@ -144,9 +115,9 @@ namespace AggioCad.Simulation.Tests
             Assert.Equal(0, f.Sum(), 6);
 
             // More heat than the insulation alone, less than the steel over the whole height:
-            double alone = 46 / (0.13 + 0.14 / 0.035 + 0.04) * 0.4;
+            double alone = 46 / (0.13 + (0.14 / 0.035) + 0.04) * 0.4;
             Assert.True(f[0] > alone * 1.05, "flow " + f[0] + ", insulation alone " + alone);
-            Assert.True(f[0] < 46 / (0.13 + 0.14 / 50 + 0.04) * 0.4);
+            Assert.True(f[0] < 46 / (0.13 + (0.14 / 50) + 0.04) * 0.4);
 
             // The coldest interior surface is at the stud:
             var rh = By(d, new Dictionary<string, double> { ["cl-In"] = 35 });
@@ -171,6 +142,7 @@ namespace AggioCad.Simulation.Tests
             var rs = By(d, new Dictionary<string, double> { ["cl-In"] = 0.13, ["cl-Out"] = 0.04 });
             var th = Thermal.Solve(d, lambda, temp, rs, 0.001);
             Assert.Equal(16, th.Isolated);
+
             // Only the interior side touches the first block: it is all at 20 C (no flow).
             Assert.Equal(0, th.Flows()[0], 9);
             var c = d.Cell(d.Grid.FirstCenterX(30), 10);
@@ -200,7 +172,7 @@ namespace AggioCad.Simulation.Tests
         {
             var g = new Grid(new double[] { 0, 1, 2, 3, 4 }, new double[] { 0, 1, 2, 3 });
             var v = new double[g.Nx * g.Ny];
-            for (int j = 0; j < g.Ny; j++) for (int i = 0; i < g.Nx; i++) v[i + j * g.Nx] = g.Cx(i);   // the value is x
+            for (int j = 0; j < g.Ny; j++) for (int i = 0; i < g.Nx; i++) v[i + (j * g.Nx)] = g.Cx(i);   // the value is x
             var segs = Contour.Segments(g, v, 2.25);
             Assert.Equal(2, segs.Count);                    // one per row of squares
             foreach (var (a, b) in segs) { Assert.Equal(2.25, a.X, 9); Assert.Equal(2.25, b.X, 9); }
@@ -220,12 +192,6 @@ namespace AggioCad.Simulation.Tests
             Assert.Equal(2, segs.Count);
             Assert.Contains(segs, s => Near(s, new P(1, 0.5), new P(1.5, 1)));
             Assert.Contains(segs, s => Near(s, new P(1, 1.5), new P(0.5, 1)));
-        }
-
-        static bool Near((P, P) s, P a, P b)
-        {
-            bool Eq(P p, P q) => Math.Abs(p.X - q.X) < 1e-9 && Math.Abs(p.Y - q.Y) < 1e-9;
-            return (Eq(s.Item1, a) && Eq(s.Item2, b)) || (Eq(s.Item1, b) && Eq(s.Item2, a));
         }
 
         [Fact]
@@ -260,8 +226,11 @@ namespace AggioCad.Simulation.Tests
             var g = new Grid(new double[] { 0, 1, 2, 3, 4, 5 }, new double[] { 0, 1, 2, 3, 4, 5 });
             var v = new double[25];
             for (int j = 0; j < 5; j++)
+            {
                 for (int i = 0; i < 5; i++)
-                    v[i + j * 5] = 10 - Math.Abs(i - 2) - Math.Abs(j - 2);
+                    v[i + (j * 5)] = 10 - Math.Abs(i - 2) - Math.Abs(j - 2);
+            }
+
             var segs = Contour.Segments(g, v, 8.5);
             var lines = Contour.Chains(segs, 1e-9);
             Assert.Single(lines);
@@ -284,6 +253,48 @@ namespace AggioCad.Simulation.Tests
             Assert.Equal(1, g.CellAt(new P(2, 1)));
             Assert.Equal(2 + 3, g.CellAt(new P(6, 4)));
             Assert.Equal(-1, g.CellAt(new P(7, 1)));
+        }
+
+        private static Shape Rect(double x0, double y0, double x1, double y1) =>
+            new Shape(new P(x0, y0), new P(x1, y0), new P(x1, y1), new P(x0, y1));
+
+        private static Region Mat(Shape s, string id, int order = 0) => new Region { Shape = s, Material = id, Order = order };
+
+        private static Region Clim(Shape s, string id, int order = 0) => new Region { Shape = s, Climate = id, Order = order };
+
+        /// <summary>
+        /// The values of each region of d, by a value of each material and climate id:
+        /// </summary>
+        private static double[] By(Detail d, Dictionary<string, double> v) =>
+            d.Regions.Select(r => v.TryGetValue(r.IsClimate ? r.Climate : r.Material, out var x) ? x : double.NaN).ToArray();
+
+        /// <summary>
+        /// A wall of two layers (100 mm of lambda 1.0, then 100 mm of lambda 0.04) between an
+        /// interior at 20 C (Rs 0.13, 0.25 for the condensation) and an exterior at -10 C (Rs 0.04),
+        /// 200 mm high, in millimetres:
+        /// </summary>
+        private static Detail Wall(double h, out double[] lambda, out double[] temp, out double[] rs, out double[] rsc, out double[] rh)
+        {
+            var regs = new List<Region>
+            {
+                Clim(Rect(0, 0, 50, 200), "cl-In"),
+                Mat(Rect(50, 0, 150, 200), "mt-Concrete"),
+                Mat(Rect(150, 0, 250, 200), "mt-Insulation"),
+                Clim(Rect(250, 0, 300, 200), "cl-Out"),
+            };
+            var d = Detail.Read(Rect(0, 0, 300, 200), regs, h);
+            lambda = By(d, new Dictionary<string, double> { ["mt-Concrete"] = 1.0, ["mt-Insulation"] = 0.04 });
+            temp = By(d, new Dictionary<string, double> { ["cl-In"] = 20, ["cl-Out"] = -10 });
+            rs = By(d, new Dictionary<string, double> { ["cl-In"] = 0.13, ["cl-Out"] = 0.04 });
+            rsc = By(d, new Dictionary<string, double> { ["cl-In"] = 0.25, ["cl-Out"] = 0.04 });
+            rh = By(d, new Dictionary<string, double> { ["cl-In"] = 50 });
+            return d;
+        }
+
+        private static bool Near((P, P) s, P a, P b)
+        {
+            bool Eq(P p, P q) => Math.Abs(p.X - q.X) < 1e-9 && Math.Abs(p.Y - q.Y) < 1e-9;
+            return (Eq(s.Item1, a) && Eq(s.Item2, b)) || (Eq(s.Item1, b) && Eq(s.Item2, a));
         }
     }
 }

@@ -5,8 +5,18 @@
   MSBuild reads this file before each project of this folder and its sub-folders.
 -->
 <Project>
+  <PropertyGroup>
+    <!-- The XML comments are checked (CS1591, the rules SA16xx of StyleCop), but their file is
+         left in obj: AutoCAD does not read it, and the setup must not ship it. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <CopyDocumentationFileToOutputDirectory>false</CopyDocumentationFileToOutputDirectory>
+  </PropertyGroup>
   <ItemGroup>
     <!-- The rules of the analyzers that break the build (see that file): -->
     <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)Analyzers.globalconfig" />
+    <!-- StyleCop, with the settings of Aggio Labs (.github\linters\stylecop.json); its rules
+         are set in .editorconfig, warnings that never break the build: -->
+    <PackageReference Include="StyleCop.Analyzers" Version="1.3.180" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\.github\linters\stylecop.json" Link="stylecop.json" />
   </ItemGroup>
 </Project>

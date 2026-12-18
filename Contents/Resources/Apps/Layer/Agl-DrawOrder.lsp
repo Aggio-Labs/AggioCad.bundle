@@ -134,14 +134,14 @@
 
 ;;-------------------------=={ Rules }==------------------------;;
 
-;;  Default rules as rows of a preset file:
+;;;  Default rules as rows of a preset file:
 (defun ldo:defaults ()
   (mapcar '(lambda (r) (list (car r) (itoa (cadr r)) (nth 2 r) (nth 3 r) (nth 4 r) (itoa (nth 5 r)))) *do:defaults*)
 )
 
-;;  Rows of a preset file as they are written: ((name level layers objects description
-;;  order) ...), every cell a string. A file without the Order column gets one (see
-;;  Remote>>Agl:DrawOrderFill):
+;;;  Rows of a preset file as they are written: ((name level layers objects description
+;;;  order) ...), every cell a string. A file without the Order column gets one (see
+;;;  Remote>>Agl:DrawOrderFill):
 (defun ldo:read (fle / lst)
   (foreach r (Agl:CsvRead fle 6)
     (if (/= "" (car r)) (setq lst (cons r lst)))
@@ -149,13 +149,13 @@
   (Remote>>Agl:DrawOrderFill (reverse lst))
 )
 
-;;  Order of a new rule: 10 after the highest order of the rules (999 at most):
+;;;  Order of a new rule: 10 after the highest order of the rules (999 at most):
 (defun ldo:nextorder ()
   (itoa (min 999 (+ 10 (apply 'max (cons 0 (mapcar '(lambda (r) (atoi (nth 5 r))) ldo:lst))))))
 )
 
-;;  Every preset: ((name . rows) ...), a Default preset with the default rules when there
-;;  is no preset file yet:
+;;;  Every preset: ((name . rows) ...), a Default preset with the default rules when there
+;;;  is no preset file yet:
 (defun ldo:presets (/ lst)
   (foreach n (Remote>>Agl:DrawOrderPresets)
     (setq lst (cons (cons n (ldo:read (Remote>>Agl:DrawOrderPresetFile n))) lst))
@@ -166,9 +166,9 @@
   )
 )
 
-;;  Write the presets: the files of the presets old (names when the window opened) that
-;;  were deleted or renamed are deleted, every preset of sets ((name . rows) ...) is
-;;  written. Returns the names of the files that could not be written (open in Excel):
+;;;  Write the presets: the files of the presets old (names when the window opened) that
+;;;  were deleted or renamed are deleted, every preset of sets ((name . rows) ...) is
+;;;  written. Returns the names of the files that could not be written (open in Excel):
 (defun ldo:save (sets old / err)
   ;;  The presets are saved in the user copy of the folder (made the first time):
   (Remote>>Agl:DrawOrderDirW)
@@ -184,8 +184,8 @@
   (reverse err)
 )
 
-;;  Type of a row, index in *ldo:types*: 0 matches layers, 1 object types, 2 both,
-;;  3 every object (Layers and Objects empty):
+;;;  Type of a row, index in *ldo:types*: 0 matches layers, 1 object types, 2 both,
+;;;  3 every object (Layers and Objects empty):
 (defun ldo:type (r)
   (cond
     ((and (/= "" (nth 2 r)) (/= "" (nth 3 r))) 2)
@@ -195,9 +195,9 @@
   )
 )
 
-;;  Restack model space and every layout with rules (nil: the rules of the active preset) as
-;;  one undo step. The drawing is regenerated so the new order shows (when the window is
-;;  open and it cannot be done, ldo:regen is set). Returns the message to show:
+;;;  Restack model space and every layout with rules (nil: the rules of the active preset) as
+;;;  one undo step. The drawing is regenerated so the new order shows (when the window is
+;;;  open and it cannot be done, ldo:regen is set). Returns the message to show:
 (defun ldo:apply (rules / doc n)
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
   (vla-StartUndoMark doc)
@@ -238,7 +238,7 @@
 ;;  of each rule, see ldo:scan), ldo:defs (the default rules, counted once), ldo:msg /
 ;;  ldo:err (what the window says).
 
-;;  The 6 cells of a rule, as a preset file keeps them, of a row of the window:
+;;;  The 6 cells of a rule, as a preset file keeps them, of a row of the window:
 (defun ldo:six (r)
   (list (vl-string-trim " \t" (car r))
         (itoa (atoi (vl-string-left-trim "+" (cadr r))))
@@ -249,15 +249,15 @@
   )
 )
 
-;;  The rows of a preset as the window compares them (their 6 cells):
+;;;  The rows of a preset as the window compares them (their 6 cells):
 (defun ldo:norm (rows)
   (mapcar 'ldo:six (Remote>>Agl:DrawOrderFill rows))
 )
 
-;;  The products of the Product list: ((product (label . wildcard) ...) ...): Any object, the
-;;  products of *ldo:catalog* (without its separators, a wildcard listed already left out),
-;;  In this drawing (the object types of the drawing no item names) and Custom (the objects of
-;;  a rule of a preset, typed in its file, that no item names), so a wildcard is in one item:
+;;;  The products of the Product list: ((product (label . wildcard) ...) ...): Any object, the
+;;;  products of *ldo:catalog* (without its separators, a wildcard listed already left out),
+;;;  In this drawing (the object types of the drawing no item names) and Custom (the objects of
+;;;  a rule of a preset, typed in its file, that no item names), so a wildcard is in one item:
 (defun ldo:winproducts (/ seen res items)
   (setq seen '("")
         res  (list (list "Any object" (cons "(Any object)" "")))
@@ -292,7 +292,7 @@
   (reverse res)
 )
 
-;;  The product of the objects val (the first one that names them):
+;;;  The product of the objects val (the first one that names them):
 (defun ldo:winprd (val prods)
   (cond
     ((vl-some '(lambda (p) (if (member (strcase val) (mapcar 'cdr (cdr p))) (car p))) prods))
@@ -300,10 +300,10 @@
   )
 )
 
-;;  Object types of the drawing, one item each (TYPE . TYPE), sorted. The drawing is read
-;;  once per window (ldo:dwgtypes: (T type ...)). Viewports and the objects whose stacking
-;;  does not show in a 2D view (cameras, lights, section planes, construction lines,
-;;  points...) are left out:
+;;;  Object types of the drawing, one item each (TYPE . TYPE), sorted. The drawing is read
+;;;  once per window (ldo:dwgtypes: (T type ...)). Viewports and the objects whose stacking
+;;;  does not show in a 2D view (cameras, lights, section planes, construction lines,
+;;;  points...) are left out:
 (defun ldo:dwgitems (/ ss i typ lst)
   (if (not ldo:dwgtypes)
     (progn
@@ -324,9 +324,9 @@
   (mapcar '(lambda (s) (cons s s)) (cdr ldo:dwgtypes))
 )
 
-;;  What the rules of the rows give their level to: ((k count ((type . layer) . count) ...)
-;;  ...), k the index of a row, -1 for the objects no rule matches, and their objects kept
-;;  in ldo:ents: ((k ename ...) ...), to select them:
+;;;  What the rules of the rows give their level to: ((k count ((type . layer) . count) ...)
+;;;  ...), k the index of a row, -1 for the objects no rule matches, and their objects kept
+;;;  in ldo:ents: ((k ename ...) ...), to select them:
 (defun ldo:scan (rows / i rules ss n e ed k p q res)
   (setq i -1)
   (foreach r (Remote>>Agl:DrawOrderFill (mapcar 'ldo:six rows))
@@ -372,8 +372,8 @@
   res
 )
 
-;;  The text of the Content section for what a rule gives its level to (q: an item of
-;;  ldo:scan), a line per object type and layer:
+;;;  The text of the Content section for what a rule gives its level to (q: an item of
+;;;  ldo:scan), a line per object type and layer:
 (defun ldo:content (q)
   (if q
     (Agl:LM:lst->str
@@ -390,8 +390,8 @@
   )
 )
 
-;;  The rows of the window with what the drawing has of each rule (columns 6 to 8), scan
-;;  being what ldo:scan found for them:
+;;;  The rows of the window with what the drawing has of each rule (columns 6 to 8), scan
+;;;  being what ldo:scan found for them:
 (defun ldo:winfill (rows prods scan / i)
   (setq i -1)
   (mapcar '(lambda (r / q)
@@ -409,7 +409,7 @@
   )
 )
 
-;;  The rows of the window of the preset i, each with its place in the file:
+;;;  The rows of the window of the preset i, each with its place in the file:
 (defun ldo:winload (i / n)
   (setq ldo:pst i
         n       -1
@@ -418,8 +418,8 @@
   )
 )
 
-;;  Keep the rules of the window in their preset, in the order of the file (a rule added
-;;  after them, in the order of the list):
+;;;  Keep the rules of the window in their preset, in the order of the file (a rule added
+;;;  after them, in the order of the list):
 (defun ldo:winstore (/ n prs)
   (setq n   -1
         prs (mapcar '(lambda (r) (cons (+ (* 10000 (if (= "" (nth 9 r)) 9999 (atoi (nth 9 r)))) (setq n (1+ n))) r)) ldo:lst)
@@ -428,10 +428,10 @@
   (setq ldo:sets (Remote>>Agl:ListSubst ldo:sets ldo:pst (cons (car (nth ldo:pst ldo:sets)) (mapcar '(lambda (p) (ldo:six (cdr p))) prs))))
 )
 
-;;  T when the row a comes before the row b in the list sorted by ldo:sort (index in
-;;  *ldo:sorts*). Level: highest first; Order: lowest first (the rule that wins first); Type:
-;;  in the order of *ldo:types*, then by level; Name: alphabetical. Ties keep the order of
-;;  the file:
+;;;  T when the row a comes before the row b in the list sorted by ldo:sort (index in
+;;;  *ldo:sorts*). Level: highest first; Order: lowest first (the rule that wins first); Type:
+;;;  in the order of *ldo:types*, then by level; Name: alphabetical. Ties keep the order of
+;;;  the file:
 (defun ldo:before (ra rb / la lb pa pb)
   (setq la (atoi (cadr ra))
         lb (atoi (cadr rb))
@@ -447,7 +447,7 @@
   )
 )
 
-;;  Sort the rows of the window by ldo:sort, the rows selected selected again:
+;;;  Sort the rows of the window by ldo:sort, the rows selected selected again:
 (defun ldo:winsort (/ i prs)
   (setq i   -1
         prs (mapcar '(lambda (r) (cons (member (setq i (1+ i)) ldo:sel) r)) ldo:lst)
@@ -458,11 +458,11 @@
   )
 )
 
-;;  Move up (dir -1) or down (dir 1) the rule selected, in the list sorted by Level (it trades
-;;  its level with the rule above or under it, up: a higher level) or by Order (its order, up:
-;;  a lower order, the rule wins first). When both have the same value, the rule moved
-;;  changes by one (the other one when it is at its limit). Returns the message, nil when it
-;;  moved:
+;;;  Move up (dir -1) or down (dir 1) the rule selected, in the list sorted by Level (it trades
+;;;  its level with the rule above or under it, up: a higher level) or by Order (its order, up:
+;;;  a lower order, the rule wins first). When both have the same value, the rule moved
+;;;  changes by one (the other one when it is at its limit). Returns the message, nil when it
+;;;  moved:
 (defun ldo:winmove (dir / p nb c step lo hi a b)
   (ldo:winsort)
   (cond
@@ -489,13 +489,13 @@
   )
 )
 
-;;  Store the whole number val in the cell c of the row j of the window:
+;;;  Store the whole number val in the cell c of the row j of the window:
 (defun ldo:wincell (j c val)
   (setq ldo:lst (Remote>>Agl:ListSubst ldo:lst j (Remote>>Agl:ListSubst (nth j ldo:lst) c (itoa val))))
 )
 
-;;  Why the rows of the window cannot be kept, with the row at fault: (msg . i), nil when they
-;;  can (the window checks the rule shown; the Lisp checks them all):
+;;;  Why the rows of the window cannot be kept, with the row at fault: (msg . i), nil when they
+;;;  can (the window checks the rule shown; the Lisp checks them all):
 (defun ldo:problem (rows / i res)
   (setq i -1)
   (foreach r rows
@@ -517,8 +517,8 @@
   res
 )
 
-;;  T when the presets or the preferred preset or the preset of the drawing changed since the
-;;  window opened:
+;;;  T when the presets or the preferred preset or the preset of the drawing changed since the
+;;;  window opened:
 (defun ldo:changed ()
   (or (not (equal ldo:sets ldo:sets0))
       (/= (strcase (cond (ldo:pref) (""))) (strcase (cond (ldo:pref0) (""))))
@@ -526,12 +526,12 @@
   )
 )
 
-;;  Index in ldo:sets of the preset named nam (nil: none):
+;;;  Index in ldo:sets of the preset named nam (nil: none):
 (defun ldo:nameidx (nam)
   (if nam (vl-position (strcase nam) (mapcar '(lambda (s) (strcase (car s))) ldo:sets)))
 )
 
-;;  nam, followed by " 2", " 3"... when a preset already has it:
+;;;  nam, followed by " 2", " 3"... when a preset already has it:
 (defun ldo:unique (nam / i new)
   (setq i   1
         new nam
@@ -542,8 +542,8 @@
   new
 )
 
-;;  Why the preset name nam cannot be used, nil when it can (skip: index of the preset being
-;;  renamed, its own name allowed):
+;;;  Why the preset name nam cannot be used, nil when it can (skip: index of the preset being
+;;;  renamed, its own name allowed):
 (defun ldo:nameerr (nam skip / n)
   (setq n -1)
   (cond
@@ -557,9 +557,9 @@
   )
 )
 
-;;  Ask a preset name (Res\Agl-Name.xaml; ttl: title of the window, nam: the name proposed,
-;;  skip: see ldo:nameerr). A name refused shows the window again with why. Returns the name,
-;;  nil on Cancel:
+;;;  Ask a preset name (Res\Agl-Name.xaml; ttl: title of the window, nam: the name proposed,
+;;;  skip: see ldo:nameerr). A name refused shows the window again with why. Returns the name,
+;;;  nil on Cancel:
 (defun ldo:askname (ttl nam skip / res err)
   (while
     (and (setq res (Agl:WinShow "Agl-Name.xaml"
@@ -578,7 +578,7 @@
   (if (and res (= 1 (car res)) (not err)) nam)
 )
 
-;;  The values of the window:
+;;;  The values of the window:
 (defun ldo:winvals (/ prods active oth defs)
   (setq prods   (ldo:winproducts)
         ;;  the default rules counted too (Restore Defaults), the objects of the rules shown
@@ -626,19 +626,19 @@
   )
 )
 
-;;  Order of a new rule: 10 after the highest order of the rules (999 at most):
+;;;  Order of a new rule: 10 after the highest order of the rules (999 at most):
 (defun ldo:nextorder ()
   (itoa (min 999 (+ 10 (apply 'max (cons 0 (mapcar '(lambda (r) (atoi (nth 5 r))) ldo:lst))))))
 )
 
-;;  The objects of the rows k (indexes in ldo:lst, -1 the objects no rule matches) counted
-;;  last:
+;;;  The objects of the rows k (indexes in ldo:lst, -1 the objects no rule matches) counted
+;;;  last:
 (defun ldo:entsof (ks)
   (apply 'append (mapcar '(lambda (k) (cdr (assoc k ldo:ents))) ks))
 )
 
-;;  Select the objects of the list of enames lst and zoom on them, in the current space
-;;  when it has some of them, else in the layout that has the most (made current):
+;;;  Select the objects of the list of enames lst and zoom on them, in the current space
+;;;  when it has some of them, else in the layout that has the most (made current):
 (defun ldo:zoomto (lst / doc prs tabs tab best ss)
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
   ;;  prs: ((layout . ename) ...) of the objects not erased since, tabs: ((layout . count) ...):
@@ -683,9 +683,8 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Draw Order
-;; Edits the draw order levels of the Dynalisp layers (annotation on top, hatches at the bottom), chooses the preferred and drawing presets and restacks the drawing.
-
+;;; Draw Order
+;;; Edits the draw order levels of the Dynalisp layers (annotation on top, hatches at the bottom), chooses the preferred and drawing presets and restacks the drawing.
 (defun c:Agl-DrawOrder (/ ldo:sets ldo:sets0 ldo:old ldo:pst ldo:lst ldo:sel ldo:sort ldo:pref ldo:dwg ldo:pref0 ldo:dwg0
                         ldo:ren ldo:scan ldo:ents ldo:defs ldo:dwgtypes ldo:regen ldo:msg ldo:err ldo:zoom res sta out
                         save err nam i x
@@ -851,23 +850,21 @@
   (princ)
 )
 
-;; Draw Order Apply
-;; Restacks model space, every layout and every block definition by level with the active preset: annotation on top, hatches and backgrounds at the bottom.
-
+;;; Draw Order Apply
+;;; Restacks model space, every layout and every block definition by level with the active preset: annotation on top, hatches and backgrounds at the bottom.
 (defun c:Pst-DrawOrderApply (/ ldo:regen)
   (princ (strcat "\n" (ldo:apply nil) " Preset: " (cond ((Remote>>Agl:DrawOrderPreset)) ("default rules")) "."))
   (princ)
 )
 
-;; Draw Order Auto Toggle
-;; Turns auto draw order on or off: the objects created by a command are put in their level when it ends.
-
+;;; Draw Order Auto Toggle
+;;; Turns auto draw order on or off: the objects created by a command are put in their level when it ends.
 (defun c:Pst-DrawOrderAutoToggle ()
   (Remote>>Agl:DrawOrderAutoSet (not (Remote>>Agl:DrawOrderAuto-p)))
   (princ)
 )
 
-;;  Draw order table of model space (ACAD_SORTENTS), nil when it has none:
+;;;  Draw order table of model space (ACAD_SORTENTS), nil when it has none:
 (defun ldo:sortents (/ s)
   (if
     (not
@@ -886,9 +883,8 @@
   )
 )
 
-;; Draw Order Count
-;; Counts the entries of the model space draw order table against the objects of model space.
-
+;;; Draw Order Count
+;;; Counts the entries of the model space draw order table against the objects of model space.
 (defun c:Pst-DrawOrderCount (/ s n)
   (if (setq s (ldo:sortents))
     (progn
@@ -906,9 +902,8 @@
   (princ)
 )
 
-;; Draw Order Reset
-;; Deletes the model space draw order table: the objects go back to their creation order (U undoes it).
-
+;;; Draw Order Reset
+;;; Deletes the model space draw order table: the objects go back to their creation order (U undoes it).
 (defun c:Pst-DrawOrderReset (/ doc s)
   (if (setq s (ldo:sortents))
     (progn
@@ -924,9 +919,8 @@
   (princ)
 )
 
-;; Draw Order Rebuild
-;; Deletes the draw order tables of model space, the layouts and the block definitions, then restacks them by level from scratch to keep panning fast.
-
+;;; Draw Order Rebuild
+;;; Deletes the draw order tables of model space, the layouts and the block definitions, then restacks them by level from scratch to keep panning fast.
 (defun c:Pst-DrawOrderRebuild (/ doc n)
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
   (vla-StartUndoMark doc)

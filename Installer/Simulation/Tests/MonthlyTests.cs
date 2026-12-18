@@ -24,48 +24,6 @@ namespace AggioCad.Simulation.Tests
 {
     public class MonthlyTests
     {
-        static Shape Rect(double x0, double y0, double x1, double y1) =>
-            new Shape(new P(x0, y0), new P(x1, y0), new P(x1, y1), new P(x0, y1));
-
-        static Region Mat(Shape s, string id) => new Region { Shape = s, Material = id };
-        static Region Clim(Shape s, string id) => new Region { Shape = s, Climate = id };
-
-        static double[] By(Detail d, Dictionary<string, double> v) =>
-            d.Regions.Select(r => v.TryGetValue(r.IsClimate ? r.Climate : r.Material, out var x) ? x : double.NaN).ToArray();
-
-        // A wall of two layers, 100 mm each, 200 mm high, in millimetres, 5 mm cells: the interior
-        // layer of lambda li and delta di, the exterior one of lambda le and delta de:
-        static (Detail d, double[] lambda, double[] delta, double[] rs) Wall(double li, double di, double le, double de)
-        {
-            var regs = new List<Region>
-            {
-                Clim(Rect(0, 0, 50, 200), "cl-In"),
-                Mat(Rect(50, 0, 150, 200), "mt-A"),
-                Mat(Rect(150, 0, 250, 200), "mt-B"),
-                Clim(Rect(250, 0, 300, 200), "cl-Out"),
-            };
-            var d = Detail.Read(Rect(0, 0, 300, 200), regs, 5);
-            return (d,
-                    By(d, new Dictionary<string, double> { ["mt-A"] = li, ["mt-B"] = le }),
-                    By(d, new Dictionary<string, double> { ["mt-A"] = di, ["mt-B"] = de }),
-                    By(d, new Dictionary<string, double> { ["cl-In"] = 0.13, ["cl-Out"] = 0.04 }));
-        }
-
-        // The climates of each month: the interior at 20 C and 50 %, the exterior of te[m] and rhe[m]:
-        static (double[][] temp, double[][] rh) Year(Detail d, double[] te, double[] rhe)
-        {
-            var temp = new double[12][];
-            var rh = new double[12][];
-            for (int m = 0; m < 12; m++)
-            {
-                temp[m] = By(d, new Dictionary<string, double> { ["cl-In"] = 20, ["cl-Out"] = te[m] });
-                rh[m] = By(d, new Dictionary<string, double> { ["cl-In"] = 50, ["cl-Out"] = rhe[m] });
-            }
-            return (temp, rh);
-        }
-
-        static double[] All(double x) => Enumerable.Repeat(x, 12).ToArray();
-
         [Fact]
         public void AWallWithAVapourBarrierOnTheWarmSideNeverCondenses()
         {
@@ -99,10 +57,59 @@ namespace AggioCad.Simulation.Tests
                 Assert.Equal(0, mo.Months[m].Dried, 9);
                 Assert.Equal(1, mo.Months[m].Water / sum, 6);
             }
+
             Assert.Equal(11, mo.MaxMonth);
             Assert.Equal(1, mo.Remaining / sum, 6);
             Assert.Equal(1, mo.MaxCells.Sum() / sum, 6);
         }
+
+        private static Shape Rect(double x0, double y0, double x1, double y1) =>
+            new Shape(new P(x0, y0), new P(x1, y0), new P(x1, y1), new P(x0, y1));
+
+        private static Region Mat(Shape s, string id) => new Region { Shape = s, Material = id };
+
+        private static Region Clim(Shape s, string id) => new Region { Shape = s, Climate = id };
+
+        private static double[] By(Detail d, Dictionary<string, double> v) =>
+            d.Regions.Select(r => v.TryGetValue(r.IsClimate ? r.Climate : r.Material, out var x) ? x : double.NaN).ToArray();
+
+        /// <summary>
+        /// A wall of two layers, 100 mm each, 200 mm high, in millimetres, 5 mm cells: the interior
+        /// layer of lambda li and delta di, the exterior one of lambda le and delta de:
+        /// </summary>
+        private static (Detail d, double[] lambda, double[] delta, double[] rs) Wall(double li, double di, double le, double de)
+        {
+            var regs = new List<Region>
+            {
+                Clim(Rect(0, 0, 50, 200), "cl-In"),
+                Mat(Rect(50, 0, 150, 200), "mt-A"),
+                Mat(Rect(150, 0, 250, 200), "mt-B"),
+                Clim(Rect(250, 0, 300, 200), "cl-Out"),
+            };
+            var d = Detail.Read(Rect(0, 0, 300, 200), regs, 5);
+            return (d,
+                    By(d, new Dictionary<string, double> { ["mt-A"] = li, ["mt-B"] = le }),
+                    By(d, new Dictionary<string, double> { ["mt-A"] = di, ["mt-B"] = de }),
+                    By(d, new Dictionary<string, double> { ["cl-In"] = 0.13, ["cl-Out"] = 0.04 }));
+        }
+
+        /// <summary>
+        /// The climates of each month: the interior at 20 C and 50 %, the exterior of te[m] and rhe[m]:
+        /// </summary>
+        private static (double[][] temp, double[][] rh) Year(Detail d, double[] te, double[] rhe)
+        {
+            var temp = new double[12][];
+            var rh = new double[12][];
+            for (int m = 0; m < 12; m++)
+            {
+                temp[m] = By(d, new Dictionary<string, double> { ["cl-In"] = 20, ["cl-Out"] = te[m] });
+                rh[m] = By(d, new Dictionary<string, double> { ["cl-In"] = 50, ["cl-Out"] = rhe[m] });
+            }
+
+            return (temp, rh);
+        }
+
+        private static double[] All(double x) => Enumerable.Repeat(x, 12).ToArray();
 
         [Fact]
         public void AWetBandDriesToBothSidesAsGlaserSays()
@@ -117,21 +124,26 @@ namespace AggioCad.Simulation.Tests
             var wet = new bool[g.Nx * g.Ny];
             int first = -1, last = -1;
             for (int i = 0; i < g.Nx; i++)
+            {
                 if (g.Cx(i) > 100 && g.Cx(i) < 150)
                 {
                     if (first < 0) first = i;
                     last = i;
                     for (int j = 0; j < g.Ny; j++) wet[d.Cell(i, j)] = true;
                 }
+            }
+
             var v = Vapour.Solve(d, delta, rh[0], th, temp[0], 0.001, wet);
             double ps = Psychro.Saturation(20), pi = ps * 0.5, pe = ps * 0.7;
             double x0 = g.Cx(first) / 1000, x1 = g.Cx(last) / 1000;
-            double z1 = (x0 - 0.05) / 150, z2 = (0.15 - x1) / 150 + 0.1 / 2;
-            double rate = -((ps - pi) / z1 + (ps - pe) / z2) * 0.2;   // ng/(s.m) for 200 mm
+            double z1 = (x0 - 0.05) / 150, z2 = ((0.15 - x1) / 150) + (0.1 / 2);
+            double rate = -(((ps - pi) / z1) + ((ps - pe) / z2)) * 0.2;   // ng/(s.m) for 200 mm
             Assert.Equal(1, v.Total() / rate, 6);
             for (int c = 0; c < wet.Length; c++)
+            {
                 if (wet[c]) Assert.Equal(ps, v.Pv[c], 6);
                 else if (!double.IsNaN(v.Pv[c])) Assert.True(v.Pv[c] < ps);
+            }
         }
 
         [Fact]
@@ -154,6 +166,7 @@ namespace AggioCad.Simulation.Tests
                 Assert.True(mo.Months[m].Water > before);
                 before = mo.Months[m].Water;
             }
+
             Assert.False(mo.Months[3].Condenses);
             Assert.True(mo.Months[3].Dried > 0);
             Assert.True(mo.Months[3].Water < mo.Months[2].Water);

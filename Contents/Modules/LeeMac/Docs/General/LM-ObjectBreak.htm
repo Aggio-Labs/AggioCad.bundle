@@ -54,18 +54,18 @@
 <p>A generalisation and enhancement of my <a href="LM-CircleBreak.htm" title="Circle Break">Circle Break</a> program, this program
                 enables the user to break a selected object either at two specified points, or at two points of intersection with another
                 selected object, and apply a set of properties to the selected portion of the object.</p>
-<p>As per my <a href="LM-CircleBreak.htm" title="Circle Break">Circle Break</a> program, the motivation for creating this program 
-                was to streamline the procedure of displaying hidden sections of geometry. Previously, an object would need to be broken 
-                separately at two points (perhaps using the AutoCAD <span class="fixw">break</span> command), before selecting the resulting 
+<p>As per my <a href="LM-CircleBreak.htm" title="Circle Break">Circle Break</a> program, the motivation for creating this program
+                was to streamline the procedure of displaying hidden sections of geometry. Previously, an object would need to be broken
+                separately at two points (perhaps using the AutoCAD <span class="fixw">break</span> command), before selecting the resulting
                 section and applying a set of properties to indicate hidden detail.</p>
-<p>This manual method is suitable for polylines and open objects (such as lines, arcs &amp; elliptical arcs); however, since 
-                an arc or elliptical arc cannot span a full circle, circles &amp; ellipses cannot be broken at a single point and hence the 
+<p>This manual method is suitable for polylines and open objects (such as lines, arcs &amp; elliptical arcs); however, since
+                an arc or elliptical arc cannot span a full circle, circles &amp; ellipses cannot be broken at a single point and hence the
                 hidden section would need to be manually recreated.</p>
 <p>This program offers two commands to facilitate this operation:</p>
 <h3><em>brko: Break with Object</em></h3>
 <p>This command will prompt the user to select either a Line, Circle, Arc, Ellipse, Elliptical Arc or LWPolyline
                 at the section to be broken, and then to select a second object which intersects the first in at least two places.</p>
-<p>The program will then break the first selected object at the two closest points of intersection located either side of 
+<p>The program will then break the first selected object at the two closest points of intersection located either side of
                 the point of selection, before applying the set of properties to the selected section.</p>
 <div class="cent">
 <h3>Demonstration of <em>brko</em> Command</h3>
@@ -73,7 +73,7 @@
 </div>
 <h3><em>brk: Break at two points</em></h3>
 <p>Upon issuing this command, the user may select a compatible object (as listed above) at the section
-                to be hidden, and then select two break points. The selected object is then broken between the two points and a set of 
+                to be hidden, and then select two break points. The selected object is then broken between the two points and a set of
                 properties are applied to the selected section.</p>
 <p><em>And now to challenge the program...</em></p>
 <div class="cent">
@@ -84,9 +84,9 @@
 <p>Furthermore, both of the above described commands as offered by this program will operate successfully under all UCS &amp; Views,
                 and with objects constructed in any UCS plane.</p>
 <h3>Properties of Broken Section</h3>
-<p>The set of properties (Layer, Linetype, Lineweight etc.) to be applied to the hidden section of geometry are listed 
+<p>The set of properties (Layer, Linetype, Lineweight etc.) to be applied to the hidden section of geometry are listed
                 at the top of the program source code (beneath the code header) and may be altered to suit the requirements of the user.
-                If properties are omitted from the list, the 'hidden' section of geometry will inherit these properties from the 
+                If properties are omitted from the list, the 'hidden' section of geometry will inherit these properties from the
                 selected source object.</p>
 <p> </p>
 <p><em>See also <a href="LM-CircleBreak.htm" title="Circle Break">Circle Break</a>.</em></p>

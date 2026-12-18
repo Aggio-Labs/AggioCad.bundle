@@ -41,7 +41,7 @@
 ;;    (Remote>>Agl:Shrinkwrap ss)        -> selection set of the new polylines, or nil
 ;;    (Remote>>Agl:ShrinkwrapGap ss 20.0) -> same, objects less than 20 apart joined
 
-;;  Make a temporary closed rectangle from 4 corners (WCS), returns its ename:
+;;;  Make a temporary closed rectangle from 4 corners (WCS), returns its ename:
 (defun Remote>>Agl:ShrinkwrapRect (pts / ent)
   (if
     (setq ent (entmakex
@@ -55,15 +55,15 @@
   ent
 )
 
-;;  Corners of a box given in text coordinates (lower-left ll, upper-right ur), rotated by
-;;  ang around the text origin org:
+;;;  Corners of a box given in text coordinates (lower-left ll, upper-right ur), rotated by
+;;;  ang around the text origin org:
 (defun Remote>>Agl:ShrinkwrapCorners (ll ur ang org)
   (mapcar '(lambda (p) (polar org (+ ang (angle '(0 0) p)) (distance '(0 0) p)))
           (list ll (list (car ur) (cadr ll)) ur (list (car ll) (cadr ur)))
   )
 )
 
-;;  Temporary rectangle on the bounding box of an object, returns its ename or nil:
+;;;  Temporary rectangle on the bounding box of an object, returns its ename or nil:
 (defun Remote>>Agl:ShrinkwrapBoxRect (ent / a b)
   (if
     (not
@@ -80,8 +80,8 @@
   )
 )
 
-;;  Temporary rectangle around a text (TEXT, ATTDEF, ATTRIB, MTEXT), following its rotation.
-;;  Falls back on its bounding box. Returns the ename or nil:
+;;;  Temporary rectangle around a text (TEXT, ATTDEF, ATTRIB, MTEXT), following its rotation.
+;;;  Falls back on its bounding box. Returns the ename or nil:
 (defun Remote>>Agl:ShrinkwrapTextRect (ent / enx typ box w h a col row)
   (setq enx (entget ent)
         typ (cdr (assoc 0 enx))
@@ -129,9 +129,9 @@
   )
 )
 
-;;  End the command running: Enter while an ordinary command waits for input (CMDACTIVE bit
-;;  1), never while a dialog or a message is shown (bit 8: (command) there is a "bad order
-;;  function" error, e.g. the BOUNDARY error message on open objects):
+;;;  End the command running: Enter while an ordinary command waits for input (CMDACTIVE bit
+;;;  1), never while a dialog or a message is shown (bit 8: (command) there is a "bad order
+;;;  function" error, e.g. the BOUNDARY error message on open objects):
 (defun Remote>>Agl:ShrinkwrapEnd (/ n)
   (setq n 0)
   (while (and (= 1 (logand 1 (getvar "CMDACTIVE"))) (= 0 (logand 8 (getvar "CMDACTIVE"))) (< (setq n (1+ n)) 50))
@@ -139,11 +139,11 @@
   )
 )
 
-;;  Run the command of args (its whole input: name, options, objects, points) with
-;;  command-s (AutoCAD 2015 and later): it runs the command to its end and returns, a
-;;  command that stops halfway leaves nothing pending (with command, the next command calls
-;;  failed with "bad order function: COMMAND", e.g. after an EXPLODE or a BOUNDARY that did
-;;  not end). command, ended with Enter, on an older release. Never raises an error:
+;;;  Run the command of args (its whole input: name, options, objects, points) with
+;;;  command-s (AutoCAD 2015 and later): it runs the command to its end and returns, a
+;;;  command that stops halfway leaves nothing pending (with command, the next command calls
+;;;  failed with "bad order function: COMMAND", e.g. after an EXPLODE or a BOUNDARY that did
+;;;  not end). command, ended with Enter, on an older release. Never raises an error:
 (defun Remote>>Agl:ShrinkwrapCmd (args)
   (if command-s
     (vl-catch-all-apply 'command-s args)
@@ -154,7 +154,7 @@
   )
 )
 
-;;  Run a command and return the main entities it created (as temporary objects):
+;;;  Run a command and return the main entities it created (as temporary objects):
 (defun Remote>>Agl:ShrinkwrapNew (cmd / mark lst)
   (setq mark (entlast))
   (Remote>>Agl:ShrinkwrapCmd cmd)
@@ -171,8 +171,8 @@
   lst
 )
 
-;;  Pieces of an exploded copy of an object (nil when it cannot be exploded). The copy is put
-;;  on the current layer first, so objects on locked layers can be exploded too:
+;;;  Pieces of an exploded copy of an object (nil when it cannot be exploded). The copy is put
+;;;  on the current layer first, so objects on locked layers can be exploded too:
 (defun Remote>>Agl:ShrinkwrapExplode (ent / cpy lst)
   (if
     (not
@@ -191,7 +191,7 @@
   )
 )
 
-;;  Visible attributes of a block reference:
+;;;  Visible attributes of a block reference:
 (defun Remote>>Agl:ShrinkwrapAttribs (ent / enx lst)
   (if (= 1 (cdr (assoc 66 (entget ent))))
     (while (= "ATTRIB" (cdr (assoc 0 (setq enx (entget (setq ent (entnext ent)))))))
@@ -201,7 +201,7 @@
   lst
 )
 
-;;  Add an object to the boundary set sw:set, or the temporary objects that stand for it:
+;;;  Add an object to the boundary set sw:set, or the temporary objects that stand for it:
 (defun Remote>>Agl:ShrinkwrapAdd (ent / typ rect pieces)
   (setq typ (cdr (assoc 0 (entget ent))))
   (cond
@@ -231,7 +231,7 @@
   )
 )
 
-;;  Extents of the objects of a selection set: (lower-left upper-right) or nil:
+;;;  Extents of the objects of a selection set: (lower-left upper-right) or nil:
 (defun Remote>>Agl:ShrinkwrapExtents (ss / i a b lls urs)
   (repeat (setq i (sslength ss))
     (if
@@ -252,7 +252,7 @@
   )
 )
 
-;;  Trace the outlines of the boundary set sw:set, returns a selection set or nil:
+;;;  Trace the outlines of the boundary set sw:set, returns a selection set or nil:
 (defun Remote>>Agl:ShrinkwrapTrace (/ app box d p1 p2 frm are mark out obj)
   (if (and (< 0 (sslength sw:set)) (setq box (Remote>>Agl:ShrinkwrapExtents sw:set)))
     (progn
@@ -301,8 +301,8 @@
 ;;  less than gap apart. The outline traced around the bands is then offset inwards by
 ;;  gap/2: it follows the objects within about gap/2.
 
-;;  Points along the curve e, at most step apart (the vertices of the straight pieces of a
-;;  polyline, its arcs and the other curves divided), nil when e is not a curve:
+;;;  Points along the curve e, at most step apart (the vertices of the straight pieces of a
+;;;  polyline, its arcs and the other curves divided), nil when e is not a curve:
 (defun Remote>>Agl:ShrinkwrapPoints (e step / enx typ len n i lst)
   (setq enx (entget e)
         typ (cdr (assoc 0 enx))
@@ -339,7 +339,7 @@
   )
 )
 
-;;  Bands of half-width h along the points pts (temporary closed rectangles, square ends):
+;;;  Bands of half-width h along the points pts (temporary closed rectangles, square ends):
 (defun Remote>>Agl:ShrinkwrapBands (pts h / u nv a b)
   (mapcar
     '(lambda (p q)
@@ -361,18 +361,18 @@
   )
 )
 
-;;  Selection set of the enames of lst that still exist:
+;;;  Selection set of the enames of lst that still exist:
 (defun Remote>>Agl:ShrinkwrapSs (lst / ss)
   (setq ss (ssadd))
   (foreach e lst (if (and e (entget e)) (ssadd e ss)))
   ss
 )
 
-;;  Replace the objects of the boundary set sw:set by their bands (gap: the gap tolerance),
-;;  merged into one shape: the bands are made regions and united (UNION), so they no longer
-;;  overlap, and the united regions are exploded to their outlines (lines and arcs), which
-;;  BOUNDARY traces reliably (it failed on many overlapping bands). An object that is not a
-;;  curve (a solid, a region...) is kept as it is:
+;;;  Replace the objects of the boundary set sw:set by their bands (gap: the gap tolerance),
+;;;  merged into one shape: the bands are made regions and united (UNION), so they no longer
+;;;  overlap, and the united regions are exploded to their outlines (lines and arcs), which
+;;;  BOUNDARY traces reliably (it failed on many overlapping bands). An object that is not a
+;;;  curve (a solid, a region...) is kept as it is:
 (defun Remote>>Agl:ShrinkwrapBuffer (gap / old i e pts bands regs cur)
   (setq old    sw:set
         sw:set (ssadd)
@@ -416,11 +416,13 @@
   )
 )
 
-;;  Offset each outline of the selection set out inwards by d: the side whose new outlines
-;;  have the smaller area. Returns the selection set of the outlines kept (an outline that
-;;  cannot be offset is kept as it is):
+;;;  Offset each outline of the selection set out inwards by d: the side whose new outlines
+;;;  have the smaller area. Returns the selection set of the outlines kept (an outline that
+;;;  cannot be offset is kept as it is):
 (defun Remote>>Agl:ShrinkwrapShrink (out d / res i e o a b area keep)
+  ;;;  Return the total area of the objects lst (0 for those without an area).
   (defun area (lst) (apply '+ (mapcar '(lambda (x) (if (vlax-property-available-p x 'Area) (vla-get-Area x) 0.0)) lst)))
+  ;;;  Return the objects made by vla-Offset (r, its result caught), nil when it failed.
   (defun keep (r) (if (vl-catch-all-error-p r) nil (vlax-safearray->list (vlax-variant-value r))))
   (setq res (ssadd))
   (repeat (setq i (sslength out))
@@ -454,15 +456,15 @@
 
 ;;-------------------------=={ Shrinkwrap }==------------------------;;
 
-;;  Create closed polylines around the outside of the objects of a selection set, on the
-;;  current layer. Returns a selection set of the new polylines, or nil:
+;;;  Create closed polylines around the outside of the objects of a selection set, on the
+;;;  current layer. Returns a selection set of the new polylines, or nil:
 (defun Remote>>Agl:Shrinkwrap (ss)
   (Remote>>Agl:ShrinkwrapGap ss 0.0)
 )
 
-;;  Gap step of the automatic tries (Drawing Settings of Agl-Settings), kind "Imperial" or
-;;  "Metric" (nil: the kind of the current drawing, MEASUREMENT): DynalispShrinkGapImperial
-;;  (1, inches) or DynalispShrinkGapMetric (25, mm):
+;;;  Gap step of the automatic tries (Drawing Settings of Agl-Settings), kind "Imperial" or
+;;;  "Metric" (nil: the kind of the current drawing, MEASUREMENT): DynalispShrinkGapImperial
+;;;  (1, inches) or DynalispShrinkGapMetric (25, mm):
 (defun Remote>>Agl:ShrinkwrapStep (kind / v)
   (if (not kind) (setq kind (if (= 1 (getvar "MEASUREMENT")) "Metric" "Imperial")))
   (if (and (setq v (distof (cond ((getenv (strcat "DynalispShrinkGap" kind))) ("")) 2)) (< 0 v))
@@ -471,7 +473,7 @@
   )
 )
 
-;;  Set the gap step of kind (text, a number > 0):
+;;;  Set the gap step of kind (text, a number > 0):
 (defun Remote>>Agl:ShrinkwrapStepSet (kind val)
   (setenv (strcat "DynalispShrinkGap" kind) val)
 )
@@ -479,9 +481,9 @@
 ;;  Number of automatic tries with a larger gap when no outline is found:
 (setq *sw:tries* 10)
 
-;;  One try with the gap tolerance gap (see Remote>>Agl:ShrinkwrapGap). Returns the selection
-;;  set of the new polylines, nil when none was found or something failed (nothing printed,
-;;  the temporary objects deleted):
+;;;  One try with the gap tolerance gap (see Remote>>Agl:ShrinkwrapGap). Returns the selection
+;;;  set of the new polylines, nil when none was found or something failed (nothing printed,
+;;;  the temporary objects deleted):
 (defun Remote>>Agl:ShrinkwrapTry (ss gap / sw:set sw:tmp cmd res i)
   (setq sw:set (ssadd)
         cmd    (getvar "CMDECHO")
@@ -505,11 +507,11 @@
   (if (not (vl-catch-all-error-p res)) res)
 )
 
-;;  Same, with a gap tolerance gap (drawing units, 0: the objects as they are): objects less
-;;  than gap apart are joined, the outlines follow the objects within about gap/2 (see Gap
-;;  tolerance above). When no outline is found (or a try fails), it is tried again with the
-;;  gap made larger by the gap step of the drawing (Remote>>Agl:ShrinkwrapStep), up to
-;;  *sw:tries* times; the gap used is printed:
+;;;  Same, with a gap tolerance gap (drawing units, 0: the objects as they are): objects less
+;;;  than gap apart are joined, the outlines follow the objects within about gap/2 (see Gap
+;;;  tolerance above). When no outline is found (or a try fails), it is tried again with the
+;;;  gap made larger by the gap step of the drawing (Remote>>Agl:ShrinkwrapStep), up to
+;;;  *sw:tries* times; the gap used is printed:
 (defun Remote>>Agl:ShrinkwrapGap (ss gap / step n g res)
   (setq gap  (if (and (numberp gap) (< 0 gap)) (float gap) 0.0)
         step (Remote>>Agl:ShrinkwrapStep nil)

@@ -16,6 +16,11 @@ expected, see *AggioCad And DynALisp* in the conventions.
 - **[Conventions/README.md](Conventions/README.md)** is the core: the rules
   every program, window, setting and data file follows. Read it before any
   change.
+- The **conventions of Aggio Labs**, in
+  <https://github.com/Aggio-Labs/.github/tree/main/conventions>: Git, Files,
+  Markdown, and those of the languages used here (C#, Python, AutoLISP, HTML,
+  CSS, PowerShell). Their settings are copied here (`.editorconfig`,
+  `.gitattributes`, `.github/linters`); the core says what AggioCad adds.
 - The larger topics (modules, presets and materials, windows, docs, ribbon,
   versions, Claude, simulation, project files, spell dictionaries) keep their
   full rules in a file of their own, `Conventions\<Topic>.md`, listed in the
@@ -33,29 +38,49 @@ expected, see *AggioCad And DynALisp* in the conventions.
 ## Checks to run
 
 AutoCAD does not run here: a change is tried in AutoCAD by a person. Run what
-applies before each commit:
+applies before each commit; `.github/workflows/checks.yml` runs them all but
+the C# (built by the workflow of each plugin) on each push:
 
+- `npx editorconfig-checker@latest -disable-max-line-length
+  -disable-indent-size` (Node 24): the encoding, line ends, tabs, final line
+  end and trailing spaces of every file, by `.editorconfig`.
 - `python Installer/Check/Boundary.py`: the crossings between the host and the
   modules (`--write` when one is taken away).
-- `python Installer/Check/Lisp.py` after changing AutoLISP code: the variables
-  a function sets without declaring them (`--write` when one is taken away).
+- `python Installer/Check/Lisp.py` after changing AutoLISP code: the header of
+  each file, the `;;;` block above each function, the parentheses, the
+  international command names, and the variables a function sets without
+  declaring them (`--write` when one is taken away).
 - `python Installer/Docs/BuildDocs.py` after adding, moving or translating a
   docs page, or changing a command or a default alias; `--check` only checks.
 - `python Installer/Ribbon/BuildRibbon.py` after changing a `Ribbon.csv` (needs
   `pillow`).
+- `ruff check --config .github/linters/ruff.toml . .vscode/lmsnippets.py` and
+  `ruff format --check` with the same arguments after changing a Python file
+  (Ruff skips the hidden `.vscode` folder unless it is named); every script
+  prints its use with `--help`.
 - `npx markdownlint-cli2@latest "**/*.md"` after changing a Markdown file (the
   Markdown convention of Aggio Labs, `conventions/Markdown.md` of
   `Aggio-Labs/.github`, and *Markdown* in the conventions).
+- `stylelint --config .github/linters/.stylelintrc.json --config-basedir
+  "$(npm root -g)" "**/*.css"` after changing `docs.css` (`npm install
+  --global stylelint stylelint-config-standard` once).
+- `npx html-validate@latest --config .github/linters/.htmlvalidate.json --ext
+  htm,html Contents` after changing a page (`.htmlvalidateignore` leaves out
+  the pages of Lee Mac's functions, not clean yet, and those of AutoCAD's
+  templates).
+- `Invoke-ScriptAnalyzer -Path Installer -Recurse -Settings
+  .github/linters/PSScriptAnalyzerSettings.psd1` after changing `Build.ps1`;
+  `Get-Help Installer\Build.ps1` shows its use.
 - `dotnet test Installer/Core/Tests` and `dotnet test
   Installer/Simulation/Tests`; `dotnet build Installer/<Plugin> -c Debug` for a
   .NET plugin changed.
 
 ## Work and commits
 
-Follow the *Git* section of the conventions: work of several steps goes on a
-branch made from `main` (`feature/<name>`, `fix/<name>`, `refactor/<name>`,
-`docs/<name>`), one commit per step that leaves AggioCad loading, files staged
-by path, never a force push. Merging into `main` and tagging a release are the
+Follow the Git convention of Aggio Labs and the *Git* section of the core: work
+goes on a branch made from `main` (`feature/`, `fix/`, `refactor/`, `docs/`,
+`chore/`), one commit per step that leaves AggioCad loading, files staged by
+path, never a force push. Merging into `main` and tagging a release are the
 owner's call. Each pull request adds its section to
 `Installer/Docs/CHANGELOG.dev.md`, and a change users see adds its entry to
 `CHANGELOG.md` and `CHANGELOG.fr.md`.

@@ -37,30 +37,38 @@ namespace AggioCad.Simulation.Core
 {
     public class Thermal
     {
-        // A face between a cell of a material and a cell of a climate (a surface of the detail):
-        public struct Surface
-        {
-            public int Cell;        // the cell of the material
-            public int Climate;     // the region of the climate
-            public double Length;   // m
-            public double Ts;       // the temperature of the surface, C
-            public double Q;        // the heat flow through it, from the climate into the detail, W/m
-            public P A, B;          // its ends, in drawing units
-        }
+        public const double Tolerance = 1e-10;
 
         public Detail Detail;
+
         public double[] T;                // by cell: C, NaN where no material or isolated
         public List<Surface> Surfaces = new List<Surface>();
         public int Isolated;              // the cells of a material that touch no climate
         public int Iterations;
         public double Residual;           // the relative residual reached
 
-        public const double Tolerance = 1e-10;
+        /// <summary>
+        /// Conjugate gradients preconditioned by the modified incomplete Cholesky factorization
+        /// of the matrix (MIC(0), the cells in their order, its 5 diagonals kept; Bridson,
+        /// Fluid Simulation for Computer Graphics, 4.3.5): the iterations grow with the fourth
+        /// root of the cells, not their square root. Returns the iterations:
+        /// </summary>
+        private const double Tau = 0.97;
 
-        // The detail d, the thermal conductivity of each region (W/(m.K), by index of
-        // d.Regions; NaN or 0 for a climate or a material without one), the temperature (C)
-        // and the surface resistance (m2.K/W) of each climate region (by the same index), and
-        // the metres of a drawing unit:
+        /// <summary>
+        /// Conjugate gradients preconditioned by the modified incomplete Cholesky factorization
+        /// of the matrix (MIC(0), the cells in their order, its 5 diagonals kept; Bridson,
+        /// Fluid Simulation for Computer Graphics, 4.3.5): the iterations grow with the fourth
+        /// root of the cells, not their square root. Returns the iterations:
+        /// </summary>
+        private const double Sigma = 0.25;
+
+        /// <summary>
+        /// The detail d, the thermal conductivity of each region (W/(m.K), by index of
+        /// d.Regions; NaN or 0 for a climate or a material without one), the temperature (C)
+        /// and the surface resistance (m2.K/W) of each climate region (by the same index), and
+        /// the metres of a drawing unit:
+        /// </summary>
         public static Thermal Solve(Detail d, double[] lambda, double[] temp, double[] rs, double metres)
         {
             var g = d.Grid;
@@ -81,15 +89,24 @@ namespace AggioCad.Simulation.Core
             var b = new double[n];
 
             for (int j = 0; j < ny; j++)
+            {
                 for (int i = 0; i < nx; i++)
                 {
-                    int c = i + j * nx;
+                    int c = i + (j * nx);
                     double w = (g.X[i + 1] - g.X[i]) * metres, h = (g.Y[j + 1] - g.Y[j]) * metres;
-                    if (i + 1 < nx) Face(d, th, solved, lambda, temp, rs, c, c + 1, w / 2, (g.X[i + 2] - g.X[i + 1]) * metres / 2, h,
+                    if (i + 1 < nx)
+                    {
+                        Face(d, th, solved, lambda, temp, rs, c, c + 1, w / 2, (g.X[i + 2] - g.X[i + 1]) * metres / 2, h,
                                           new P(g.X[i + 1], g.Y[j]), new P(g.X[i + 1], g.Y[j + 1]), diag, ge, b);
-                    if (j + 1 < ny) Face(d, th, solved, lambda, temp, rs, c, c + nx, h / 2, (g.Y[j + 2] - g.Y[j + 1]) * metres / 2, w,
+                    }
+
+                    if (j + 1 < ny)
+                    {
+                        Face(d, th, solved, lambda, temp, rs, c, c + nx, h / 2, (g.Y[j + 2] - g.Y[j + 1]) * metres / 2, w,
                                           new P(g.X[i], g.Y[j + 1]), new P(g.X[i + 1], g.Y[j + 1]), diag, gn, b);
+                    }
                 }
+            }
 
             var x = new double[n];
             th.Iterations = Pcg(nx, n, solved, diag, ge, gn, b, x, out th.Residual);
@@ -101,40 +118,37 @@ namespace AggioCad.Simulation.Core
                 var s = th.Surfaces[k];
                 double tc = temp[s.Climate], ta = th.T[s.Cell];
                 s.Q *= tc - ta;                                  // the conductance, times the difference
-                s.Ts = tc - s.Q / s.Length * rs[s.Climate];
+                s.Ts = tc - (s.Q / s.Length * rs[s.Climate]);
                 th.Surfaces[k] = s;
             }
+
             return th;
         }
 
-        // The face between the cells a and b (b after a on one axis): da and db the half
-        // widths of each (m), len its length (m), from p to q in drawing units. A face between
-        // two cells solved goes in the matrix; one between a cell solved and a climate in its
-        // diagonal and its right side, and is kept as a surface (its conductance in Q for now):
-        static void Face(Detail d, Thermal th, bool[] solved, double[] lambda, double[] temp, double[] rs,
-                         int a, int b, double da, double db, double len, P p, P q, double[] diag, double[] g, double[] rhs)
+        /// <summary>
+        /// The equivalent conductivity of a region of a fixed thermal resistance rsi (an air
+        /// space): its thickness over its resistance, its thickness the smaller side of its
+        /// bounds (an air space is drawn as a band), in metres:
+        /// </summary>
+        public static double Equivalent(Shape s, double rsi, double metres)
         {
-            if (solved[a] && solved[b])
-            {
-                double k = len / (da / lambda[d.Owner[a]] + db / lambda[d.Owner[b]]);
-                g[a] = k;
-                diag[a] += k;
-                diag[b] += k;
-                return;
-            }
-            int m, cl;
-            double dm;
-            if (solved[a] && d.Kind[b] == CellKind.Climate) { m = a; cl = d.Owner[b]; dm = da; }
-            else if (solved[b] && d.Kind[a] == CellKind.Climate) { m = b; cl = d.Owner[a]; dm = db; }
-            else return;
-            double r = rs[cl] > 0 ? rs[cl] : 0;
-            double kc = len / (dm / lambda[d.Owner[m]] + r);
-            diag[m] += kc;
-            rhs[m] += kc * temp[cl];
-            th.Surfaces.Add(new Surface { Cell = m, Climate = cl, Length = len, Q = kc, A = p, B = q });
+            var b = s.Bounds;
+            if (b.IsEmpty || !(rsi > 0)) return double.NaN;
+            return Math.Min(b.Width, b.Height) * metres / rsi;
         }
 
-        // The cells of mat joined to a climate through cells of mat (sharing a side):
+        // The heat flow from each climate region into the detail (W/m, by index of the regions;
+        // their sum is 0 but for the tolerance of the solution):
+        public double[] Flows()
+        {
+            var f = new double[Detail.Regions.Count];
+            foreach (var s in Surfaces) f[s.Climate] += s.Q;
+            return f;
+        }
+
+        /// <summary>
+        /// The cells of mat joined to a climate through cells of mat (sharing a side):
+        /// </summary>
         internal static bool[] Joined(Detail d, bool[] mat)
         {
             int nx = d.Grid.Nx, ny = d.Grid.Ny, n = nx * ny;
@@ -159,34 +173,9 @@ namespace AggioCad.Simulation.Core
                     if (ej < ny - 1) Visit(e + nx, mat, res, stack);
                 }
             }
+
             return res;
         }
-
-        static void Visit(int c, bool[] mat, bool[] res, Stack<int> stack)
-        {
-            if (mat[c] && !res[c]) { res[c] = true; stack.Push(c); }
-        }
-
-        // y = A x on the cells solved:
-        static void Mul(int nx, int n, bool[] on, double[] diag, double[] ge, double[] gn, double[] x, double[] y)
-        {
-            for (int c = 0; c < n; c++)
-            {
-                if (!on[c]) { y[c] = 0; continue; }
-                double v = diag[c] * x[c];
-                if (ge[c] != 0) v -= ge[c] * x[c + 1];
-                if (c >= 1 && ge[c - 1] != 0) v -= ge[c - 1] * x[c - 1];
-                if (gn[c] != 0) v -= gn[c] * x[c + nx];
-                if (c >= nx && gn[c - nx] != 0) v -= gn[c - nx] * x[c - nx];
-                y[c] = v;
-            }
-        }
-
-        // Conjugate gradients preconditioned by the modified incomplete Cholesky factorization
-        // of the matrix (MIC(0), the cells in their order, its 5 diagonals kept; Bridson,
-        // Fluid Simulation for Computer Graphics, 4.3.5): the iterations grow with the fourth
-        // root of the cells, not their square root. Returns the iterations:
-        const double Tau = 0.97, Sigma = 0.25;
 
         internal static int Pcg(int nx, int n, bool[] on, double[] diag, double[] ge, double[] gn, double[] b, double[] x, out double residual,
                                 bool warm = false, double tolerance = Tolerance)
@@ -200,13 +189,15 @@ namespace AggioCad.Simulation.Core
                 if (c >= 1 && on[c - 1])
                 {
                     double a = ge[c - 1] * pc[c - 1];
-                    e -= a * a + Tau * ge[c - 1] * gn[c - 1] * pc[c - 1] * pc[c - 1];
+                    e -= (a * a) + (Tau * ge[c - 1] * gn[c - 1] * pc[c - 1] * pc[c - 1]);
                 }
+
                 if (c >= nx && on[c - nx])
                 {
                     double a = gn[c - nx] * pc[c - nx];
-                    e -= a * a + Tau * gn[c - nx] * ge[c - nx] * pc[c - nx] * pc[c - nx];
+                    e -= (a * a) + (Tau * gn[c - nx] * ge[c - nx] * pc[c - nx] * pc[c - nx]);
                 }
+
                 if (e < Sigma * diag[c]) e = diag[c];
                 pc[c] = 1 / Math.Sqrt(e);
             }
@@ -217,6 +208,7 @@ namespace AggioCad.Simulation.Core
             var q = new double[n];
             double bn = 0;
             for (int c = 0; c < n; c++)
+            {
                 if (on[c])
                 {
                     // A start that is already close: the solution given (warm), else the climates
@@ -224,6 +216,8 @@ namespace AggioCad.Simulation.Core
                     if (!warm) x[c] = diag[c] > 0 ? b[c] / diag[c] : 0;
                     bn += b[c] * b[c];
                 }
+            }
+
             bn = Math.Sqrt(bn);
             residual = 0;
             if (bn == 0) { for (int c = 0; c < n; c++) x[c] = 0; return 0; }
@@ -254,18 +248,78 @@ namespace AggioCad.Simulation.Core
                     x[c] += alpha * p[c];
                     r[c] -= alpha * q[c];
                 }
+
                 Apply(nx, n, on, ge, gn, pc, r, z, q);
                 double rz2 = 0;
                 for (int c = 0; c < n; c++) if (on[c]) rz2 += r[c] * z[c];
                 double beta = rz2 / rz;
                 rz = rz2;
-                for (int c = 0; c < n; c++) if (on[c]) p[c] = z[c] + beta * p[c];
+                for (int c = 0; c < n; c++) if (on[c]) p[c] = z[c] + (beta * p[c]);
             }
+
             return it;
         }
 
-        // z = M^-1 r, M the factorization (pc): forward, then backward (t: a work array):
-        static void Apply(int nx, int n, bool[] on, double[] ge, double[] gn, double[] pc, double[] r, double[] z, double[] t)
+        /// <summary>
+        /// The face between the cells a and b (b after a on one axis): da and db the half
+        /// widths of each (m), len its length (m), from p to q in drawing units. A face between
+        /// two cells solved goes in the matrix; one between a cell solved and a climate in its
+        /// diagonal and its right side, and is kept as a surface (its conductance in Q for now):
+        /// </summary>
+        private static void Face(Detail d, Thermal th, bool[] solved, double[] lambda, double[] temp, double[] rs,
+                         int a, int b, double da, double db, double len, P p, P q, double[] diag, double[] g, double[] rhs)
+        {
+            if (solved[a] && solved[b])
+            {
+                double k = len / ((da / lambda[d.Owner[a]]) + (db / lambda[d.Owner[b]]));
+                g[a] = k;
+                diag[a] += k;
+                diag[b] += k;
+                return;
+            }
+
+            int m, cl;
+            double dm;
+            if (solved[a] && d.Kind[b] == CellKind.Climate) { m = a; cl = d.Owner[b]; dm = da; }
+            else if (solved[b] && d.Kind[a] == CellKind.Climate) { m = b; cl = d.Owner[a]; dm = db; }
+            else
+            {
+                return;
+            }
+
+            double r = rs[cl] > 0 ? rs[cl] : 0;
+            double kc = len / ((dm / lambda[d.Owner[m]]) + r);
+            diag[m] += kc;
+            rhs[m] += kc * temp[cl];
+            th.Surfaces.Add(new Surface { Cell = m, Climate = cl, Length = len, Q = kc, A = p, B = q });
+        }
+
+        private static void Visit(int c, bool[] mat, bool[] res, Stack<int> stack)
+        {
+            if (mat[c] && !res[c]) { res[c] = true; stack.Push(c); }
+        }
+
+        /// <summary>
+        /// y = A x on the cells solved:
+        /// </summary>
+        private static void Mul(int nx, int n, bool[] on, double[] diag, double[] ge, double[] gn, double[] x, double[] y)
+        {
+            for (int c = 0; c < n; c++)
+            {
+                if (!on[c]) { y[c] = 0; continue; }
+                double v = diag[c] * x[c];
+                if (ge[c] != 0) v -= ge[c] * x[c + 1];
+                if (c >= 1 && ge[c - 1] != 0) v -= ge[c - 1] * x[c - 1];
+                if (gn[c] != 0) v -= gn[c] * x[c + nx];
+                if (c >= nx && gn[c - nx] != 0) v -= gn[c - nx] * x[c - nx];
+                y[c] = v;
+            }
+        }
+
+        /// <summary>
+        /// z = M^-1 r, M the factorization (pc): forward, then backward (t: a work array):
+        /// </summary>
+        private static void Apply(int nx, int n, bool[] on, double[] ge, double[] gn, double[] pc, double[] r, double[] z, double[] t)
         {
             for (int c = 0; c < n; c++)
             {
@@ -275,6 +329,7 @@ namespace AggioCad.Simulation.Core
                 if (c >= nx) v += gn[c - nx] * pc[c - nx] * t[c - nx];
                 t[c] = v * pc[c];
             }
+
             for (int c = n - 1; c >= 0; c--)
             {
                 if (!on[c]) { z[c] = 0; continue; }
@@ -285,23 +340,18 @@ namespace AggioCad.Simulation.Core
             }
         }
 
-        // The heat flow from each climate region into the detail (W/m, by index of the regions;
-        // their sum is 0 but for the tolerance of the solution):
-        public double[] Flows()
+        /// <summary>
+        /// A face between a cell of a material and a cell of a climate (a surface of the detail):
+        /// </summary>
+        public struct Surface
         {
-            var f = new double[Detail.Regions.Count];
-            foreach (var s in Surfaces) f[s.Climate] += s.Q;
-            return f;
-        }
-
-        // The equivalent conductivity of a region of a fixed thermal resistance rsi (an air
-        // space): its thickness over its resistance, its thickness the smaller side of its
-        // bounds (an air space is drawn as a band), in metres:
-        public static double Equivalent(Shape s, double rsi, double metres)
-        {
-            var b = s.Bounds;
-            if (b.IsEmpty || !(rsi > 0)) return double.NaN;
-            return Math.Min(b.Width, b.Height) * metres / rsi;
+            public int Cell;        // the cell of the material
+            public int Climate;     // the region of the climate
+            public double Length;   // m
+            public double Ts;       // the temperature of the surface, C
+            public double Q;        // the heat flow through it, from the climate into the detail, W/m
+            public P A;
+            public P B;          // its ends, in drawing units
         }
     }
 }

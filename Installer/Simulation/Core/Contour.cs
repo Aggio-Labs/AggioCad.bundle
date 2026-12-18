@@ -26,40 +26,52 @@ namespace AggioCad.Simulation.Core
 {
     public static class Contour
     {
-        // The segments where the field v (by cell, NaN where none) is level:
+        /// <summary>
+        /// The segments where the field v (by cell, NaN where none) is level:
+        /// </summary>
         public static List<(P, P)> Segments(Grid g, double[] v, double level)
         {
             var res = new List<(P, P)>();
             int nx = g.Nx;
             var pts = new List<P>(4);
             for (int j = 0; j + 1 < g.Ny; j++)
+            {
                 for (int i = 0; i + 1 < nx; i++)
                 {
-                    double a = v[i + j * nx], b = v[i + 1 + j * nx], c = v[i + 1 + (j + 1) * nx], d = v[i + (j + 1) * nx];
+                    double a = v[i + (j * nx)], b = v[i + 1 + (j * nx)], c = v[i + 1 + ((j + 1) * nx)], d = v[i + ((j + 1) * nx)];
                     if (double.IsNaN(a) || double.IsNaN(b) || double.IsNaN(c) || double.IsNaN(d)) continue;
                     double x0 = g.Cx(i), x1 = g.Cx(i + 1), y0 = g.Cy(j), y1 = g.Cy(j + 1);
                     pts.Clear();
+
                     // The corners counter-clockwise: (x0,y0) a, (x1,y0) b, (x1,y1) c, (x0,y1) d.
                     Cut(pts, a, b, new P(x0, y0), new P(x1, y0), level);
                     Cut(pts, b, c, new P(x1, y0), new P(x1, y1), level);
                     Cut(pts, c, d, new P(x1, y1), new P(x0, y1), level);
                     Cut(pts, d, a, new P(x0, y1), new P(x0, y0), level);
-                    if (pts.Count == 2) res.Add((pts[0], pts[1]));
+                    if (pts.Count == 2)
+                    {
+                        res.Add((pts[0], pts[1]));
+                    }
                     else if (pts.Count == 4)
                     {
                         // A saddle: split by the value at the center.
                         double m = (a + b + c + d) / 4;
+
                         // The center on the side of a joins a and c, cutting off b and d; else b and d are joined:
                         if ((m >= level) == (a >= level)) { res.Add((pts[0], pts[1])); res.Add((pts[2], pts[3])); }
                         else { res.Add((pts[0], pts[3])); res.Add((pts[1], pts[2])); }
                     }
                 }
+            }
+
             return res;
         }
 
-        // The segments joined into lines where they share an end (two ends closer than eps are
-        // the same point): each line its points in order, closed when its first point is its
-        // last. A line of a contour ends only at a surface or the edge of the zone:
+        /// <summary>
+        /// The segments joined into lines where they share an end (two ends closer than eps are
+        /// the same point): each line its points in order, closed when its first point is its
+        /// last. A line of a contour ends only at a surface or the edge of the zone:
+        /// </summary>
         public static List<List<P>> Chains(List<(P, P)> segs, double eps)
         {
             var ends = new Dictionary<(long, long), List<int>>();
@@ -73,6 +85,7 @@ namespace AggioCad.Simulation.Core
                     l.Add(k);
                 }
             }
+
             var used = new bool[segs.Count];
             var res = new List<List<P>>();
 
@@ -88,6 +101,7 @@ namespace AggioCad.Simulation.Core
                     q = Key(a).Equals(Key(p)) ? b : a;
                     return true;
                 }
+
                 return false;
             }
 
@@ -112,13 +126,15 @@ namespace AggioCad.Simulation.Core
             return res;
         }
 
-        // The point of the edge p-q where the value goes past level (an end at level counts as
-        // above, so a value equal on two corners gives one point):
-        static void Cut(List<P> pts, double va, double vb, P p, P q, double level)
+        /// <summary>
+        /// The point of the edge p-q where the value goes past level (an end at level counts as
+        /// above, so a value equal on two corners gives one point):
+        /// </summary>
+        private static void Cut(List<P> pts, double va, double vb, P p, P q, double level)
         {
             if ((va >= level) == (vb >= level)) return;
             double t = (level - va) / (vb - va);
-            pts.Add(new P(p.X + (q.X - p.X) * t, p.Y + (q.Y - p.Y) * t));
+            pts.Add(new P(p.X + ((q.X - p.X) * t), p.Y + ((q.Y - p.Y) * t)));
         }
     }
 }

@@ -10,31 +10,6 @@ using Xunit;
 
 public class PlotStylesTests
 {
-    static string Res(string name)
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "Contents", "Resources")))
-            dir = dir.Parent;
-        Assert.NotNull(dir);
-        return Path.Combine(dir.FullName, "Contents", "Resources", "Res", "Printers", "Plot Styles", name);
-    }
-
-    // A table as AutoCAD writes it: the header, then the text compressed.
-    static byte[] Write(string text)
-    {
-        var body = Encoding.Latin1.GetBytes(text + "\0");
-        using var packed = new MemoryStream();
-        using (var z = new ZLibStream(packed, CompressionLevel.Optimal, true)) z.Write(body);
-        var head = new MemoryStream();
-        head.Write(Encoding.ASCII.GetBytes("PIAFILEVERSION_2.0,STBVER1,compress\r\npmzlibcodec"));
-        head.Write(BitConverter.GetBytes(0u));
-        head.Write(BitConverter.GetBytes((uint)body.Length));
-        head.Write(BitConverter.GetBytes((uint)packed.Length));
-        head.Write(packed.ToArray());
-        Assert.Equal(60 + packed.Length, head.Length);
-        return head.ToArray();
-    }
-
     [Fact]
     public void ReadsTheStandardCtb()
     {
@@ -62,6 +37,33 @@ public class PlotStylesTests
             for (int aci = 1; aci <= 255; aci++)
                 Assert.NotNull(t.Millimetres(t.OfColor(aci)));
         }
+    }
+
+    private static string Res(string name)
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "Contents", "Resources")))
+            dir = dir.Parent;
+        Assert.NotNull(dir);
+        return Path.Combine(dir.FullName, "Contents", "Resources", "Res", "Printers", "Plot Styles", name);
+    }
+
+    /// <summary>
+    /// A table as AutoCAD writes it: the header, then the text compressed.
+    /// </summary>
+    private static byte[] Write(string text)
+    {
+        var body = Encoding.Latin1.GetBytes(text + "\0");
+        using var packed = new MemoryStream();
+        using (var z = new ZLibStream(packed, CompressionLevel.Optimal, true)) z.Write(body);
+        var head = new MemoryStream();
+        head.Write(Encoding.ASCII.GetBytes("PIAFILEVERSION_2.0,STBVER1,compress\r\npmzlibcodec"));
+        head.Write(BitConverter.GetBytes(0u));
+        head.Write(BitConverter.GetBytes((uint)body.Length));
+        head.Write(BitConverter.GetBytes((uint)packed.Length));
+        head.Write(packed.ToArray());
+        Assert.Equal(60 + packed.Length, head.Length);
+        return head.ToArray();
     }
 
     [Fact]
@@ -103,11 +105,11 @@ public class PlotStylesTests
     }
 
     [Theory]
-    [InlineData(0.35, 50, true, 17.5)]          // 1:50, millimetres
-    [InlineData(0.35, 0.05, true, 0.0175)]      // 1:50 in a drawing in metres (1 mm = 0.05 m)
-    [InlineData(0.35, 48, false, 0.6614173)]    // 1/4" = 1'-0", inches
-    [InlineData(0.50, 1, true, 0.5)]            // paper space, millimetres
-    [InlineData(0.00, 50, true, 0)]             // 0.00 mm: the thinnest line, drawn as AutoCAD does
+    [InlineData(0.35, 50, true, 17.5)] // 1:50, millimetres
+    [InlineData(0.35, 0.05, true, 0.0175)] // 1:50 in a drawing in metres (1 mm = 0.05 m)
+    [InlineData(0.35, 48, false, 0.6614173)] // 1/4" = 1'-0", inches
+    [InlineData(0.50, 1, true, 0.5)] // paper space, millimetres
+    [InlineData(0.00, 50, true, 0)] // 0.00 mm: the thinnest line, drawn as AutoCAD does
     [InlineData(0.35, 0, true, 0)]
     public void WidthAtScale(double mm, double scale, bool metric, double expected)
     {
@@ -123,8 +125,10 @@ public class PlotStylesTests
         Assert.Null(Widths.Millimetres(-3));
     }
 
-    // The lineweight chosen for layer 0 or for the layers that do not plot (hundredths of mm),
-    // null when not set: their own.
+    /// <summary>
+    /// The lineweight chosen for layer 0 or for the layers that do not plot (hundredths of mm),
+    /// null when not set: their own.
+    /// </summary>
     [Theory]
     [InlineData("13", 13)]
     [InlineData(" 0 ", 0)]

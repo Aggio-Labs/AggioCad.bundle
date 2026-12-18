@@ -44,32 +44,276 @@ using System.Windows.Threading;
 
 namespace AggioCad.Windows
 {
-    // The content of a window with tabs: the row of tabs on top, the window of the tab under
-    // it (Body; Fit.cs puts it in its ScrollViewer, the tabs staying on top):
-    public sealed class TabHost : DockPanel
+    // The Manager is modeless: the user draws while it is open. Nothing calls the Lisp back
+    // while a window is open, so each call of (Agl:Window file values) on a window with tabs
+    // (the Lisp gives "tab/event", the expression that runs the tab again) is one step:
+    //
+    //   - no window open: the window is shown, without a modal loop, and the call returns nil
+    //     at once (the Lisp of the tab ends, the command ends: AutoCAD is free);
+    //   - a button that needs the Lisp clicked (another tab, Save, OK, Draw, an open button):
+    //     the window stays on the screen, disabled, and "tab/event" is run in the current
+    //     drawing (Run, Bridge.cs: at the command line, the command running cancelled first).
+    //     The Lisp of the tab runs again as it did when the window closed; its call of
+    //     Agl:Window on that window gets the button and the values of the window at once;
+    //   - the Lisp shows a window with tabs again (the same tab on its new values, another
+    //     tab): it is shown over the window, at its place, without the animation of Windows,
+    //     and the window under it is closed once it is drawn; the call returns nil;
+    //   - the Lisp is done (Agl:WindowDone, Remote>>Agl:ManagerEvent): a window whose button
+    //     the Lisp took and did not show again is closed (OK, Save, Draw);
+    //   - asked again by a command while it is open: the tab asked is picked, as a click.
+    //
+    // Cancel, Escape and the close box close it with no Lisp. A sub-window opened by the
+    // window (Win.Open) or by the Lisp is modal, as before.
+    public static class Modeless
     {
-        // The status a window closes with when another tab is picked:
-        public const int Status = 90;
+        /// <summary>
+        /// Shows a window without a modal loop, over AutoCAD (Bridge.cs):
+        /// </summary>
+        public static Action<Window> ShowWindow;
 
-        readonly Border _strip;
-        UIElement _body;
+        /// <summary>
+        /// Runs a Lisp expression in the current drawing (Bridge.cs); false when it cannot:
+        /// </summary>
+        public static Func<string, bool> Run;
 
-        public string Place { get; }
+        private static State _state;
 
-        internal UIElement Strip => _strip;
+        private static View _view;
+        private static Session _session;
+        private static string _file;
+        private static int _status;
+        private static DispatcherTimer _timer;
 
-        public UIElement Body
+        private enum State { None, Open, Pending, Taken }
+
+        public static bool Shown => _view != null;
+
+        /// <summary>
+        /// A window of the Lisp that is shown modeless: one with tabs and an expression to run
+        /// it again:
+        /// </summary>
+        public static bool Wants(Session s) =>
+            ShowWindow != null && Run != null && s.Lists.TryGetValue("tab", out var t) && t != null && t.Count > 0
+            && s.Values.TryGetValue("tab/event", out string e) && !string.IsNullOrEmpty(e);
+
+        /// <summary>
+        /// The call of the Lisp on the window file path with the values of s (see above): the
+        /// session whose values answer it, with the button in status, or null (shown, nothing
+        /// to give back):
+        /// </summary>
+        public static Session Request(Session s, string path, out int status)
         {
-            get => _body;
-            set
+            var got = Take(path, out status);
+            if (got != null) return got;
+            string full = Path.GetFullPath(path);
+            switch (_state)
             {
-                if (_body != null) Children.Remove(_body);
-                _body = value;
-                if (value != null) Children.Add(value);
+                case State.Open when _view != null:
+                    var host = _view.Window.Content as TabHost;
+                    int want = Index(s);
+                    if (host != null && want >= 0 && want != host.Current) host.PickTab?.Invoke(want);
+                    else Activate(_view.Window);
+                    return null;
+                default:
+                    Show(s, full);
+                    return null;
             }
         }
 
-        TabHost(Border strip, string place)
+        /// <summary>
+        /// The button clicked in the window of path, waiting for the Lisp its event ran: the
+        /// session whose values answer it, with the button in status, now taken; null when the
+        /// window of path waits for nothing. The function of a tab asks it first
+        /// (Installer\Windows\PresetTabs.cs), so a tab run again by a click does not make again
+        /// all the values of a window it would not show:
+        /// </summary>
+        public static Session Take(string path, out int status)
+        {
+            status = 0;
+            if (_state != State.Pending || _view == null || string.IsNullOrEmpty(path)) return null;
+            if (!string.Equals(_file, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase)) return null;
+            StopTimer();
+            _state = State.Taken;
+            status = _status;
+            return _session;
+        }
+
+        /// <summary>
+        /// The Lisp is done with the button it took: the window closed when it was not shown again:
+        /// </summary>
+        public static void Done()
+        {
+            if (_state == State.Taken && _view != null) Close(_view.Window);
+            else if (_state == State.Pending && _view != null) Free();
+        }
+
+        private static int Index(Session s)
+        {
+            if (s.Values.TryGetValue("tab", out string v) && int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i)) return i;
+            return -1;
+        }
+
+        /// <summary>
+        /// The window of path on the values of s, over the window shown (closed once it is drawn):
+        /// </summary>
+        private static void Show(Session s, string full)
+        {
+            StopTimer();
+            var old = _view;
+
+            // (its place saved first: the new one opens there)
+            (old?.Window.Content as TabHost)?.Leaving?.Invoke();
+            var view = s.Open(full);
+            var w = view.Window;
+            string place = w.Content is TabHost h ? h.Place : Path.GetFileNameWithoutExtension(full);
+            if (s.FitToScreen) Fit.Attach(w, place, s.Places);
+            view.Intercept = st => Clicked(view, st);
+            w.SourceInitialized += (a, b) => NoAnimation(w);
+            w.Closed += (a, b) =>
+            {
+                if (_view != view) return;
+                StopTimer();
+                _view = null;
+                _session = null;
+                _file = null;
+                _state = State.None;
+            };
+            _view = view;
+            _session = s;
+            _file = full;
+            _state = State.Open;
+
+            // Shown hidden until it is drawn (Reveal.cs), so the Manager never opens white; over
+            // the window of the tab left, not active until then (that window would lose its
+            // title bar), and that window closed in the moment it is shown: no blank window and
+            // no blink between two tabs:
+            if (old != null) w.ShowActivated = false;
+            Reveal.Attach(w, old == null ? (Action)null : () => { Activate(w); Close(old.Window); });
+            if (old != null) w.Closed += (a, b) => Close(old.Window);
+            try { ShowWindow(w); }
+            catch
+            {
+                if (old != null) Close(old.Window);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// A button that needs the Lisp clicked in the window: it stays open, disabled, and the
+        /// Lisp is run (false: not this window, closed as usual):
+        /// </summary>
+        private static bool Clicked(View view, int status)
+        {
+            if (view != _view) return false;
+
+            // (a click while the Lisp has the window: nothing)
+            if (_state != State.Open) return true;
+            if (!_session.Values.TryGetValue("tab/event", out string expr) || string.IsNullOrEmpty(expr)) return false;
+            _status = status;
+            _state = State.Pending;
+            Enable(view.Window, false);
+            bool sent;
+            try { sent = Run(expr); } catch { sent = false; }
+            if (!sent) { Free(); return true; }
+
+            // (the Lisp never ran it: no drawing, AutoCAD busy; the window is given back)
+            _timer = new DispatcherTimer(DispatcherPriority.Background, view.Window.Dispatcher) { Interval = TimeSpan.FromSeconds(30) };
+            _timer.Tick += (a, b) => { if (_state == State.Pending) Free(); else StopTimer(); };
+            _timer.Start();
+            return true;
+        }
+
+        /// <summary>
+        /// The window given back to the user, its button dropped:
+        /// </summary>
+        private static void Free()
+        {
+            StopTimer();
+            _state = State.Open;
+            if (_view != null) { Enable(_view.Window, true); Activate(_view.Window); }
+        }
+
+        private static void StopTimer()
+        {
+            if (_timer == null) return;
+            _timer.Stop();
+            _timer = null;
+        }
+
+        private static void Close(Window w)
+        {
+            try { w.Close(); } catch { }
+        }
+
+        private static void Activate(Window w)
+        {
+            try
+            {
+                if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
+                w.Activate();
+            }
+            catch { }
+        }
+
+        private static void Enable(Window w, bool on)
+        {
+            try
+            {
+                var h = new WindowInteropHelper(w).Handle;
+                if (h != nint.Zero) EnableWindow(h, on);
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// No animation when the window opens and closes (DWMWA_TRANSITIONS_FORCEDISABLED), so
+        /// a tab shown over another one does not seem to open:
+        /// </summary>
+        private static void NoAnimation(Window w)
+        {
+            try
+            {
+                var h = new WindowInteropHelper(w).Handle;
+                int on = 1;
+                if (h != nint.Zero) _ = DwmSetWindowAttribute(h, 3, ref on, sizeof(int));  // (else it animates, nothing more)
+            }
+            catch { }
+        }
+
+        [DllImport("user32.dll")]
+        private static extern bool EnableWindow(nint hwnd, bool enable);
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(nint hwnd, int attr, ref int value, int size);
+    }
+
+    /// <summary>
+    /// The content of a window with tabs: the row of tabs on top, the window of the tab under
+    /// it (Body; Fit.cs puts it in its ScrollViewer, the tabs staying on top):
+    /// </summary>
+    public sealed class TabHost : DockPanel
+    {
+        /// <summary>
+        /// The status a window closes with when another tab is picked:
+        /// </summary>
+        public const int Status = 90;
+
+        /// <summary>
+        /// The tab shown, and the tab index picked as with a click (a command that opens the
+        /// Manager on another tab while it is open, Modeless):
+        /// </summary>
+        internal int Current;
+        internal Action<int> PickTab;
+
+        /// <summary>
+        /// The window of this tab is left (Fit.cs saves its place, so the next tab opens there):
+        /// </summary>
+        internal Action Leaving;
+
+        private readonly Border _strip;
+        private UIElement _body;
+
+        private TabHost(Border strip, string place)
         {
             _strip = strip;
             Place = place;
@@ -78,7 +322,28 @@ namespace AggioCad.Windows
             Children.Add(strip);
         }
 
-        // Puts the tabs of the session on the window of view, when the Lisp gave them:
+        public string Place { get; }
+
+        public UIElement Body
+        {
+            get
+            {
+                return _body;
+            }
+
+            set
+            {
+                if (_body != null) Children.Remove(_body);
+                _body = value;
+                if (value != null) Children.Add(value);
+            }
+        }
+
+        internal UIElement Strip => _strip;
+
+        /// <summary>
+        /// Puts the tabs of the session on the window of view, when the Lisp gave them:
+        /// </summary>
         internal static void Wrap(View view, Session s)
         {
             if (!s.Lists.TryGetValue("tab", out var titles) || titles == null || titles.Count == 0) return;
@@ -116,7 +381,7 @@ namespace AggioCad.Windows
             };
         }
 
-        static Border Tab(string title, bool on, int index, Action<int> pick)
+        private static Border Tab(string title, bool on, int index, Action<int> pick)
         {
             var text = new TextBlock { Text = title, FontSize = 13 };
             var tab = new Border
@@ -135,6 +400,7 @@ namespace AggioCad.Windows
                 tab.SetResourceReference(Border.BorderBrushProperty, "Dyl.Accent");
                 return tab;
             }
+
             text.SetResourceReference(TextBlock.ForegroundProperty, "Dyl.Muted");
             tab.BorderBrush = Brushes.Transparent;
             tab.Cursor = Cursors.Hand;
@@ -147,7 +413,7 @@ namespace AggioCad.Windows
         // Another tab picked: the window ends with Status (its values checked first, as OK;
         // when one is not valid it stays on its tab), the tab picked in "tab". A window shown
         // by Modeless stays open, its button given to the Lisp; any other closes:
-        static void Pick(View view, Session s, int cur, int index)
+        private static void Pick(View view, Session s, int cur, int index)
         {
             if (index == cur) return;
             s.Values.TryGetValue("tab", out string before);
@@ -157,227 +423,5 @@ namespace AggioCad.Windows
                 if (before == null) s.Values.Remove("tab"); else s.Values["tab"] = before;
             }
         }
-
-        // The tab shown, and the tab index picked as with a click (a command that opens the
-        // Manager on another tab while it is open, Modeless):
-        internal int Current;
-        internal Action<int> PickTab;
-
-        // The window of this tab is left (Fit.cs saves its place, so the next tab opens there):
-        internal Action Leaving;
-    }
-
-    // The Manager is modeless: the user draws while it is open. Nothing calls the Lisp back
-    // while a window is open, so each call of (Agl:Window file values) on a window with tabs
-    // (the Lisp gives "tab/event", the expression that runs the tab again) is one step:
-    //
-    //   - no window open: the window is shown, without a modal loop, and the call returns nil
-    //     at once (the Lisp of the tab ends, the command ends: AutoCAD is free);
-    //   - a button that needs the Lisp clicked (another tab, Save, OK, Draw, an open button):
-    //     the window stays on the screen, disabled, and "tab/event" is run in the current
-    //     drawing (Run, Bridge.cs: at the command line, the command running cancelled first).
-    //     The Lisp of the tab runs again as it did when the window closed; its call of
-    //     Agl:Window on that window gets the button and the values of the window at once;
-    //   - the Lisp shows a window with tabs again (the same tab on its new values, another
-    //     tab): it is shown over the window, at its place, without the animation of Windows,
-    //     and the window under it is closed once it is drawn; the call returns nil;
-    //   - the Lisp is done (Agl:WindowDone, Remote>>Agl:ManagerEvent): a window whose button
-    //     the Lisp took and did not show again is closed (OK, Save, Draw);
-    //   - asked again by a command while it is open: the tab asked is picked, as a click.
-    //
-    // Cancel, Escape and the close box close it with no Lisp. A sub-window opened by the
-    // window (Win.Open) or by the Lisp is modal, as before.
-    public static class Modeless
-    {
-        enum State { None, Open, Pending, Taken }
-
-        static State _state;
-        static View _view;
-        static Session _session;
-        static string _file;
-        static int _status;
-        static DispatcherTimer _timer;
-
-        // Shows a window without a modal loop, over AutoCAD (Bridge.cs):
-        public static Action<Window> ShowWindow;
-        // Runs a Lisp expression in the current drawing (Bridge.cs); false when it cannot:
-        public static Func<string, bool> Run;
-
-        public static bool Shown => _view != null;
-
-        // A window of the Lisp that is shown modeless: one with tabs and an expression to run
-        // it again:
-        public static bool Wants(Session s) =>
-            ShowWindow != null && Run != null && s.Lists.TryGetValue("tab", out var t) && t != null && t.Count > 0
-            && s.Values.TryGetValue("tab/event", out string e) && !string.IsNullOrEmpty(e);
-
-        // The call of the Lisp on the window file path with the values of s (see above): the
-        // session whose values answer it, with the button in status, or null (shown, nothing
-        // to give back):
-        public static Session Request(Session s, string path, out int status)
-        {
-            var got = Take(path, out status);
-            if (got != null) return got;
-            string full = Path.GetFullPath(path);
-            switch (_state)
-            {
-                case State.Open when _view != null:
-                    var host = _view.Window.Content as TabHost;
-                    int want = Index(s);
-                    if (host != null && want >= 0 && want != host.Current) host.PickTab?.Invoke(want);
-                    else Activate(_view.Window);
-                    return null;
-                default:
-                    Show(s, full);
-                    return null;
-            }
-        }
-
-        // The button clicked in the window of path, waiting for the Lisp its event ran: the
-        // session whose values answer it, with the button in status, now taken; null when the
-        // window of path waits for nothing. The function of a tab asks it first
-        // (Installer\Windows\PresetTabs.cs), so a tab run again by a click does not make again
-        // all the values of a window it would not show:
-        public static Session Take(string path, out int status)
-        {
-            status = 0;
-            if (_state != State.Pending || _view == null || string.IsNullOrEmpty(path)) return null;
-            if (!string.Equals(_file, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase)) return null;
-            StopTimer();
-            _state = State.Taken;
-            status = _status;
-            return _session;
-        }
-
-        // The Lisp is done with the button it took: the window closed when it was not shown again:
-        public static void Done()
-        {
-            if (_state == State.Taken && _view != null) Close(_view.Window);
-            else if (_state == State.Pending && _view != null) Free();
-        }
-
-        static int Index(Session s)
-        {
-            if (s.Values.TryGetValue("tab", out string v) && int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i)) return i;
-            return -1;
-        }
-
-        // The window of path on the values of s, over the window shown (closed once it is drawn):
-        static void Show(Session s, string full)
-        {
-            StopTimer();
-            var old = _view;
-            // (its place saved first: the new one opens there)
-            (old?.Window.Content as TabHost)?.Leaving?.Invoke();
-            var view = s.Open(full);
-            var w = view.Window;
-            string place = w.Content is TabHost h ? h.Place : Path.GetFileNameWithoutExtension(full);
-            if (s.FitToScreen) Fit.Attach(w, place, s.Places);
-            view.Intercept = st => Clicked(view, st);
-            w.SourceInitialized += (a, b) => NoAnimation(w);
-            w.Closed += (a, b) =>
-            {
-                if (_view != view) return;
-                StopTimer();
-                _view = null;
-                _session = null;
-                _file = null;
-                _state = State.None;
-            };
-            _view = view;
-            _session = s;
-            _file = full;
-            _state = State.Open;
-            // Shown hidden until it is drawn (Reveal.cs), so the Manager never opens white; over
-            // the window of the tab left, not active until then (that window would lose its
-            // title bar), and that window closed in the moment it is shown: no blank window and
-            // no blink between two tabs:
-            if (old != null) w.ShowActivated = false;
-            Reveal.Attach(w, old == null ? (Action)null : () => { Activate(w); Close(old.Window); });
-            if (old != null) w.Closed += (a, b) => Close(old.Window);
-            try { ShowWindow(w); }
-            catch
-            {
-                if (old != null) Close(old.Window);
-                throw;
-            }
-        }
-
-        // A button that needs the Lisp clicked in the window: it stays open, disabled, and the
-        // Lisp is run (false: not this window, closed as usual):
-        static bool Clicked(View view, int status)
-        {
-            if (view != _view) return false;
-            // (a click while the Lisp has the window: nothing)
-            if (_state != State.Open) return true;
-            if (!_session.Values.TryGetValue("tab/event", out string expr) || string.IsNullOrEmpty(expr)) return false;
-            _status = status;
-            _state = State.Pending;
-            Enable(view.Window, false);
-            bool sent;
-            try { sent = Run(expr); } catch { sent = false; }
-            if (!sent) { Free(); return true; }
-            // (the Lisp never ran it: no drawing, AutoCAD busy; the window is given back)
-            _timer = new DispatcherTimer(DispatcherPriority.Background, view.Window.Dispatcher) { Interval = TimeSpan.FromSeconds(30) };
-            _timer.Tick += (a, b) => { if (_state == State.Pending) Free(); else StopTimer(); };
-            _timer.Start();
-            return true;
-        }
-
-        // The window given back to the user, its button dropped:
-        static void Free()
-        {
-            StopTimer();
-            _state = State.Open;
-            if (_view != null) { Enable(_view.Window, true); Activate(_view.Window); }
-        }
-
-        static void StopTimer()
-        {
-            if (_timer == null) return;
-            _timer.Stop();
-            _timer = null;
-        }
-
-        static void Close(Window w)
-        {
-            try { w.Close(); } catch { }
-        }
-
-        static void Activate(Window w)
-        {
-            try
-            {
-                if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
-                w.Activate();
-            }
-            catch { }
-        }
-
-        static void Enable(Window w, bool on)
-        {
-            try
-            {
-                var h = new WindowInteropHelper(w).Handle;
-                if (h != IntPtr.Zero) EnableWindow(h, on);
-            }
-            catch { }
-        }
-
-        // No animation when the window opens and closes (DWMWA_TRANSITIONS_FORCEDISABLED), so
-        // a tab shown over another one does not seem to open:
-        static void NoAnimation(Window w)
-        {
-            try
-            {
-                var h = new WindowInteropHelper(w).Handle;
-                int on = 1;
-                if (h != IntPtr.Zero) _ = DwmSetWindowAttribute(h, 3, ref on, sizeof(int));  // (else it animates, nothing more)
-            }
-            catch { }
-        }
-
-        [DllImport("user32.dll")] static extern bool EnableWindow(IntPtr hwnd, bool enable);
-        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
     }
 }

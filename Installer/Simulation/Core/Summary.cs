@@ -31,10 +31,34 @@ using System.Collections.Generic;
 
 namespace AggioCad.Simulation.Core
 {
+    /// <summary>
+    /// The water vapour of the air (ISO 13788, Annex E): the saturation pressure over water at 0 C
+    /// and above, over ice below.
+    /// </summary>
+    public static class Psychro
+    {
+        public static double Saturation(double t) =>
+            t >= 0 ? 610.5 * Math.Exp(17.269 * t / (237.3 + t)) : 610.5 * Math.Exp(21.875 * t / (265.5 + t));
+
+        /// <summary>
+        /// The temperature at which the air of temperature t (C) and relative humidity rh (%)
+        /// gets saturated:
+        /// </summary>
+        public static double DewPoint(double t, double rh)
+        {
+            double p = Saturation(t) * rh / 100;
+            if (!(p > 0)) return double.NaN;
+            double l = Math.Log(p / 610.5);
+            return p >= 610.5 ? 237.3 * l / (17.269 - l) : 265.5 * l / (21.875 - l);
+        }
+    }
+
     public class Summary
     {
-        public string Interior = "", Exterior = "";   // the ids of the climates
-        public double Ti = double.NaN, Te = double.NaN;
+        public string Interior = "";
+        public string Exterior = "";   // the ids of the climates
+        public double Ti = double.NaN;
+        public double Te = double.NaN;
         public double Q = double.NaN;                  // W/m, from the interior into the detail
         public double Length;                          // m, of the interior surface
         public double L2D = double.NaN;                // W/(m.K)
@@ -46,7 +70,9 @@ namespace AggioCad.Simulation.Core
         public double Dew = double.NaN;                // C, of the interior air (NaN: no humidity)
         public double BelowDew;                        // m of interior surface colder than Dew
 
-        // The vapour (see Vapour), when it was computed:
+        /// <summary>
+        /// The vapour (see Vapour), when it was computed:
+        /// </summary>
         public bool Vapour;
         public double MaxRh = double.NaN;              // %, the highest relative humidity of a cell not condensing
         public P MaxRhAt;
@@ -56,10 +82,12 @@ namespace AggioCad.Simulation.Core
         public List<string> CondensingMaterials = new List<string>();
         public bool VapourConverged = true;
 
-        // heat: the solution with the surface resistances of the heat; surface: the one with
-        // those of the condensation (the same one when they are the same); temp and rh: the
-        // temperature (C) and the relative humidity (%, NaN when not known) of each climate
-        // region, by index of the regions:
+        /// <summary>
+        /// heat: the solution with the surface resistances of the heat; surface: the one with
+        /// those of the condensation (the same one when they are the same); temp and rh: the
+        /// temperature (C) and the relative humidity (%, NaN when not known) of each climate
+        /// region, by index of the regions:
+        /// </summary>
         public static Summary Of(Thermal heat, Thermal surface, double[] temp, double[] rh)
         {
             var s = new Summary();
@@ -70,6 +98,7 @@ namespace AggioCad.Simulation.Core
                 if (wi < 0 || temp[f.Climate] > temp[wi]) wi = f.Climate;
                 if (ci < 0 || temp[f.Climate] < temp[ci]) ci = f.Climate;
             }
+
             if (wi < 0) return s;
             s.Interior = regions[wi].Climate;
             s.Exterior = regions[ci].Climate;
@@ -96,13 +125,17 @@ namespace AggioCad.Simulation.Core
                     s.TsiAt = new P((f.A.X + f.B.X) / 2, (f.A.Y + f.B.Y) / 2);
                     s.TsiMaterial = regions[heat.Detail.Owner[f.Cell]].Material;
                 }
+
                 if (f.Ts < s.Dew) s.BelowDew += f.Length;
             }
+
             if (s.Ti > s.Te && !double.IsNaN(s.Tsi)) s.FRsi = (s.Tsi - s.Te) / (s.Ti - s.Te);
             return s;
         }
 
-        // What the vapour v of the detail tells (metres: of a drawing unit):
+        /// <summary>
+        /// What the vapour v of the detail tells (metres: of a drawing unit):
+        /// </summary>
         public void Add(Vapour v, double metres)
         {
             Vapour = true;
@@ -110,6 +143,7 @@ namespace AggioCad.Simulation.Core
             var d = v.Detail;
             var g = d.Grid;
             for (int j = 0; j < g.Ny; j++)
+            {
                 for (int i = 0; i < g.Nx; i++)
                 {
                     int c = d.Cell(i, j);
@@ -122,31 +156,16 @@ namespace AggioCad.Simulation.Core
                         if (!CondensingMaterials.Exists(x => Same(x, m))) CondensingMaterials.Add(m);
                         continue;
                     }
+
                     double rh = v.Rh(c) * 100;
                     if (double.IsNaN(MaxRh) || rh > MaxRh) { MaxRh = rh; MaxRhAt = new P(g.Cx(i), g.Cy(j)); }
                 }
+            }
+
             // ng/(s.m) to g/(m.day):
             Rate = v.Total() * 86400 * 1e-9;
         }
 
-        static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
-    }
-
-    // The water vapour of the air (ISO 13788, Annex E): the saturation pressure over water at 0 C
-    // and above, over ice below.
-    public static class Psychro
-    {
-        public static double Saturation(double t) =>
-            t >= 0 ? 610.5 * Math.Exp(17.269 * t / (237.3 + t)) : 610.5 * Math.Exp(21.875 * t / (265.5 + t));
-
-        // The temperature at which the air of temperature t (C) and relative humidity rh (%)
-        // gets saturated:
-        public static double DewPoint(double t, double rh)
-        {
-            double p = Saturation(t) * rh / 100;
-            if (!(p > 0)) return double.NaN;
-            double l = Math.Log(p / 610.5);
-            return p >= 610.5 ? 237.3 * l / (17.269 - l) : 265.5 * l / (21.875 - l);
-        }
+        private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
     }
 }

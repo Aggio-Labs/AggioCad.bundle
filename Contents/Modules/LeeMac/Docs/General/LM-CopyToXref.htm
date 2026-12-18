@@ -50,19 +50,19 @@
 </table>
 </div>
 <h2>Program Description</h2>
-<p>This program enables the user to copy a selection of objects to a selected xref, 
+<p>This program enables the user to copy a selection of objects to a selected xref,
                 <strong>without opening the xref source drawing</strong>.</p>
 <p>Upon calling the program with <span class="fixw">c2x</span> at the command-line, the user is prompted to make a selection
                 of objects to copy. Following a valid response, the user is then prompted to select an External Reference (xref) to which the
                 objects are to be copied.</p>
-<p>The program will then proceed to copy the selected objects to the source drawing of the selected xref using a deep-clone 
+<p>The program will then proceed to copy the selected objects to the source drawing of the selected xref using a deep-clone
                 method, coupled with an ObjectDBX interface should the xref source drawing be unopened in the current drawing session.</p>
 <p>Upon copying the selection, the xref source drawing is saved and the xref is reloaded in the current drawing; the selected
                 objects are then deleted from the current drawing.</p>
-<p>The program will account for the position, scale, rotation &amp; orientation of the xref relative to the selection of 
+<p>The program will account for the position, scale, rotation &amp; orientation of the xref relative to the selection of
                 objects and will perform successfully under all UCS &amp; View settings.</p>
-<p><strong>Please Note:</strong> the act of copying objects to the xref source drawing involves saving the external drawing 
-                remotely - this action cannot be undone within the current drawing and changes to the external drawing must be reset 
+<p><strong>Please Note:</strong> the act of copying objects to the xref source drawing involves saving the external drawing
+                remotely - this action cannot be undone within the current drawing and changes to the external drawing must be reset
                 manually.</p>
 <p>Note also that when saving drawings through ObjectDBX, drawing file thumbnails will be lost until the next manual save.</p>
 <div class="cent">

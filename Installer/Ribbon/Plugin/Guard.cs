@@ -45,40 +45,45 @@ namespace AggioCad.Ribbon
 {
     public static class Guard
     {
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int RegisterWindowMessage(string name);
-        [DllImport("user32.dll")] static extern bool PostMessage(IntPtr hwnd, int msg, IntPtr w, IntPtr l);
-
-        const int Every = 1000, Late = 2000, Again = 2000;
-
-        static Dispatcher _ui;
-        static IntPtr _hwnd;
-        static int _msg;
-        static Thread _thread;
-        static volatile bool _run;
-        static string _fail;
-
-        static readonly Stopwatch Clock = Stopwatch.StartNew();
-        static long Ms(long ticks) => ticks * 1000 / Stopwatch.Frequency;
-
-        // The stops seen, for the recording (it takes them) and the counts, for the report:
+        /// <summary>
+        /// The stops seen, for the recording (it takes them) and the counts, for the report:
+        /// </summary>
         public static readonly ConcurrentQueue<(long Ms, int Posts, bool Helped)> Stops = new();
-        static int _stops, _helped, _posts;
-        static long _longest;
+
+        private const int Every = 1000;
+
+        private const int Late = 2000;
+        private const int Again = 2000;
+        private static readonly Stopwatch Clock = Stopwatch.StartNew();
+
+        private static Dispatcher _ui;
+
+        private static nint _hwnd;
+        private static int _msg;
+        private static Thread _thread;
+        private static volatile bool _run;
+        private static string _fail;
+        private static int _stops;
+        private static int _helped;
+        private static int _posts;
+        private static long _longest;
 
         public static void Start()
         {
             if (Work.IsOff("guard") || (_thread != null && _run)) return;
+
             // Stopped a moment ago and still asleep: it goes on.
             if (_thread != null && _thread.IsAlive) { _run = true; return; }
             try
             {
                 _ui = Dispatcher.CurrentDispatcher;
                 _msg = RegisterWindowMessage("DispatcherProcessQueue");
+
                 // The message-only window of the dispatcher (MessageOnlyHwndWrapper, private):
                 var w = typeof(Dispatcher).GetField("_window", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(_ui);
-                if (w?.GetType().GetProperty("Handle", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(w) is IntPtr h)
+                if (w?.GetType().GetProperty("Handle", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(w) is nint h)
                     _hwnd = h;
-                if (_hwnd == IntPtr.Zero || _msg == 0) { _fail = "the window of the dispatcher was not found"; return; }
+                if (_hwnd == nint.Zero || _msg == 0) { _fail = "the window of the dispatcher was not found"; return; }
             }
             catch (System.Exception ex) { _fail = ex.Message; return; }
             _run = true;
@@ -91,7 +96,25 @@ namespace AggioCad.Ribbon
             _run = false;
         }
 
-        static void Run()
+        public static string Status()
+        {
+            if (Work.IsOff("guard")) return "guard of the WPF queue off (DynalispRibbonOff)";
+            if (_fail != null) return "guard of the WPF queue: " + _fail;
+            if (_thread == null) return "guard of the WPF queue not started";
+            return "guard of the WPF queue: " + (_stops == 0 ? "no stop of 2 s or more"
+                : _stops + " stop(s) of 2 s or more, the longest " + (_longest / 1000.0).ToString("0.0", CultureInfo.InvariantCulture) + " s, "
+                  + _helped + " ended by its message posted again (" + _posts + " posted)");
+        }
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern int RegisterWindowMessage(string name);
+
+        [DllImport("user32.dll")]
+        private static extern bool PostMessage(nint hwnd, int msg, nint w, nint l);
+
+        private static long Ms(long ticks) => ticks * 1000 / Stopwatch.Frequency;
+
+        private static void Run()
         {
             while (_run)
             {
@@ -105,14 +128,16 @@ namespace AggioCad.Ribbon
                 {
                     // Not run: the message of the queue posted again.
                     posted = Clock.ElapsedTicks;
-                    PostMessage(_hwnd, _msg, IntPtr.Zero, IntPtr.Zero);
+                    PostMessage(_hwnd, _msg, nint.Zero, nint.Zero);
                     posts++;
                     Interlocked.Increment(ref _posts);
                     done.Wait(Again);
                 }
+
                 if (late && done.IsSet)
                 {
                     long ms = Ms(ran - sent);
+
                     // Run within 300 ms of a message posted again: that message ended it.
                     bool helped = posts > 0 && Ms(ran - posted) < 300;
                     Interlocked.Increment(ref _stops);
@@ -120,18 +145,9 @@ namespace AggioCad.Ribbon
                     if (ms > Interlocked.Read(ref _longest)) Interlocked.Exchange(ref _longest, ms);
                     if (Stops.Count < 1000) Stops.Enqueue((ms, posts, helped));
                 }
+
                 Thread.Sleep(Every);
             }
-        }
-
-        public static string Status()
-        {
-            if (Work.IsOff("guard")) return "guard of the WPF queue off (DynalispRibbonOff)";
-            if (_fail != null) return "guard of the WPF queue: " + _fail;
-            if (_thread == null) return "guard of the WPF queue not started";
-            return "guard of the WPF queue: " + (_stops == 0 ? "no stop of 2 s or more"
-                : _stops + " stop(s) of 2 s or more, the longest " + (_longest / 1000.0).ToString("0.0", CultureInfo.InvariantCulture) + " s, "
-                  + _helped + " ended by its message posted again (" + _posts + " posted)");
         }
     }
 }

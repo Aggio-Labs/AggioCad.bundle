@@ -38,6 +38,65 @@ commits.
   lap and joints of a preset with Custom band settings (`(and on value)`), so
   Linear and Offset stopped with *bad argument type: numberp: T*
 
+### #121 Check the code on each push with the shared workflows
+
+- `.github/workflows/checks.yml`: the shared checks of Aggio Labs (files,
+  Python, HTML, CSS, PowerShell) and `Boundary.py`, `Lisp.py`,
+  `BuildDocs.py --check`
+- `.htmlvalidateignore` leaves out the Lee Mac pages and those of the
+  templates
+
+### #120 Follow the C# convention with StyleCop and XML comments
+
+- StyleCop.Analyzers and the XML documentation on in every project
+  (`Installer/Directory.Build.props`); members ordered, spaced and written as
+  StyleCop asks, accessibility always written
+- The `//` comment above a type or member is now its `/// <summary>`; about
+  3,400 members still have none (warnings SA1600, CS1591)
+
+### #119 Bring the style sheet, the pages and Build.ps1 to their conventions
+
+- CSS: `docs.css` passes Stylelint, one declaration a line, its colours all
+  custom properties; the sketch classes `sk-ha`...`sk-hd` (were `sk-hA`...)
+- HTML: no inline style; the pages of the host and of Dynalisp pass
+  html-validate
+- PowerShell: `Build.ps1` has a help block (`Get-Help`) and passes
+  PSScriptAnalyzer
+
+### #118 Follow the AutoLISP conventions and check them
+
+- AutoLISP: every function has its `;;;` block right above it, every file its
+  `;;` header (copyright, or the credit of its author)
+- Names: a function that is not a command is named `Prefix:Name`
+  (`Agl:LayTransfer`, `Dyl:LayerFilter`, `Dyl:LayerMake`...); the former names
+  a user module may call still work
+- Check: `Installer/Check/Lisp.py` also checks the headers, the blocks, the
+  parentheses and the international command names; the variables with a
+  prefix are listed apart in `Lisp.txt`, not reviewed yet
+
+### #117 Bring the Python scripts to the Python convention
+
+- Python: every script formatted and checked by Ruff (`ruff.toml` of Aggio
+  Labs), f-strings, files opened with `with`, lines of 100 characters
+- Docstrings: each script describes itself and shows it with `--help`
+  (`argparse`, the same options); every function says what it does
+- Fix: lmsnippets.py no longer repeats the Requires line of a snippet
+- AGENTS.md and the conventions say how to run Ruff
+
+### #116 Remove the trailing spaces and end every file with a line end
+
+- Whitespace: no space at the end of a line in the AutoLISP, the MNL and the
+  docs pages; a line end at the end of every file (third-party code, templates,
+  witness files, CSV and TXT left as they are)
+
+### #115 Copy the shared settings of Aggio Labs
+
+- Settings: `.editorconfig`, `.gitattributes` and `.github/linters` copied from
+  Aggio-Labs/.github, with the exceptions of AggioCad; `Sample.pat` stored LF
+- VS Code: the AutoLISP formatter, the linters and the recommended extensions
+- Conventions: *Code And Files* added, *Git* and *Markdown* point to Aggio
+  Labs; BuildSite.py gives AggioCad.docs its settings
+
 ### #125 Choose the display of layer 0 and of the non-plotting layers
 
 - Display colors: `Rule` (Core `Modes.cs`: the colour of the mode, own, or a

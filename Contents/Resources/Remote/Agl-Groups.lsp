@@ -63,19 +63,19 @@
 ;;  The groups read, by kind (see Remote>>Agl:GroupsOf), read again when DynALisp loads:
 (setq *grp:cache* nil)
 
-;;  The kind k of groups ((kind file defaults noun), the groups of the presets for any other k):
+;;;  The kind k of groups ((kind file defaults noun), the groups of the presets for any other k):
 (defun Remote>>Agl:GroupsKind (k)
   (cond ((if k (assoc k *grp:kinds*))) ((assoc nil *grp:kinds*)))
 )
 
-;;  The default groups file of the kind k (Res\Groups.csv or Res\MaterialGroups.csv under
-;;  Contents):
+;;;  The default groups file of the kind k (Res\Groups.csv or Res\MaterialGroups.csv under
+;;;  Contents):
 (defun Remote>>Agl:GroupsFileOf (k)
   (strcat *agl:res "\\" (cadr (Remote>>Agl:GroupsKind k)))
 )
 
-;;  The groups of the file f: its rows, without the empty and repeated ones (any case), nil
-;;  when it has none:
+;;;  The groups of the file f: its rows, without the empty and repeated ones (any case), nil
+;;;  when it has none:
 (defun Remote>>Agl:GroupsRead (f / lst)
   (foreach r (if (and f (findfile f)) (Agl:CsvRead f 1))
     (if (and (/= "" (car r)) (not (member (strcase (car r)) (mapcar 'strcase lst))))
@@ -85,8 +85,8 @@
   (reverse lst)
 )
 
-;;  The groups of the kind k (the user's copy of its file, else the default one), read again
-;;  only when the file changed (*grp:cache*: ((kind (file date) . groups) ...)):
+;;;  The groups of the kind k (the user's copy of its file, else the default one), read again
+;;;  only when the file changed (*grp:cache*: ((kind (file date) . groups) ...)):
 (defun Remote>>Agl:GroupsOf (k / d f c)
   (setq d (Remote>>Agl:GroupsKind k)
         f (Agl:UserFile (Remote>>Agl:GroupsFileOf (car d)))
@@ -101,18 +101,18 @@
   (cddr (assoc (car d) *grp:cache*))
 )
 
-;;  The groups of the presets:
+;;;  The groups of the presets:
 (defun Remote>>Agl:Groups ()
   (Remote>>Agl:GroupsOf nil)
 )
 
-;;  The default groups of the kind k (its file as shipped, never its user copy):
+;;;  The default groups of the kind k (its file as shipped, never its user copy):
 (defun Remote>>Agl:GroupsDefaultsOf (k)
   (cond ((Remote>>Agl:GroupsRead (Remote>>Agl:GroupsFileOf k))) ((eval (caddr (Remote>>Agl:GroupsKind k)))))
 )
 
-;;  The group g as written in the groups of the kind k (any case: "section" -> "Section"),
-;;  else g itself (a group typed in a presets file that is not one of them is kept):
+;;;  The group g as written in the groups of the kind k (any case: "section" -> "Section"),
+;;;  else g itself (a group typed in a presets file that is not one of them is kept):
 (defun Remote>>Agl:GroupCaseOf (g k)
   (cond
     ((vl-some '(lambda (x) (if (= (strcase x) (strcase g)) x)) (Remote>>Agl:GroupsOf k)))
@@ -120,29 +120,29 @@
   )
 )
 
-;;  The same, in the groups of the presets:
+;;;  The same, in the groups of the presets:
 (defun Remote>>Agl:GroupCase (g)
   (Remote>>Agl:GroupCaseOf g nil)
 )
 
-;;  Save the groups lst of the kind k (the user's copy of its file). Returns T, nil when it
-;;  cannot be written (open in Excel):
+;;;  Save the groups lst of the kind k (the user's copy of its file). Returns T, nil when it
+;;;  cannot be written (open in Excel):
 (defun Remote>>Agl:GroupsWriteOf (lst k)
   (if (Agl:CsvWrite (cons '("Group") (mapcar 'list lst)) (Agl:UserFileW (Remote>>Agl:GroupsFileOf k)))
     (progn (setq *grp:cache* nil *pst:readcache* nil) t)
   )
 )
 
-;;  The group g once the renames pairs ((old . new) ...) are applied (any case):
+;;;  The group g once the renames pairs ((old . new) ...) are applied (any case):
 (defun Remote>>Agl:GroupRenamed (g pairs / p)
   (if (setq p (vl-some '(lambda (x) (if (= (strcase (car x)) (strcase g)) x)) pairs)) (cdr p) g)
 )
 
-;;  Rename the groups of the renames pairs ((old . new) ...) of the kind k in the files of
-;;  every preset tool of that kind (*agl:presetspecs*: its (groups . k), none for the groups
-;;  of the presets: Quick Draw, Quick Shape, the hatch presets...; "Material": the
-;;  materials), saved now: each file as it is on disk (the user's copy, else the default),
-;;  its other values kept. Returns the tools whose file could not be written:
+;;;  Rename the groups of the renames pairs ((old . new) ...) of the kind k in the files of
+;;;  every preset tool of that kind (*agl:presetspecs*: its (groups . k), none for the groups
+;;;  of the presets: Quick Draw, Quick Shape, the hatch presets...; "Material": the
+;;;  materials), saved now: each file as it is on disk (the user's copy, else the default),
+;;;  its other values kept. Returns the tools whose file could not be written:
 (defun Remote>>Agl:GroupsRenameOf (pairs k / key rows new bad)
   (setq k               (car (Remote>>Agl:GroupsKind k))
         *pst:readcache* nil
@@ -172,15 +172,15 @@
 ;;  and its name in the file ("" for a group added), so that the groups renamed are renamed in
 ;;  the presets on OK. The window checks the names (not empty, without ; , or ", one of each).
 
-;;  The row of the group g of the window, its name in the file org ("": added), used: the
-;;  presets using each group (((GROUP . n) ...)), noun what they are ("preset", "material"):
+;;;  The row of the group g of the window, its name in the file org ("": added), used: the
+;;;  presets using each group (((GROUP . n) ...)), noun what they are ("preset", "material"):
 (defun Remote>>Agl:GroupsRow (g org used noun / n)
   (setq n (cdr (assoc (strcase org) used)))
   (list g (cond ((not n) "") ((= 1 n) (strcat "1 " noun)) ((strcat (itoa n) " " noun "s"))) org)
 )
 
-;;  The problem of the names of groups lst (nil: none): a name with ; , or " (the
-;;  separators of the CSV files), or given twice (any case):
+;;;  The problem of the names of groups lst (nil: none): a name with ; , or " (the
+;;;  separators of the CSV files), or given twice (any case):
 (defun Remote>>Agl:GroupsCheck (lst / bad seen)
   (foreach g lst
     (cond
@@ -195,13 +195,13 @@
   bad
 )
 
-;;  The Preset Groups window on the groups of the kind k (titled Material Groups for the
-;;  groups of the materials): add, rename, remove and order the groups. used: the number of
-;;  presets in each group (((group . n) ...), any case, shown beside each group). OK saves the
-;;  groups (Groups.csv or MaterialGroups.csv) and renames the groups renamed in the files of
-;;  every preset tool of that kind (see Remote>>Agl:GroupsRenameOf). Returns the renames
-;;  ((old . new) ...) on OK (nil: none, or T), nil on Cancel; the caller renames them in the
-;;  presets it is editing:
+;;;  The Preset Groups window on the groups of the kind k (titled Material Groups for the
+;;;  groups of the materials): add, rename, remove and order the groups. used: the number of
+;;;  presets in each group (((group . n) ...), any case, shown beside each group). OK saves the
+;;;  groups (Groups.csv or MaterialGroups.csv) and renames the groups renamed in the files of
+;;;  every preset tool of that kind (see Remote>>Agl:GroupsRenameOf). Returns the renames
+;;;  ((old . new) ...) on OK (nil: none, or T), nil on Cancel; the caller renames them in the
+;;;  presets it is editing:
 (defun Remote>>Agl:GroupsDialogOf (used k / d org res rows lst pairs bad msg)
   (setq d    (Remote>>Agl:GroupsKind k)
         k    (car d)

@@ -634,76 +634,89 @@ The rest:
 before changing the version, a release, the setup or the uninstall, or a .NET
 plugin.
 
+## Code And Files
+
+- Every file follows the **conventions of Aggio Labs** of its kind
+  (`conventions` of `Aggio-Labs/.github`): *Files* for every text file
+  (encoding, line ends, indentation, width, header), then *C#*, *Python*,
+  *AutoLISP*, *HTML*, *CSS* and *PowerShell*. Their settings are exact copies,
+  never edited here: `.editorconfig` and `.gitattributes` down to their line
+  `# --- This repository ---`, and the files of `.github\linters`.
+- Below that line, the exceptions of AggioCad: the code of Lee Mac and gileCAD
+  (`Apps`, `Remote`, `Trash` of their modules), kept as it comes; the project
+  templates written by AutoCAD (`Res\Templates`); the data files (`*.csv`,
+  `*.txt`), which keep their encoding and their spaces; the witness files of
+  the tests and `DocsPages.txt`, whose bytes are compared (`-text`).
+- The culture rules of .NET (CA1305, CA1307, CA1310) break the build of every
+  project of `Installer` (`Installer\Analyzers.globalconfig`, read through
+  `Installer\Directory.Build.props`, and kept errors by `.editorconfig`).
+- The Python scripts (`Installer\**\*.py`, `.vscode\lmsnippets.py`) pass
+  `ruff check` and `ruff format --check` with `.github\linters\ruff.toml`;
+  name `.vscode\lmsnippets.py` on the command line, since Ruff skips a hidden
+  folder. Each script describes itself in its docstring, which `--help` shows.
+- The AutoLISP of the host and of the Dynalisp module passes
+  `Installer\Check\Lisp.py`: the `;;` header of each file, a `;;;` block right
+  above each `defun` (a helper defined inside a function too), the parentheses,
+  the commands called by their international name, and no variable set without
+  being declared but those of `Installer\Check\Lisp.txt` (a local of a caller,
+  set on purpose; the names with a prefix are listed apart, not reviewed yet).
+  A function that is not a command is named `Prefix:Name` (`Agl:LayTransfer`),
+  so a name with a dash is always a command.
+- VS Code (`.vscode`) recommends the extensions of these conventions, sets the
+  formatter of AutoLISP as the AutoLISP convention says, and points Ruff,
+  Stylelint and PSScriptAnalyzer to `.github\linters`.
+
+*Why: the rules of a language are the same in every repository of Aggio Labs,
+so they live in one place and each editor applies them by itself; AutoCAD,
+Excel and the authors of third-party code write their files in their own way,
+and rewriting them would break what reads them or hide their real changes.*
+
 ## Git
 
-Claude commits and pushes as the work goes, without being asked: each commit is
-pushed to the branch it was made on. It merges into `main` and tags only when
-asked.
+Every change follows the **Git convention of Aggio Labs**
+(`conventions/Git.md` of `Aggio-Labs/.github`): branches named
+`<kind>/<what-it-does>`, one commit per step staged by path, pushed as the work
+goes, never rewritten, merged by pull request when the owner asks. What
+AggioCad adds:
 
-- **Branches**: `main` always loads in AutoCAD, since git clones `git pull` it
-  and releases are tagged from it.
-    - Work of several steps (a new tool, a rename across files, a window
-      rebuilt) goes on a branch made from `main` before its first edit:
-      `feature/<name>`, `fix/<name>`, `refactor/<name>` or `docs/<name>`, in
-      lower case with hyphens (`feature/object-layer-keys`).
-    - A change of one step (a small fix, a docs page, a convention) can go
-      straight on `main`, or on the work branch already open for the batch.
-    - A branch the user is asked to try is **up to date with `main` first**
-      (`main` merged into it, the DLLs built again when both changed them): the
-      user's files (`User`) stay when a git clone changes branch, and a branch
-      older than `main` would run the code `main` replaced against them (no
-      active time, no colour kept, on a branch made before them).
-    - A branch is merged into `main` with `git merge --no-ff` once the user has
-      tried it in AutoCAD and asks for it, then deleted. Work found on `main` at
-      the start of a session that is not committed is committed first, or moved
-      to its branch, before anything new.
+- **`main` always loads in AutoCAD**: git clones `git pull` it and releases are
+  tagged from it. A commit leaves AggioCad loading.
+- **Tried in AutoCAD**: a branch is merged once the user has tried it in
+  AutoCAD and asks for it. A branch the user is asked to try has `main` merged
+  into it first and the DLLs built again when both changed them: the user's
+  files (`User`) stay when a git clone changes branch, and a branch older than
+  `main` would run the code `main` replaced against them (no active time, no
+  colour kept, on a branch made before them).
 - **Batches**: the changes of a period of work go together on one work branch,
   committed step by step, and are tried in AutoCAD **once**, together, by the
   user: then the branch is merged as one pull request. A fix found while trying
   them goes on the same branch, never in a merge of its own; a new batch starts
   from `main` once the last one is merged.
-- **Staging**: stage by path, only the files of the step (`git add <paths>`),
-  never `git add -A` or `git add .`. Check `git status` before each commit:
-    - A file the user changed that is not part of the step is left out, and
-      named in the reply.
-    - A file made by AutoCAD or a tool (a crash report, a `__pycache__`, a
-      backup) is never committed: it goes in `.gitignore`.
-- **Commits**: one commit per step that is done and leaves AggioCad loading,
-  made when the step is done, never one commit for a whole session.
-    - A step is committed whole: a tool with its docs page, its rows of
-      `StartupSuite.csv` and `Aliases.csv`, its ribbon row with `AggioCad.cuix`
-      built again, and the convention it brings in the core or the file of its
-      topic.
-    - A rename is a commit of its own (`git mv`, then the lines that name it),
-      before the file is edited, so that git follows its history.
-    - The message is a short summary line in the imperative (*Add Object Layer
-      Keys*, 72 characters at most), a blank line, then, when it helps, short
-      lines on what changed and why; plain ASCII; it ends with the
-      `Co-Authored-By` line.
-- **Never**: force push, rebase or amend a commit already pushed, skip the
-  hooks, or commit to `main` work that does not load yet. A version raised
-  (`AppVersion` and its `CHANGELOG.md` section) is one commit of its own; the
-  `v<version>` tag is pushed only when the user asks for the release.
-- **Tags**: a plain tag (`git tag v2.3 origin/main`), never an annotated one
-  (`-a`): an annotated tag carries the email of its author, and GitHub refuses
-  it when that email is private (GH007).
-- **Rules of GitHub**: the rulesets of the Git convention of Aggio Labs
-  (`rulesets` of `Aggio-Labs/.github`), with GitHub Actions allowed to push to
-  `main` in the copy of `main.json` of this repository (`"bypass_actors"`:
+- **A step is committed whole**: a tool with its docs page, its rows of
+  `StartupSuite.csv` and `Aliases.csv`, its ribbon row with `AggioCad.cuix`
+  built again, and the convention it brings in the core or the file of its
+  topic. A file the user changed that is not part of the step is left out and
+  named in the reply; a file made by AutoCAD (a crash report, a backup) goes in
+  `.gitignore`. Work found uncommitted at the start of a session is committed
+  first, or moved to its branch, before anything new.
+- **Versions**: a version raised (`AppVersion` and its `CHANGELOG.md` section)
+  is one commit of its own; the `v<version>` tag is pushed only when the user
+  asks for the release, as a plain tag (`git tag v2.3 origin/main`), never an
+  annotated one (`-a`): an annotated tag carries the email of its author, and
+  GitHub refuses it when that email is private (GH007).
+- **Rules of GitHub**: the rulesets of the Git convention, with GitHub Actions
+  allowed to push to `main` in the copy of `main.json` of this repository
+  (`"bypass_actors"`:
   `{ "actor_id": 15368, "actor_type": "Integration", "bypass_mode": "always" }`),
   since its workflows push the pictures of the windows and the ribbon built
   again.
 
-*Why: `main` is what every git clone runs and what every release is built from,
-so it must always work; a commit pushed at once is never lost with the computer
-or the session it was made in, while merging and tagging, which change what
-users get, stay the user's call; small commits by path keep each change easy to
-review and undo, keep the user's own edits and the files made by AutoCAD out of
-them, and let git follow a file through its renames; each merge is a `git pull`,
-an index of the Startup Suite made again and a test in AutoCAD for the user, so
-changes tried and merged in batches cost that once, not after every fix. These
-rules come from AggioCad and stay here; the Git convention of Aggio Labs holds
-only what every repository shares (Samuel, 2026-12-13).*
+*Why: each merge is a `git pull`, an index of the Startup Suite made again and a
+test in AutoCAD for the user, so changes tried and merged in batches cost that
+once, not after every fix; a step committed whole leaves every tool with its
+docs, its commands and its ribbon. These rules come from AggioCad and stay here;
+the Git convention of Aggio Labs holds only what every repository shares
+(Samuel, 2026-12-13).*
 
 ## AI Models
 
@@ -731,15 +744,11 @@ place and the root of the repository short (Samuel, 2026-12-13; see
 ## Markdown
 
 - Every Markdown file of AggioCad follows the **Markdown convention of Aggio
-  Labs**, kept in `Aggio-Labs/.github` with its settings and its workflow
-  (`conventions/Markdown.md` there): the latest markdownlint, every rule as it
-  comes but for the settings of `.markdownlint.jsonc` (an exact copy of the one
-  of `Aggio-Labs/.github`, never edited here), the prose and the code wrapped at
-  80 characters. It covers the files a program writes too: What's New, the
-  README and `AGENTS.md` of `AggioCad.docs`, the release notes.
-- Check before each commit that changes a Markdown file:
-  `npx markdownlint-cli2@latest "**/*.md"`; the *Markdown* workflow calls the
-  shared one on each push, and checks the release notes of the version too.
+  Labs** (`conventions/Markdown.md` of `Aggio-Labs/.github`, its settings in
+  `.markdownlint.jsonc`, an exact copy). It covers the files a program writes
+  too: What's New, the README and `AGENTS.md` of `AggioCad.docs`, the release
+  notes. The *Markdown* workflow calls the shared one on each push, and checks
+  the release notes of the version too.
 - What's New in AutoCAD and `BuildDocs.py` join the lines of a paragraph or a
   bullet. The release notes keep each bullet on one line (GitHub shows each line
   end of a release as a line break) and turn off MD013, MD033 and MD041 in their

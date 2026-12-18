@@ -50,22 +50,22 @@
 </table>
 </div>
 <h2>Program Description</h2>
-<p>I've seen quite a few programs of this nature, enabling the user to automatically break an object onto which a block is inserted, 
+<p>I've seen quite a few programs of this nature, enabling the user to automatically break an object onto which a block is inserted,
                 and so I decided to write my own.</p>
-<p>The program will allow a user to insert (or copy) a block at a specified point with all objects surrounding the block 
+<p>The program will allow a user to insert (or copy) a block at a specified point with all objects surrounding the block
                 trimmed to the rectangular block outline as demonstrated in the animation below. In addition, with the <em>Automatic Block Rotation</em>
                 option set to <em>On</em>, if a curve object is detected at the block insertion point, the block will be automatically rotated
                 to align with the curve.</p>
-<p>The method utilised by the program to trim the objects surrounding the block is to obtain the dimensions of the bounding box of 
+<p>The method utilised by the program to trim the objects surrounding the block is to obtain the dimensions of the bounding box of
                 the selected block at zero rotation, and, following transformation of such bounding box to account for block rotation, scale and
                 orientation, the program tests for intersections between an LWPolyline (constructed from the bounding box coordinates), and a
                 selection set of the surrounding objects.</p>
-<p>This method, although accurate in most cases, makes the assumption that the points of intersection between the block and surrounding 
+<p>This method, although accurate in most cases, makes the assumption that the points of intersection between the block and surrounding
                 objects are the extremeties of the block.</p>
 <p>The program offers three commands:</p>
 <h3><em>ABB: <strong>A</strong>uto <strong>B</strong>lock<strong> B</strong>reak</em></h3>
 <p>Upon calling the program with <span class="fixw">ABB</span>, the program first prompts the user to select a block to insert. At
-                this prompt the user may select a block from the drawing, or type <span class="fixw">Browse</span> to browse for a drawing file to 
+                this prompt the user may select a block from the drawing, or type <span class="fixw">Browse</span> to browse for a drawing file to
                 insert. The user may also alter the program rotation setting by typing <span class="fixw">Rotation</span> when prompted.</p>
 <p>Following a valid response, the program prompts the user to specify an insertion point for the block.</p>
 <p>If a curve object (Arc, Elliptical Arc, Ellipse, Circle, Line, XLine, Spline, LWPolyline or Polyline) is detected at the block
@@ -80,7 +80,7 @@
 <h3><em>ABBE: <strong>A</strong>uto <strong>B</strong>lock <strong>B</strong>reak <strong>E</strong>xisting</em></h3>
 <p>Upon calling the program with <span class="fixw">ABBE</span>, the user is prompted to select an existing block in the drawing. At
                 this prompt, the user may also alter the program rotation setting by typing <span class="fixw">Rotation</span> at the prompt.</p>
-<p>Following a valid selection, If a curve object is detected at the insertion point of the selected block and the program rotation 
+<p>Following a valid selection, If a curve object is detected at the insertion point of the selected block and the program rotation
                 setting is enabled, the block will be automatically rotated to align with the curve, again at an angle retaining maximum readability.</p>
 <p>All surrounding compatible objects found to intersect with the selected block are then trimmed to the rectangular block outline.</p>
 <div class="cent">
@@ -88,9 +88,9 @@
 <p><img alt="abbe.gif" height="300" src="images/LM-abbe.gif" width="500"/></p>
 </div>
 <h3><em>ABBS: <strong>A</strong>uto <strong>B</strong>lock <strong>B</strong>reak <strong>S</strong>election</em></h3>
-<p>This third command enables the user to select multiple existing blocks and automatically trim all surrounding geometry to the 
+<p>This third command enables the user to select multiple existing blocks and automatically trim all surrounding geometry to the
                 rectangular outline of each block.</p>
-<p>Optionally, the program will automatically rotate each block in the selection to align with curve objects detected to pass 
+<p>Optionally, the program will automatically rotate each block in the selection to align with curve objects detected to pass
                 through the block insertion point.</p>
 <div class="cent">
 <h3>Example</h3>

@@ -23,25 +23,21 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using AggioCad.Simulation.Core;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
-using AggioCad.Simulation.Core;
 using DbPolyline = Autodesk.AutoCAD.DatabaseServices.Polyline;
 
 namespace AggioCad.Simulation
 {
-    static class Keep
+    internal static class Keep
     {
-        public class Made
-        {
-            public List<ObjectId> Isotherms = new List<ObjectId>(), Labels = new List<ObjectId>(),
-                                  Dew = new List<ObjectId>(), Condensation = new List<ObjectId>();
-        }
-
-        // The run r of the document: the isotherms every step degrees (in the units shown: F
-        // when r.Imperial), labels of height h, the dew point line and the hatch of the
-        // condensation (hatch: its spacing, in drawing units). Returns what was made:
+        /// <summary>
+        /// The run r of the document: the isotherms every step degrees (in the units shown: F
+        /// when r.Imperial), labels of height h, the dew point line and the hatch of the
+        /// condensation (hatch: its spacing, in drawing units). Returns what was made:
+        /// </summary>
         public static Made Draw(Document doc, Show.Result r, double step, double h, double hatch)
         {
             var made = new Made();
@@ -64,7 +60,7 @@ namespace AggioCad.Simulation
                 // The levels between the lowest and the highest temperature of the detail:
                 double lo = double.MaxValue, hi = double.MinValue;
                 foreach (var t in th.T) if (!double.IsNaN(t)) { lo = Math.Min(lo, t); hi = Math.Max(hi, t); }
-                Func<double, double> shown = c => r.Imperial ? c * 1.8 + 32 : c;
+                Func<double, double> shown = c => r.Imperial ? (c * 1.8) + 32 : c;
                 Func<double, double> si = x => r.Imperial ? (x - 32) / 1.8 : x;
                 if (step > 0 && lo < hi)
                 {
@@ -78,6 +74,7 @@ namespace AggioCad.Simulation
                             made.Isotherms.Add(Add(Line(l, eps)));
                             if (longest == null || l.Count > longest.Count) longest = l;
                         }
+
                         if (longest != null && h > 0)
                         {
                             var p = longest[longest.Count / 2];
@@ -101,6 +98,7 @@ namespace AggioCad.Simulation
                         made.Dew.Add(Add(Line(l, eps)));
                         if (longest == null || l.Count > longest.Count) longest = l;
                     }
+
                     if (longest != null && h > 0)
                     {
                         var p = longest[longest.Count / 2];
@@ -123,10 +121,12 @@ namespace AggioCad.Simulation
                         hb.SetDatabaseDefaults(db);
                         var id = space.AppendEntity(hb);
                         tr.AddNewlyCreatedDBObject(hb, true);
+
                         // ANSI37 is 0.125 in apart in acad.pat, 3.175 mm in acadiso.pat:
                         double basis = db.Measurement == MeasurementValue.English ? 0.125 : 3.175;
                         hb.SetHatchPattern(HatchPatternType.PreDefined, "ANSI37");
                         hb.PatternScale = hatch > 0 ? hatch / basis : 1;
+
                         // Set again, for the scale to apply to the pattern:
                         hb.SetHatchPattern(HatchPatternType.PreDefined, "ANSI37");
                         hb.Associative = false;
@@ -138,17 +138,22 @@ namespace AggioCad.Simulation
                             };
                             hb.AppendLoop(HatchLoopTypes.Polyline, pts, new DoubleCollection(new double[] { 0, 0, 0, 0, 0 }));
                         }
+
                         hb.EvaluateHatch(true);
                         made.Condensation.Add(id);
                     }
                 }
+
                 tr.Commit();
             }
+
             return made;
         }
 
-        // A polyline through the points l, closed when its ends meet:
-        static DbPolyline Line(List<P> l, double eps)
+        /// <summary>
+        /// A polyline through the points l, closed when its ends meet:
+        /// </summary>
+        private static DbPolyline Line(List<P> l, double eps)
         {
             var pl = new DbPolyline();
             bool closed = l.Count > 3 && Math.Abs(l[0].X - l[l.Count - 1].X) < eps && Math.Abs(l[0].Y - l[l.Count - 1].Y) < eps;
@@ -156,6 +161,14 @@ namespace AggioCad.Simulation
             for (int i = 0; i < n; i++) pl.AddVertexAt(i, new Point2d(l[i].X, l[i].Y), 0, 0, 0);
             pl.Closed = closed;
             return pl;
+        }
+
+        public class Made
+        {
+            public List<ObjectId> Isotherms = new List<ObjectId>();
+            public List<ObjectId> Labels = new List<ObjectId>();
+            public List<ObjectId> Dew = new List<ObjectId>();
+            public List<ObjectId> Condensation = new List<ObjectId>();
         }
     }
 }

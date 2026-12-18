@@ -21,10 +21,10 @@
 ;; redefined), and so are the current drawing and the files that cannot be inserted.
 ;; One UNDO removes it all.
 
-;; Batch Insert
-;; Inserts every drawing of a folder side by side as blocks in the current drawing.
-
+;;; Batch Insert
+;;; Inserts every drawing of a folder side by side as blocks in the current drawing.
 (defun c:Dyl-BatchInsert (/ *error* doc spc dir fls own x gap nam ful blk box mn mx w n skp)
+  ;;;  Escape or an error: the undo mark closed, the message said unless the user cancelled.
   (defun *error* (msg)
     (if doc (vla-EndUndoMark doc))
     (if (not (wcmatch (strcase msg T) "*break*,*cancel*,*exit*"))
@@ -104,8 +104,8 @@
 )
 
 
-;; The folder picked in the folder browser of Windows (a path can be typed in it),
-;; ending with a backslash, or nil. By Tony Tanzillo, modified by Tim Willey.
+;;; The folder picked in the folder browser of Windows (a path can be typed in it),
+;;; ending with a backslash, or nil. By Tony Tanzillo, modified by Tim Willey.
 (defun Local>>BatchInsertFolder (msg / sh folder self result)
   (vl-load-com)
   (setq sh (vla-getInterfaceObject (vlax-get-acad-object) "Shell.Application"))

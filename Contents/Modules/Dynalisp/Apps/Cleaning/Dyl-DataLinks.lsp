@@ -32,7 +32,7 @@
 
 ;;-------------------------=={ Functions }==------------------------;;
 
-;;  Data links of the drawing: ((name ename) ...) sorted by name:
+;;;  Data links of the drawing: ((name ename) ...) sorted by name:
 (defun Dyl:DataLinkList (/ dict name lst)
   (if (setq dict (dictsearch (namedobjdict) "ACAD_DATALINK"))
     (foreach x dict
@@ -49,14 +49,14 @@
   (vl-sort lst '(lambda (a b) (< (strcase (car a)) (strcase (car b)))))
 )
 
-;;  Source file of a link, from its connection string ("C:\...\Book.xlsx!Sheet1!A1:D9"):
+;;;  Source file of a link, from its connection string ("C:\...\Book.xlsx!Sheet1!A1:D9"):
 (defun Dyl:DataLinkFile (ed / str pos)
   (if (and (setq str (cdr (assoc 302 ed))) (/= "" str))
     (substr str 1 (if (setq pos (vl-string-search "!" str)) pos (strlen str)))
   )
 )
 
-;;  Full path of a source file when it exists (a relative path is relative to the drawing):
+;;;  Full path of a source file when it exists (a relative path is relative to the drawing):
 (defun Dyl:DataLinkFound (fil)
   (cond
     ((findfile fil))
@@ -66,7 +66,7 @@
   )
 )
 
-;;  Add val to the list of key in an association list ((key val ...) ...):
+;;;  Add val to the list of key in an association list ((key val ...) ...):
 (defun Dyl:DataLinkAdd (key val lst / itm)
   (cond
     ((not (setq itm (assoc key lst))) (cons (list key val) lst))
@@ -75,7 +75,7 @@
   )
 )
 
-;;  Data links (among ens) a table points to, directly or through its TABLECONTENT objects:
+;;;  Data links (among ens) a table points to, directly or through its TABLECONTENT objects:
 (defun Dyl:DataLinkPtrs (tbl ens / res)
   (foreach x (entget tbl)
     (if (= 'ENAME (type (cdr x)))
@@ -96,8 +96,8 @@
   res
 )
 
-;;  Tables a link lists as its users and that still exist (an erased table returns no data).
-;;  A table content is reported as its table, or as itself when its owner is not a table:
+;;;  Tables a link lists as its users and that still exist (an erased table returns no data).
+;;;  A table content is reported as its table, or as itself when its owner is not a table:
 (defun Dyl:DataLinkUsers (dl / ed own res)
   (foreach x (entget dl)
     (if (and (= 330 (car x)) (setq ed (entget (cdr x))))
@@ -114,7 +114,7 @@
   res
 )
 
-;;  Every link of the drawing as a link record (see the top of this file):
+;;;  Every link of the drawing as a link record (see the top of this file):
 (defun Dyl:DataLinkInfo (/ links ens use ss i tbl)
   (setq links (Dyl:DataLinkList)
         ens   (mapcar 'cadr links)
@@ -145,7 +145,7 @@
   )
 )
 
-;;  Delete a data link, returns T when it is gone:
+;;;  Delete a data link, returns T when it is gone:
 (defun Dyl:DataLinkDelete (name ent / dict)
   (if
     (vl-catch-all-error-p
@@ -161,7 +161,7 @@
   (not (entget ent))
 )
 
-;;  Delete the links of a list of link records inside one undo group, returns the number deleted:
+;;;  Delete the links of a list of link records inside one undo group, returns the number deleted:
 (defun Dyl:DataLinkDeleteAll (lst / doc n)
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object))
         n   0
@@ -172,7 +172,7 @@
   n
 )
 
-;;  Layouts of a list of tables, e.g. "Model, Layout1":
+;;;  Layouts of a list of tables, e.g. "Model, Layout1":
 (defun Dyl:DataLinkWhere (tbls / ed res)
   (foreach e tbls
     (setq ed (entget e)
@@ -195,7 +195,7 @@
 ;;  use its local variables: dl:lst (link records), dl:sel (names of the selected links),
 ;;  dl:msg (what the last button did, shown under the list).
 
-;;  The values of the window:
+;;;  The values of the window:
 (defun Dyl:DataLinkWinVals (/ names)
   (setq names (mapcar 'car dl:lst))
   (list (cons "lst/list"
@@ -233,13 +233,13 @@
   )
 )
 
-;;  Select every link that matches a test (applied to a link record), msg when none does:
+;;;  Select every link that matches a test (applied to a link record), msg when none does:
 (defun Dyl:DataLinkWinSelect (test msg)
   (setq dl:sel (mapcar 'car (vl-remove-if-not test dl:lst)))
   (if (not dl:sel) (setq dl:msg msg))
 )
 
-;;  Delete the selected links, after a question:
+;;;  Delete the selected links, after a question:
 (defun Dyl:DataLinkWinDelete (/ sel use n)
   (setq sel (vl-remove-if-not '(lambda (r) (member (car r) dl:sel)) dl:lst)
         use (vl-remove-if-not 'cadddr sel)
@@ -267,8 +267,8 @@
   )
 )
 
-;;  Run the command of the list lst, then answer Enter (four times at most) while it still
-;;  waits for input, so it never stays open:
+;;;  Run the command of the list lst, then answer Enter (four times at most) while it still
+;;;  waits for input, so it never stays open:
 (defun Dyl:DataLinkCmd (lst / i)
   (vl-catch-all-apply 'vl-cmdf lst)
   (setq i 0)
@@ -278,8 +278,8 @@
   )
 )
 
-;;  The tables of the selected links in a layout (the ones a selection set can hold), updated
-;;  by DATALINKUPDATE; the window says when they are all in block definitions:
+;;;  The tables of the selected links in a layout (the ones a selection set can hold), updated
+;;;  by DATALINKUPDATE; the window says when they are all in block definitions:
 (defun Dyl:DataLinkWinUpdate (/ upd ss)
   (foreach r dl:lst
     (if (member (car r) dl:sel)
@@ -307,9 +307,8 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Data Links
-;; Lists the data links of the drawing with their status and tables, and deletes the unused or broken ones.
-
+;;; Data Links
+;;; Lists the data links of the drawing with their status and tables, and deletes the unused or broken ones.
 (defun c:Dyl-DataLinks (/ dl:lst dl:sel dl:msg res sta)
   (if (not (Dyl:DataLinkList))
     (princ "\nNo data links in this drawing.")
@@ -341,9 +340,8 @@
   (princ)
 )
 
-;; Purge Data Links
-;; Deletes every data link that no table uses, and lists the used links whose Excel file is missing.
-
+;;; Purge Data Links
+;;; Deletes every data link that no table uses, and lists the used links whose Excel file is missing.
 (defun c:Pst-DataLinkPurge (/ lst unu mis n)
   (setq lst (Dyl:DataLinkInfo)
         unu (vl-remove-if 'cadddr lst)

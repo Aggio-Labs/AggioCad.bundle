@@ -50,15 +50,15 @@
 </table>
 </div>
 <h2>Program Description</h2>
-<p>This program enables the user to count the number of occurrences of attribute values across all or 
+<p>This program enables the user to count the number of occurrences of attribute values across all or
                 specific attribute tags in a selection of attributed blocks, ideal perhaps for when compiling a Material Take Off (MTO)
                 in which material/part references may be stored in block attributes, among other use cases.</p>
 <p>Upon issuing the command syntax <span class="fixw">cav</span> (Count Attribute Values) at the AutoCAD command line,
-                the user is prompted for a selection of attributed blocks whose attribute values are to be counted. If multiple attribute tags 
+                the user is prompted for a selection of attributed blocks whose attribute values are to be counted. If multiple attribute tags
                 are found in the selection, the user will be presented with a dialog from which they may select the tags of attributes
-                whose values are to be counted. 
-                
-                <p>The user is then prompted to specify an insertion point for the table displaying the results of the count, 
+                whose values are to be counted.
+
+                <p>The user is then prompted to specify an insertion point for the table displaying the results of the count,
                 with values sorted ascending alphabetically.</p>
 <p>Note that this program may only be run on CAD platforms which support table objects.</p>
 <h3>Predefined Attribute Tags</h3>
@@ -77,7 +77,7 @@
 <span class="brkt">)</span>
 </pre>
 </div>
-<p>The tag list argument is case-insensitive and also supports the use of wildcard operators 
+<p>The tag list argument is case-insensitive and also supports the use of wildcard operators
                 (e.g. specifying <span class="fixw">'("PART*" "*TAG")</span> will cause the program to count the values of attributes
                 whose tags either start with <span class="fixw">PART</span> or end with <span class="fixw">TAG</span>).</p>
 <p>As indicated by the above code block, the user also has the option to specify a title for the table and

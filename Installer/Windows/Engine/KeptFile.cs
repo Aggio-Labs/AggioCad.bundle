@@ -19,12 +19,16 @@ namespace AggioCad.Shared
 {
     internal static class KeptFile
     {
-        // The files left alone in this session, as the report names them:
-        static readonly List<string> _refused = new List<string>();
+        /// <summary>
+        /// The files left alone in this session, as the report names them:
+        /// </summary>
+        private static readonly List<string> _refused = new List<string>();
 
         internal static List<string> Refused { get { lock (_refused) return _refused.ToList(); } }
 
-        // The first line of a text (its header), without its end of line and BOM:
+        /// <summary>
+        /// The first line of a text (its header), without its end of line and BOM:
+        /// </summary>
         internal static string Head(string text)
         {
             if (string.IsNullOrEmpty(text)) return "";
@@ -32,16 +36,20 @@ namespace AggioCad.Shared
             return (n < 0 ? text : text.Substring(0, n)).TrimEnd('\r').TrimStart('﻿');
         }
 
-        // True when a text may be rewritten: empty, or its header one of the formats known
-        // (an older format too, which the reader keeps reading).
+        /// <summary>
+        /// True when a text may be rewritten: empty, or its header one of the formats known
+        /// (an older format too, which the reader keeps reading).
+        /// </summary>
         internal static bool Known(string text, params string[] heads)
         {
             string h = Head(text);
             return h.Trim().Length == 0 || heads.Any(k => string.Equals(h, k, StringComparison.Ordinal));
         }
 
-        // Known or not (on a file): a missing file is known. A file of another format is
-        // refused: it is noted for the report and an exception says it to the user.
+        /// <summary>
+        /// Known or not (on a file): a missing file is known. A file of another format is
+        /// refused: it is noted for the report and an exception says it to the user.
+        /// </summary>
         internal static void Check(string file, string text, params string[] heads)
         {
             if (Known(text, heads)) return;
@@ -72,24 +80,30 @@ namespace AggioCad.Shared
             catch (NewerFormat) { return false; }
         }
 
-        // A file as the report names it: its folder and name, never a path (the user's) nor
-        // the name of a project (the tasks):
-        static string Label(string file)
+        /// <summary>
+        /// The lines of the report: the files left alone, when there are any:
+        /// </summary>
+        internal static IEnumerable<string> Report()
+        {
+            foreach (var f in Refused) yield return "Left as it is (newer format): " + f;
+        }
+
+        /// <summary>
+        /// A file as the report names it: its folder and name, never a path (the user's) nor
+        /// the name of a project (the tasks):
+        /// </summary>
+        private static string Label(string file)
         {
             string dir = Path.GetFileName(Path.GetDirectoryName(file) ?? "");
             if (string.Equals(dir, "Tasks", StringComparison.OrdinalIgnoreCase) || string.Equals(Path.GetFileName(file), "Tasks.csv", StringComparison.OrdinalIgnoreCase))
                 return "the tasks of a project";
             return dir.Length > 0 ? dir + "\\" + Path.GetFileName(file) : Path.GetFileName(file);
         }
-
-        // The lines of the report: the files left alone, when there are any:
-        internal static IEnumerable<string> Report()
-        {
-            foreach (var f in Refused) yield return "Left as it is (newer format): " + f;
-        }
     }
 
-    // A file of a format this code does not know: left as it is.
+    /// <summary>
+    /// A file of a format this code does not know: left as it is.
+    /// </summary>
     internal sealed class NewerFormat : Exception
     {
         public NewerFormat(string msg) : base(msg) { }

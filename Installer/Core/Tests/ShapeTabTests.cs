@@ -29,20 +29,9 @@ namespace AggioCad.Core.Tests
 {
     public class ShapeTabTests
     {
-        static Bundle Case() =>
-            new Bundle(Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness", "In", "shows", "Contents"), ";", Encoding.Latin1, null);
+        private static readonly Units Metric = new Units { CannoScale = 0.02, Measurement = 1, Insunits = 4, Dimzin = 0 };
 
-        static readonly Units Metric = new Units { CannoScale = 0.02, Measurement = 1, Insunits = 4, Dimzin = 0 };
-
-        static readonly string[] Shapes = { "Shapes|Stud-2x4", "Shapes|Stud-2x6", "Other|Block A" };
-
-        static ShapeTab Open(string select = null)
-        {
-            var t = ShapeTab.Open(Case(), Metric, select, null, "", "Name", new List<string> { "WALL", "HATCH" }, Shapes,
-                                  p => ("Imperial", "C:\\Pat\\acad.pat"));
-            t.Prep();
-            return t;
-        }
+        private static readonly string[] Shapes = { "Shapes|Stud-2x4", "Shapes|Stud-2x6", "Other|Block A" };
 
         [Fact]
         public void ThePresetsReadAreTheDefaultsWhenThereIsNoFile()
@@ -82,6 +71,17 @@ namespace AggioCad.Core.Tests
         {
             Assert.Equal(0, Open().Idx);
             Assert.Equal(2, Open("qs-Stud2x8").Idx);
+        }
+
+        private static Bundle Case() =>
+            new Bundle(Path.Combine(Repo.Root, "Installer", "Core", "Tests", "Witness", "In", "shows", "Contents"), ";", Encoding.Latin1, null);
+
+        private static ShapeTab Open(string select = null)
+        {
+            var t = ShapeTab.Open(Case(), Metric, select, null, "", "Name", new List<string> { "WALL", "HATCH" }, Shapes,
+                                  p => ("Imperial", "C:\\Pat\\acad.pat"));
+            t.Prep();
+            return t;
         }
     }
 }

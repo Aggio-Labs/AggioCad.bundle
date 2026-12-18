@@ -25,16 +25,26 @@
 ;;  The host has its own copy, under Agl:LM: (Remote\Agl-Basics.lsp, until it leaves the
 ;;  module): a module function is never called by the host.
 
-(defun Remote>>LM:lst->str (lst del) 
-  (if (cdr lst) 
+;;; List to String (Recursive) -  Lee Mac
+;;; Concatenates each string in a supplied list, separated by a given delimiter
+;;; lst - [lst] List of strings to concatenate
+;;; del - [str] Delimiter string to separate each item
+(defun Remote>>LM:lst->str (lst del)
+  (if (cdr lst)
     (strcat (car lst) del (Remote>>LM:lst->str (cdr lst) del))
     (car lst)
   )
 )
 
-(defun Remote>>LM:str->lst (str del / len lst pos) 
+;;; String to List  -  Lee Mac
+;;; Separates a string using a given delimiter
+;;; str - [str] String to process
+;;; del - [str] Delimiter by which to separate the string
+;;; Returns: [lst] List of strings
+;;;  Iterative
+(defun Remote>>LM:str->lst (str del / len lst pos)
   (setq len (1+ (strlen del)))
-  (while (setq pos (vl-string-search del str)) 
+  (while (setq pos (vl-string-search del str))
     (setq lst (cons (substr str 1 pos) lst)
           str (substr str (+ pos len))
     )
@@ -42,21 +52,26 @@
   (reverse (cons str lst))
 )
 
-(defun Remote>>LM:csv->lst (str sep pos / s) 
-  (cond 
+;;; CSV -> List  -  Lee Mac
+;;; Parses a line from a CSV file into a list of cell values.
+;;; str - [str] string read from CSV file
+;;; sep - [str] CSV separator token
+;;; pos - [int] initial position index (always zero)
+(defun Remote>>LM:csv->lst (str sep pos / s)
+  (cond
     ((not (setq pos (vl-string-search sep str pos)))
-     (if (wcmatch str "\"*\"") 
+     (if (wcmatch str "\"*\"")
        (list (Remote>>LM:csv-replacequotes (substr str 2 (- (strlen str) 2))))
        (list str)
      )
     )
-    ((or (wcmatch (setq s (substr str 1 pos)) "\"*[~\"]") 
+    ((or (wcmatch (setq s (substr str 1 pos)) "\"*[~\"]")
          (and (wcmatch s "~*[~\"]*") (= 1 (logand 1 pos)))
      )
      (Remote>>LM:csv->lst str sep (+ pos 2))
     )
     ((wcmatch s "\"*\"")
-     (cons 
+     (cons
        (Remote>>LM:csv-replacequotes (substr str 2 (- pos 2)))
        (Remote>>LM:csv->lst (substr str (+ pos 2)) sep 0)
      )
@@ -65,9 +80,12 @@
   )
 )
 
-(defun Remote>>LM:csv-replacequotes (str / pos) 
+;;; CSV Replace Quotes  -  Lee Mac (a helper of CSV -> List)
+;;; Replaces each pair of double quotes of a CSV cell by one.
+;;; str - [str] the text of the cell, without its outer quotes
+(defun Remote>>LM:csv-replacequotes (str / pos)
   (setq pos 0)
-  (while (setq pos (vl-string-search "\"\"" str pos)) 
+  (while (setq pos (vl-string-search "\"\"" str pos))
     (setq str (vl-string-subst "\"" "\"\"" str pos)
           pos (1+ pos)
     )

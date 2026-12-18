@@ -40,18 +40,21 @@ namespace AggioCad.Lineweights
 {
     public static class Box
     {
-        static Window _w;
-        static Border _swatch;
-        static TextBlock _title;
-        static Grid _rows;
-        static IntPtr _hwnd;
-        static DispatcherTimer _timer;
-        static Monitor.Reading _shown;
-        static POINT _last;                  // the cursor at the last move of the PointMonitor
-        static DateTime _lastTime;
-        static Brush _text, _muted;
+        private static Window _w;
+        private static Border _swatch;
+        private static TextBlock _title;
+        private static Grid _rows;
+        private static nint _hwnd;
+        private static DispatcherTimer _timer;
+        private static Monitor.Reading _shown;
+        private static POINT _last;                  // the cursor at the last move of the PointMonitor
+        private static DateTime _lastTime;
+        private static Brush _text;
+        private static Brush _muted;
 
-        // The monitor turned on: the check that hides the box when the cursor leaves the drawing.
+        /// <summary>
+        /// The monitor turned on: the check that hides the box when the cursor leaves the drawing.
+        /// </summary>
         public static void Start()
         {
             if (_timer != null) return;
@@ -60,7 +63,9 @@ namespace AggioCad.Lineweights
             _timer.Start();
         }
 
-        // The monitor turned off: the box closed.
+        /// <summary>
+        /// The monitor turned off: the box closed.
+        /// </summary>
         public static void Stop()
         {
             _timer?.Stop();
@@ -71,20 +76,26 @@ namespace AggioCad.Lineweights
             _shown = null;
         }
 
-        // A move of the PointMonitor: where the cursor is now.
+        /// <summary>
+        /// A move of the PointMonitor: where the cursor is now.
+        /// </summary>
         public static void Moved()
         {
             GetCursorPos(out _last);
             _lastTime = DateTime.UtcNow;
         }
 
-        // No object under the cursor, a command running, or the cursor out of the drawing.
+        /// <summary>
+        /// No object under the cursor, a command running, or the cursor out of the drawing.
+        /// </summary>
         public static void Hide()
         {
             if (_w != null && _w.IsVisible) _w.Hide();
         }
 
-        // Shows the reading beside the cursor (its content redone only when it changed).
+        /// <summary>
+        /// Shows the reading beside the cursor (its content redone only when it changed).
+        /// </summary>
         public static void Show(Monitor.Reading r)
         {
             if (_w == null) Make();
@@ -94,6 +105,7 @@ namespace AggioCad.Lineweights
                 _shown = r;
                 _w.UpdateLayout();
             }
+
             // WPF shows a window at its Left and Top (top left of the screen when not set), not
             // where SetWindowPos put the hidden window: they are set to the place of the cursor
             // first, then the window is placed again once shown, at its real size.
@@ -107,20 +119,26 @@ namespace AggioCad.Lineweights
                 _w.Top = y / scale;
                 _w.Show();
             }
+
             Place();
         }
 
-        // Every 150 ms while the monitor is on.
-        static void Check()
+        /// <summary>
+        /// Every 150 ms while the monitor is on.
+        /// </summary>
+        private static void Check()
         {
             if (_w == null || !_w.IsVisible) return;
             GetCursorPos(out var p);
+
             // The cursor moved with no move of the PointMonitor: it left the drawing.
             if ((p.X != _last.X || p.Y != _last.Y) && (DateTime.UtcNow - _lastTime).TotalMilliseconds > 120) Hide();
         }
 
-        // The window, made once while the monitor is on, in the theme of AutoCAD then.
-        static void Make()
+        /// <summary>
+        /// The window, made once while the monitor is on, in the theme of AutoCAD then.
+        /// </summary>
+        private static void Make()
         {
             bool dark = true;
             try { dark = Convert.ToInt32(AcApp.GetSystemVariable("COLORTHEME"), CultureInfo.InvariantCulture) == 0; } catch { }
@@ -172,9 +190,11 @@ namespace AggioCad.Lineweights
             SetWindowLong(_hwnd, GWL_EXSTYLE, GetWindowLong(_hwnd, GWL_EXSTYLE) | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE);
         }
 
-        // The brushes of the windows of AggioCad (AggioCad.Windows.Theme.Brushes), null when
-        // that plugin is not loaded.
-        static ResourceDictionary Brushes(bool dark)
+        /// <summary>
+        /// The brushes of the windows of AggioCad (AggioCad.Windows.Theme.Brushes), null when
+        /// that plugin is not loaded.
+        /// </summary>
+        private static ResourceDictionary Brushes(bool dark)
         {
             try
             {
@@ -185,8 +205,10 @@ namespace AggioCad.Lineweights
             catch { return null; }
         }
 
-        // The swatch, the title and a row per property.
-        static void Fill(Monitor.Reading r)
+        /// <summary>
+        /// The swatch, the title and a row per property.
+        /// </summary>
+        private static void Fill(Monitor.Reading r)
         {
             _title.Text = r.Title;
             if (r.Swatch >= 0)
@@ -194,7 +216,11 @@ namespace AggioCad.Lineweights
                 _swatch.Background = new SolidColorBrush(Color.FromRgb((byte)(r.Swatch >> 16), (byte)(r.Swatch >> 8), (byte)r.Swatch));
                 _swatch.Visibility = Visibility.Visible;
             }
-            else _swatch.Visibility = Visibility.Collapsed;
+            else
+            {
+                _swatch.Visibility = Visibility.Collapsed;
+            }
+
             _rows.Children.Clear();
             _rows.RowDefinitions.Clear();
             int i = 0;
@@ -212,19 +238,23 @@ namespace AggioCad.Lineweights
             }
         }
 
-        // Beside the cursor, below and right of it, kept on its screen (above or left of it
-        // near an edge).
-        static void Place()
+        /// <summary>
+        /// Beside the cursor, below and right of it, kept on its screen (above or left of it
+        /// near an edge).
+        /// </summary>
+        private static void Place()
         {
-            if (_hwnd == IntPtr.Zero) return;
+            if (_hwnd == nint.Zero) return;
             var (x, y) = Where();
             const uint SWP_NOSIZE = 0x1, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10;
-            SetWindowPos(_hwnd, IntPtr.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+            SetWindowPos(_hwnd, nint.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
         }
 
-        // Where the box goes, in screen pixels: beside the cursor, on the other side near an
-        // edge of the screen.
-        static (int X, int Y) Where()
+        /// <summary>
+        /// Where the box goes, in screen pixels: beside the cursor, on the other side near an
+        /// edge of the screen.
+        /// </summary>
+        private static (int X, int Y) Where()
         {
             GetCursorPos(out var p);
             GetWindowRect(_hwnd, out var r);
@@ -239,19 +269,43 @@ namespace AggioCad.Lineweights
                 x = Math.Max(mi.rcWork.Left, x);
                 y = Math.Max(mi.rcWork.Top, y);
             }
+
             return (x, y);
         }
 
-        [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
-        [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
-        [StructLayout(LayoutKind.Sequential)] struct MONITORINFO { public int cbSize; public RECT rcMonitor, rcWork; public uint dwFlags; }
+        [DllImport("user32.dll")]
+        private static extern bool GetCursorPos(out POINT p);
 
-        [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
-        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out RECT r);
-        [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(POINT p, uint flags);
-        [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO mi);
-        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
-        [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr hwnd, int index);
-        [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr hwnd, int index, int value);
+        [DllImport("user32.dll")]
+        private static extern bool GetWindowRect(nint hwnd, out RECT r);
+
+        [DllImport("user32.dll")]
+        private static extern nint MonitorFromPoint(POINT p, uint flags);
+
+        [DllImport("user32.dll")]
+        private static extern bool GetMonitorInfo(nint monitor, ref MONITORINFO mi);
+
+        [DllImport("user32.dll")]
+        private static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int cx, int cy, uint flags);
+
+        [DllImport("user32.dll")]
+        private static extern int GetWindowLong(nint hwnd, int index);
+
+        [DllImport("user32.dll")]
+        private static extern int SetWindowLong(nint hwnd, int index, int value);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct POINT { public int X;
+public int Y; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT { public int Left;
+public int Top;
+public int Right;
+public int Bottom; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MONITORINFO { public int cbSize; public RECT rcMonitor;
+public RECT rcWork; public uint dwFlags; }
     }
 }

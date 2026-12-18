@@ -1,16 +1,16 @@
 ;; LayerImportFiltersFromDwg - Imports layer property filters from another drawing
 ;; Copyright (C) 2026  Samuel Martineau
-;; 
+;;
 ;; This program is free software: you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation, either version 3 of the License, or
 ;; (at your option) any later version.
-;; 
+;;
 ;; This program is distributed in the hope that it will be useful,
 ;; but WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
-;; 
+;;
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
@@ -411,15 +411,16 @@
   )
 )
 
-;; Import Layer Filters
-;; Imports the layer filters of another drawing into the current drawing.
-
+;;; Import Layer Filters
+;;; Imports the layer filters of another drawing into the current drawing.
 (defun c:Dyl-LayerImportFiltersFromDwg (/ *error* doc cur path res srcdoc release srclay nodes legacy
                   pat sel conflicts i undo oldcmd lpm
                   lfi:*layers* lfi:*index* lfi:*names* lfi:*created* lfi:*mode*
                   lfi:*n-ok* lfi:*n-rep* lfi:*n-ren* lfi:*n-skip*
                   lfi:*n-group* lfi:*n-fail*)
 
+  ;;;  Escape or an error: the source drawing released, the undo mark closed and CMDECHO given
+  ;;;  back, the message said unless the user cancelled.
   (defun *error* (msg)
     (if (and release srcdoc)
       (vl-catch-all-apply 'vlax-release-object (list srcdoc))
@@ -565,9 +566,8 @@
   (princ)
 )
 
-;; List Layer Filters
-;; Lists the layer filter tree of the current drawing at the command line.
-
+;;; List Layer Filters
+;;; Lists the layer filter tree of the current drawing at the command line.
 (defun c:Pst-ListLayerFilters (/ nodes)
   (setq nodes (lfi:read-tree
                 (lfi:get-filter-dict

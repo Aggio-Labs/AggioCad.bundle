@@ -52,11 +52,11 @@
 <h2>Program Description</h2>
 <p>This is a purely academic piece of code demonstrating the ability to prevent modification of a set of objects using reactors.</p>
 <p>The user can 'lock' a set of entities by typing <span class="fixw">'LockObjects'</span> at the AutoCAD command-line and making
-                a selection of objects. The program then stores the handles and DXF data of the selected entities and initiates an Editor Reactor 
+                a selection of objects. The program then stores the handles and DXF data of the selected entities and initiates an Editor Reactor
                 to be triggered following command completion.</p>
 <p>When a command has ended, the callback function of the Editor Reactor is evaluated and the 'locked' entities are modified to revert
                 back to the stored DXF data.</p>
-<p>The code also demonstrates a method of saving the handles of the locked objects in a drawing dictionary, so that the reactors 
+<p>The code also demonstrates a method of saving the handles of the locked objects in a drawing dictionary, so that the reactors
                 may be re-built upon loading the code in another drawing session.</p>
 <p>The user can unlock a selection of objects by typing <span class="fixw">'UnlockObjects'</span> at the AutoCAD command-line, or indeed
                 unlock all locked objects using the <span class="fixw">'DisableLock'</span> command.</p>

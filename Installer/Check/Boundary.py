@@ -3,40 +3,44 @@
 #
 #   python Installer\Check\Boundary.py [--write] [--all]
 #
-# AggioCad is a host that loads modules (Contents\Modules\<Module>: Dynalisp, LeeMac, gileCAD,
-# MyTools); the host and a module never reach into each other (see Conventions\Modules.md). This
-# script finds every place where they still do, the crossings:
-#   - call     the host (AggioCad.mnl, CommandIndex.lsp, the host files still kept in a module
-#              folder, HOST_IN_MODULE below) calls a function defined in a module
-#   - api      a module calls a function of the host (of its Lisp, or a LispFunction of its
-#              plugins) that is not in its published API (the table of the section Host API of
-#              Conventions\Modules.md, its first column, Agl:); a former name of the API (its
-#              second column, Agl:WinShow) is a function of the host like the others
-#   - path     the host names a module or its folders: the variables of their paths
-#              (*dyl:dyl, *dyl:dylres, *dyl:apps, *dyl:lmapps) or a path of the Startup Suite
-#              that starts with a module ("Dynalisp\\Apps\\...") in Lisp, or the folder of a
-#              module in the .NET plugins (Installer\**\*.cs: "Modules", "Dynalisp" or
-#              Modules\\Dynalisp or @"\Modules\Dynalisp"); *agl:custom, the folder of MyTools, the
-#              user's own module, is the host's (Saved settings, the setup); the former folder of
-#              a user copy made before its default moved to the host (FORMER below) is not one
-#   (the plugins are also checked for a Lisp function of a module that they send, as a call)
-#   - ribbon   a button of the host ribbon (Installer\Ribbon\Ribbon.csv) runs a command of a module,
-#              or a button of the tab of a module (Modules\<Module>\Ribbon\Ribbon.csv) a command
-#              that is not its own
-# A function defined on both sides is taken as the caller's own. Calls made through a string
-# ((eval (read "...")), a command sent as text) are not seen, except the Lisp sent by the
-# plugins.
-#
-# The crossings known when the work began are listed in Boundary.txt (this folder), one a line:
-#   <kind><TAB><file of the caller><TAB><name>
-# and are taken away step by step (Conventions\Modules.md, the steps of the split). The script
-# prints the crossings not in that list (new ones: exit code 1) and those of the list that are
-# gone (fixed: run it again with --write to take them out of the list). --write writes the list
-# again from the crossings found; --all prints every crossing found, by kind.
-#
-# Run it before each commit that touches the host or a module, as BuildDocs.py; it reads the
-# files only and changes nothing but Boundary.txt (--write). Needs Python 3.
+r"""Find the crossings between the AggioCad host and its modules.
 
+AggioCad is a host that loads modules (Contents\Modules\<Module>: Dynalisp, LeeMac, gileCAD,
+MyTools); the host and a module never reach into each other (see Conventions\Modules.md). This
+script finds every place where they still do, the crossings:
+  - call     the host (AggioCad.mnl, CommandIndex.lsp, the host files still kept in a module
+             folder, HOST_IN_MODULE below) calls a function defined in a module
+  - api      a module calls a function of the host (of its Lisp, or a LispFunction of its
+             plugins) that is not in its published API (the table of the section Host API of
+             Conventions\Modules.md, its first column, Agl:); a former name of the API (its
+             second column, Agl:WinShow) is a function of the host like the others
+  - path     the host names a module or its folders: the variables of their paths
+             (*dyl:dyl, *dyl:dylres, *dyl:apps, *dyl:lmapps) or a path of the Startup Suite
+             that starts with a module ("Dynalisp\\Apps\\...") in Lisp, or the folder of a
+             module in the .NET plugins (Installer\**\*.cs: "Modules", "Dynalisp" or
+             Modules\\Dynalisp or @"\Modules\Dynalisp"); *agl:custom, the folder of MyTools, the
+             user's own module, is the host's (Saved settings, the setup); the former folder of
+             a user copy made before its default moved to the host (FORMER below) is not one
+  (the plugins are also checked for a Lisp function of a module that they send, as a call)
+  - ribbon   a button of the host ribbon (Installer\Ribbon\Ribbon.csv) runs a command of a module,
+             or a button of the tab of a module (Modules\<Module>\Ribbon\Ribbon.csv) a command
+             that is not its own
+A function defined on both sides is taken as the caller's own. Calls made through a string
+((eval (read "...")), a command sent as text) are not seen, except the Lisp sent by the
+plugins.
+
+The crossings known when the work began are listed in Boundary.txt (this folder), one a line:
+  <kind><TAB><file of the caller><TAB><name>
+and are taken away step by step (Conventions\Modules.md, the steps of the split). The script
+prints the crossings not in that list (new ones: exit code 1) and those of the list that are
+gone (fixed: run it again with --write to take them out of the list). --write writes the list
+again from the crossings found; --all prints every crossing found, by kind.
+
+Run it before each commit that touches the host or a module, as BuildDocs.py; it reads the
+files only and changes nothing but Boundary.txt (--write). Needs Python 3.
+"""
+
+import argparse
 import os
 import re
 import sys
@@ -63,8 +67,10 @@ MODULE_PATHS = ['*dyl:dyl', '*dyl:dylres', '*dyl:apps', '*dyl:lmapps']
 # AggioCad.mnl, Bundle.Moved of the core, Host.UserFile of the ribbon plugin): a copy saved before
 # its default left the module for the host (step 4 of the split, 2026-12-10) is still read, and
 # written at its new path. Not a crossing: the host reads its own file where it used to be.
-FORMER = {('path', 'Installer/Core/Data/Bundle.cs', 'Dynalisp'),
-          ('path', 'Installer/Ribbon/Plugin/Plugin.cs', 'Dynalisp')}
+FORMER = {
+    ('path', 'Installer/Core/Data/Bundle.cs', 'Dynalisp'),
+    ('path', 'Installer/Ribbon/Plugin/Plugin.cs', 'Dynalisp'),
+}
 
 SYM = r'[^\s()\'";]+'
 
@@ -75,16 +81,20 @@ IGNORED = {'S::STARTUP'}
 
 
 def shared(name):
+    """Tell if name is compared: a name with a prefix (Dyl:, LM:), not one of IGNORED."""
     return ':' in name and name not in IGNORED
 
 
 def rel(path):
+    """Return path relative to the repository, with / between its folders."""
     return os.path.relpath(path, REPO).replace(os.sep, '/')
 
 
 def strip_lisp(text, strings=None):
-    """The code of a Lisp file without its comments and strings (each string becomes ""),
-    each string added to the list strings when one is given."""
+    """Return the code of a Lisp file without its comments and strings.
+
+    Each string becomes "", and is added to the list strings when one is given.
+    """
     out, i, n = [], 0, len(text)
     while i < n:
         c = text[i]
@@ -99,7 +109,7 @@ def strip_lisp(text, strings=None):
             while j < n and text[j] != '"':
                 j += 2 if text[j] == '\\' else 1
             if strings is not None:
-                strings.append(text[i + 1:j])
+                strings.append(text[i + 1 : j])
             out.append('""')
             i = j + 1
         else:
@@ -109,6 +119,7 @@ def strip_lisp(text, strings=None):
 
 
 def lisp_files(root):
+    """Give the Lisp files (.lsp, .mnl) under root, the Trash folders left out."""
     for d, dirs, files in os.walk(root):
         dirs[:] = [x for x in dirs if x not in ('Trash',)]
         for f in files:
@@ -117,23 +128,26 @@ def lisp_files(root):
 
 
 def side_of(path):
-    """('host', None) or ('module', <Module>) for a Lisp file of Contents."""
+    """Return ('host', None) or ('module', <Module>) for a Lisp file of Contents."""
     r = os.path.relpath(path, MODULES).replace(os.sep, '/')
     if r.startswith('..'):
         return 'host', None
     mod, _, rest = r.partition('/')
-    if mod == 'Dynalisp' and any(rest == h or rest.startswith(h.rstrip('/') + '/') for h in HOST_IN_MODULE):
+    if mod == 'Dynalisp' and any(
+        rest == h or rest.startswith(h.rstrip('/') + '/') for h in HOST_IN_MODULE
+    ):
         return 'host', None
     return 'module', mod
 
 
 def read(path):
+    """Return the text of a file, a byte that is not UTF-8 replaced."""
     with open(path, encoding='utf-8', errors='replace') as f:
         return f.read()
 
 
 def api_table():
-    """(published, former) names of the table of ## Host API: its first two columns."""
+    """Return the (published, former) names of the table of ## Host API: its first two columns."""
     rows, inside = [], False
     for line in read(CONVENTION).splitlines():
         if line.startswith('## '):
@@ -146,11 +160,12 @@ def api_table():
 
 
 def api_names():
-    """The names of the published API (Agl:), the only ones a module calls."""
+    """Return the names of the published API (Agl:), the only ones a module calls."""
     return {a for a, _ in api_table()}
 
 
 def crossings():
+    """Return every crossing found: {(kind, file of the caller, name)}."""
     files, strings = {}, {}
     for root in (RESOURCES, MODULES):
         for p in lisp_files(root):
@@ -174,7 +189,9 @@ def crossings():
     module_defs = set().union(*(v for k, v in defs.items() if k != 'host'))
     api = {n.upper() for n in api_names()}
     out = set()
-    modnames = [m for m in os.listdir(MODULES) if os.path.isdir(os.path.join(MODULES, m))] + ['MyTools']
+    modnames = [m for m in os.listdir(MODULES) if os.path.isdir(os.path.join(MODULES, m))] + [
+        'MyTools'
+    ]
     for p, code in files.items():
         side, mod = side_of(p)
         tokens = {t.upper() for t in re.findall(SYM, code)}
@@ -217,7 +234,9 @@ def crossings():
             pth = c[8].replace('\\', os.sep)
             # (the first folder is the module; AggioCad, the host, is the Resources folder:)
             if pth.split(os.sep)[0].lower() == 'aggiocad':
-                suite[c[1].upper().replace('C:', '')] = os.path.join(RESOURCES, pth.split(os.sep, 1)[1])
+                suite[c[1].upper().replace('C:', '')] = os.path.join(
+                    RESOURCES, pth.split(os.sep, 1)[1]
+                )
             else:
                 suite[c[1].upper().replace('C:', '')] = os.path.join(MODULES, pth)
     ribbon = os.path.join(INSTALLER, 'Ribbon', 'Ribbon.csv')
@@ -240,35 +259,55 @@ def crossings():
 
 
 def load_baseline():
+    """Return the crossings listed in Boundary.txt, an empty set when it is missing."""
     if not os.path.exists(BASELINE):
         return set()
-    return {tuple(l.split('\t')) for l in read(BASELINE).splitlines() if l and not l.startswith('#')}
+    return {
+        tuple(row.split('\t'))
+        for row in read(BASELINE).splitlines()
+        if row and not row.startswith('#')
+    }
 
 
 def main():
+    """Print the crossings not listed in Boundary.txt and those listed that are gone.
+
+    Return 1 when a crossing is new, else 0.
+    """
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        '--write', action='store_true', help='write Boundary.txt again from the crossings found'
+    )
+    parser.add_argument('--all', action='store_true', help='print every crossing found, by kind')
+    args = parser.parse_args()
     found = crossings()
-    if '--write' in sys.argv:
+    if args.write:
         with open(BASELINE, 'w', encoding='utf-8', newline='\n') as f:
-            f.write('# The crossings between the AggioCad host and its modules still to take away\n'
-                    '# (written by Installer\\Check\\Boundary.py --write; see Conventions\\Modules.md).\n'
-                    '# <kind>\t<file of the caller>\t<name>\n')
+            f.write(
+                '# The crossings between the AggioCad host and its modules still to take away\n'
+                '# (written by Installer\\Check\\Boundary.py --write; see '
+                'Conventions\\Modules.md).\n'
+                '# <kind>\t<file of the caller>\t<name>\n'
+            )
             for c in sorted(found):
                 f.write('\t'.join(c) + '\n')
-        print('Boundary.txt: %d crossings' % len(found))
+        print(f'Boundary.txt: {len(found)} crossings')
         return 0
     base = load_baseline()
     new, gone = sorted(found - base), sorted(base - found)
-    if '--all' in sys.argv:
+    if args.all:
         for kind in ('call', 'api', 'path', 'ribbon'):
             items = sorted(c for c in found if c[0] == kind)
-            print('%s: %d' % (kind, len(items)))
+            print(f'{kind}: {len(items)}')
             for c in items:
-                print('  %s  %s' % (c[1], c[2]))
+                print(f'  {c[1]}  {c[2]}')
     for c in new:
-        print('New crossing: %s  %s  %s' % c)
+        print('New crossing: {}  {}  {}'.format(*c))
     for c in gone:
-        print('Gone (run with --write): %s  %s  %s' % c)
-    print('%d crossings, %d new, %d gone' % (len(found), len(new), len(gone)))
+        print('Gone (run with --write): {}  {}  {}'.format(*c))
+    print(f'{len(found)} crossings, {len(new)} new, {len(gone)} gone')
     return 1 if new else 0
 
 

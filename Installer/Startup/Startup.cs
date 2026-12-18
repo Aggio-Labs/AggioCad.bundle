@@ -50,13 +50,28 @@ namespace AggioCad.Startup
 {
     public class Plugin : IExtensionApplication
     {
-        const string Setting = "DynalispCleanStartup";
-        const int Quiet = 2000;          // ms without a new line, no command running
-        const int WaitDynALisp = 30000;  // ms to wait for "DynALisp loaded" (then clean anyway)
-        const int GiveUp = 120000;       // ms after which nothing is done
+        private const string Setting = "DynalispCleanStartup";
+        private const int Quiet = 2000;          // ms without a new line, no command running
+        private const int WaitDynALisp = 30000;  // ms to wait for "DynALisp loaded" (then clean anyway)
+        private const int GiveUp = 120000;       // ms after which nothing is done
 
-        static DispatcherTimer _timer;
-        static int _start, _changed, _count = -1;
+        private static readonly string[] Reports =
+        {
+            "error", "warning", "exception", "failed", "unable", "cannot", "can't", "not found",
+            "invalid", "unknown command", "missing",
+        };
+
+        private static DispatcherTimer _timer;
+        private static int _start;
+        private static int _changed;
+        private static int _count = -1;
+
+        /// <summary>
+        /// (Agl:CleanStartup): T, the plugin is loaded. Agl-Settings greys out Clean startup
+        /// when it is not defined (the plugin not loaded).
+        /// </summary>
+        [LispFunction("Agl:CleanStartup")]
+        public static object CleanStartup(ResultBuffer args) => true;
 
         public void Initialize()
         {
@@ -67,6 +82,7 @@ namespace AggioCad.Startup
             {
                 if (!On()) return;
                 _start = _changed = Environment.TickCount;
+
                 // A timer on the thread of AutoCAD (its WPF dispatcher): the Idle event
                 // is not raised again while nothing happens, the timer is.
                 _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(500) };
@@ -78,20 +94,17 @@ namespace AggioCad.Startup
 
         public void Terminate() { }
 
-        // (Agl:CleanStartup): T, the plugin is loaded. Agl-Settings greys out Clean startup
-        // when it is not defined (the plugin not loaded).
-        [LispFunction("Agl:CleanStartup")]
-        public static object CleanStartup(ResultBuffer args) => true;
-
-        // The user setting (setenv / getenv: the FixedProfile\General key of the profile):
-        static bool On()
+        /// <summary>
+        /// The user setting (setenv / getenv: the FixedProfile\General key of the profile):
+        /// </summary>
+        private static bool On()
         {
             string root = HostApplicationServices.Current.UserRegistryProductRootKey;
             using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(root + @"\FixedProfile\General"))
                 return key != null && (key.GetValue(Setting) as string) == "1";
         }
 
-        static void Stop()
+        private static void Stop()
         {
             if (_timer == null) return;
             _timer.Stop();
@@ -99,7 +112,7 @@ namespace AggioCad.Startup
             _timer = null;
         }
 
-        static void OnTick(object sender, EventArgs e)
+        private static void OnTick(object sender, EventArgs e)
         {
             try
             {
@@ -110,6 +123,7 @@ namespace AggioCad.Startup
                 bool quiet = doc.Editor.IsQuiescent;
                 var hist = History(out IList temp);
                 if (hist == null) return;
+
                 // the startup goes on while lines come or a command runs:
                 if (!quiet || hist.Count != _count) { _count = hist.Count; _changed = now; return; }
                 if (now - _changed < Quiet) return;
@@ -121,9 +135,11 @@ namespace AggioCad.Startup
             catch { Stop(); }
         }
 
-        // The lines of the command line (and the temporary lines shown over a floating
-        // command line), nil while it is not made yet or in a version where they are not found:
-        static IList History(out IList temp)
+        /// <summary>
+        /// The lines of the command line (and the temporary lines shown over a floating
+        /// command line), nil while it is not made yet or in a version where they are not found:
+        /// </summary>
+        private static IList History(out IList temp)
         {
             temp = null;
             var asm = AppDomain.CurrentDomain.GetAssemblies()
@@ -131,6 +147,7 @@ namespace AggioCad.Startup
             var t = asm?.GetType("Autodesk.AutoCAD.ViewModel.CommandLine.CommandLineViewModel");
             if (t == null) return null;
             const BindingFlags all = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
             // the instance AutoCAD made (Instance would make one while it is not there yet):
             object vm = t.GetField("mInstance", all)?.GetValue(null);
             if (vm == null && t.GetField("mInstance", all) == null) vm = t.GetProperty("Instance", all)?.GetValue(null, null);
@@ -139,22 +156,20 @@ namespace AggioCad.Startup
             return t.GetProperty("HistoryCollection", all)?.GetValue(vm, null) as IList;
         }
 
-        // The text of a line (CommandHistory.Command):
-        static string Text(object it)
+        /// <summary>
+        /// The text of a line (CommandHistory.Command):
+        /// </summary>
+        private static string Text(object it)
         {
             if (it == null) return "";
             var p = it.GetType().GetProperty("Command", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             return (p?.GetValue(it, null) as string) ?? it.ToString() ?? "";
         }
 
-        static readonly string[] Reports =
-        {
-            "error", "warning", "exception", "failed", "unable", "cannot", "can't", "not found",
-            "invalid", "unknown command", "missing",
-        };
-
-        // A line kept: the drawing created, the lines of DynALisp, an error or a warning.
-        static bool Keep(string t)
+        /// <summary>
+        /// A line kept: the drawing created, the lines of DynALisp, an error or a warning.
+        /// </summary>
+        private static bool Keep(string t)
         {
             string l = (t ?? "").Trim().ToLowerInvariant();
             if (l.StartsWith("command:", StringComparison.Ordinal)) l = l.Substring(8).Trim();
@@ -164,17 +179,20 @@ namespace AggioCad.Startup
                    || Reports.Any(r => l.Contains(r, StringComparison.Ordinal));
         }
 
-        // The lines kept go to the end of the list (the command line shows its last lines),
-        // in their order, the others become blank lines before them. The list keeps its
-        // number of lines: AutoCAD adds the next lines from its native history after that
-        // number (CommandEditor.UpdateHistory), so a shorter list would get the old lines
-        // back. The native history itself cannot be cleaned (setMaxLineCount leaves it).
-        static void Clean(IList hist, IList temp)
+        /// <summary>
+        /// The lines kept go to the end of the list (the command line shows its last lines),
+        /// in their order, the others become blank lines before them. The list keeps its
+        /// number of lines: AutoCAD adds the next lines from its native history after that
+        /// number (CommandEditor.UpdateHistory), so a shorter list would get the old lines
+        /// back. The native history itself cannot be cleaned (setMaxLineCount leaves it).
+        /// </summary>
+        private static void Clean(IList hist, IList temp)
         {
             if (hist.IsReadOnly || hist.IsFixedSize || hist.Count == 0) return;
             var items = hist.Cast<object>().ToList();
             var kept = items.Where(it => Keep(Text(it))).ToList();
             if (kept.Count == items.Count) return;
+
             // every blank line made before the list is changed (nothing changed if one fails):
             var blanks = new List<object>();
             for (int i = kept.Count; i < items.Count; i++)
@@ -183,14 +201,17 @@ namespace AggioCad.Startup
                 if (b == null) return;
                 blanks.Add(b);
             }
+
             hist.Clear();
             foreach (var b in blanks) hist.Add(b);
             foreach (var k in kept) hist.Add(k);
             if (temp != null && !temp.IsReadOnly && !temp.IsFixedSize) temp.Clear();
         }
 
-        // A blank line: a CommandHistory of "" (its constructor is internal):
-        static object Blank(Type t)
+        /// <summary>
+        /// A blank line: a CommandHistory of "" (its constructor is internal):
+        /// </summary>
+        private static object Blank(Type t)
         {
             var ctor = t.GetConstructor(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, new[] { typeof(string) }, null);
             return ctor?.Invoke(new object[] { "" });

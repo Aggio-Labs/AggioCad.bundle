@@ -54,14 +54,14 @@
                 modification of the associated circle.</p>
 <p>Upon calling the program with '<span class="fixw">ACL</span>' at the AutoCAD command-line, the user is prompted to make a selection of
                 circles for which to create associative centerlines.</p>
-<p>For each set of circle and centerlines, the program uses two Object Reactors to monitor modification events for both the 
+<p>For each set of circle and centerlines, the program uses two Object Reactors to monitor modification events for both the
                 circle object and pair of centerlines. Upon modification of the circle, the associated centerlines are moved or scaled accordingly to
                 remain in the correct position.</p>
 <p>The pair of centerlines are also monitored for modification using an Object Reactor, however, following modification of such lines,
                 the callback function for the Object Reactor cannot be used to reposition the lines since this would trigger a recursive evaluation of
                 the same callback function, and the program would take a dive into a recursive black hole, eventually resulting in a stack overflow.</p>
-<p>To avoid the recursive call, the Object Reactor is temporarily disabled following the centerline modification event and a Command 
-                Reactor is created to detect the event of the command completion. When the active command is completed, the centerlines are updated, 
+<p>To avoid the recursive call, the Object Reactor is temporarily disabled following the centerline modification event and a Command
+                Reactor is created to detect the event of the command completion. When the active command is completed, the centerlines are updated,
                 Command Reactor disabled and Object Reactor re-enabled.</p>
 <p>The handles of the centerlines are stored in the associated circle entity XData, and similarly the handle of the circle is stored in
                 the line entity XData of both centerlines. This enables the program to rebuild the reactors upon loading, allowing retention of the

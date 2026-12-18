@@ -97,13 +97,13 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using AggioCad.Simulation.Core;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
-using AggioCad.Simulation.Core;
-using Shape = AggioCad.Simulation.Core.Shape;
-using Region = AggioCad.Simulation.Core.Region;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
+using Region = AggioCad.Simulation.Core.Region;
+using Shape = AggioCad.Simulation.Core.Shape;
 
 [assembly: CommandClass(typeof(AggioCad.Simulation.Plugin))]
 
@@ -137,26 +137,300 @@ namespace AggioCad.Simulation
             }
         }
 
-        // What a run reads from its arguments: the detail checked, the data of each of its
-        // regions by index (lambda, delta: the materials; temp, rh, rs, rsc: the climates), the
-        // materials of the detail without vapour data and its climates without a humidity:
-        class Input
+        [LispFunction("Agl:SimulationRun")]
+        public ResultBuffer Run(ResultBuffer args)
         {
-            public Check Ck;
-            public double[] Lambda, Delta, Temp, Rh, Rs, Rsc;
-            public bool Same = true;
-            public SortedSet<string> NoVapour = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
-            public SortedSet<string> NoHumidity = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
-            public Dictionary<string, string[]> Climates;
-            public double Metres;
-            public bool Imperial;
+            try
+            {
+                var a = Args(args);
+                if (a.Count < 6 || !(a[0] is ObjectId) || !(a[1] is double))
+                    return Text("Agl:SimulationRun: (zone size known mats climates imperial metres) expected.");
+                var inp = Prepare(a, 5, out var early);
+                if (inp == null) return early;
+                var doc = AcApp.DocumentManager.MdiActiveDocument;
+                var ck = inp.Ck;
+                var d = ck.Detail;
+                double metres = inp.Metres;
+                var noHumidity = NoHumidity(d, inp.Rh);
+
+                var heat = Thermal.Solve(d, inp.Lambda, inp.Temp, inp.Rs, metres);
+                var surf = inp.Same ? heat : Thermal.Solve(d, inp.Lambda, inp.Temp, inp.Rsc, metres);
+                var sum = Summary.Of(heat, surf, inp.Temp, inp.Rh);
+
+                // The vapour, when every material has a permeability and every climate a
+                // humidity (the temperatures of the heat, ISO 13788):
+                Vapour vap = null;
+                if (inp.NoVapour.Count == 0 && noHumidity.Count == 0)
+                {
+                    vap = Vapour.Solve(d, inp.Delta, inp.Rh, heat, inp.Temp, metres);
+                    sum.Add(vap, metres);
+                }
+
+                var zb = ck.Zone.Bounds;
+                Show.Field(doc, new Show.Result
+                {
+                    Heat = heat, Surface = surf, Summary = sum, Vapour = vap, Zone = ck.Zone, Imperial = inp.Imperial,
+                    W = Math.Max(zb.Width, zb.Height) / 400,
+                });
+
+                var res = new ResultBuffer();
+                ck.Write(res);
+                res.Add(new TypedValue((int)LispDataType.ListBegin));
+                Heat(res, sum);
+                if (vap != null)
+                {
+                    Pair(res, "Vapour", 1);
+                    Pair(res, "MaxRh", sum.MaxRh);
+                    Pair(res, "Condensing", sum.Condensing);
+                    if (sum.Condensing > 0)
+                    {
+                        Pair(res, "Rate", sum.Rate);
+                        Pair(res, "CondensingArea", sum.CondensingArea);
+                        List(res, "CondensingMaterials", sum.CondensingMaterials);
+                    }
+
+                    if (!sum.VapourConverged) Pair(res, "VapourNotConverged", 1);
+                    Pair(res, "Rounds", vap.Rounds);
+                }
+                else
+                {
+                    List(res, "NoVapour", inp.NoVapour);
+                    List(res, "NoHumidity", noHumidity);
+                }
+
+                Pair(res, "Isolated", heat.Isolated);
+                Pair(res, "Iterations", heat.Iterations);
+                res.Add(new TypedValue((int)LispDataType.ListEnd));
+                return res;
+            }
+            catch (System.Exception ex)
+            {
+                return Text("Agl:SimulationRun: " + ex.Message);
+            }
         }
 
-        // The input of a run (zone size known mats climates, then imperial and metres at ip and
-        // ip + 1), or null with the result to return (res: the check and nil when the detail has
-        // a problem, or a climate of the zone has no temperature, but those of yearly that have
-        // their months; a text when it cannot be read):
-        static Input Prepare(List<object> a, int ip, out ResultBuffer res, ISet<string> yearly = null)
+        [LispFunction("Agl:SimulationMonthly")]
+        public ResultBuffer RunMonthly(ResultBuffer args)
+        {
+            try
+            {
+                var a = Args(args);
+                if (a.Count < 7 || !(a[0] is ObjectId) || !(a[1] is double))
+                    return Text("Agl:SimulationMonthly: (zone size known mats climates months imperial metres) expected.");
+                var months = Table(a[5]);
+                var yearly = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var x in months)
+                {
+                    int k = 0;
+                    for (int m = 0; m < 12; m++) if (!double.IsNaN(Num(x.Value, m))) k++;
+                    if (k == 12) yearly.Add(x.Key);
+                }
+
+                var inp = Prepare(a, 6, out var early, yearly);
+                if (inp == null) return early;
+                var doc = AcApp.DocumentManager.MdiActiveDocument;
+                var ck = inp.Ck;
+                var d = ck.Detail;
+                double metres = inp.Metres;
+                int nr = d.Regions.Count;
+
+                // The climates of each month: those of the months typed, else the climate all year;
+                // a climate of the zone with some months typed and not all of them is a problem:
+                var temp = new double[12][];
+                var rh = new double[12][];
+                var partial = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+                bool typed = false;
+                for (int m = 0; m < 12; m++) { temp[m] = (double[])inp.Temp.Clone(); rh[m] = (double[])inp.Rh.Clone(); }
+                for (int r = 0; r < nr; r++)
+                {
+                    var reg = d.Regions[r];
+                    if (!reg.IsClimate || d.CellsOf[r] == 0 || !months.TryGetValue(reg.Climate, out var row)) continue;
+                    int nt = 0, nh = 0;
+                    for (int m = 0; m < 12; m++)
+                    {
+                        if (!double.IsNaN(Num(row, m))) nt++;
+                        if (!double.IsNaN(Num(row, 12 + m))) nh++;
+                    }
+
+                    if (nt == 0 && nh == 0) continue;
+                    if (nt < 12 || nh < 12) { partial.Add(reg.Climate); continue; }
+                    typed = true;
+                    for (int m = 0; m < 12; m++) { temp[m][r] = Num(row, m); rh[m][r] = Num(row, 12 + m); }
+                }
+
+                var noHumidity = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+                for (int m = 0; m < 12; m++) noHumidity.UnionWith(NoHumidity(d, rh[m]));
+
+                var res = new ResultBuffer();
+                if (!typed || partial.Count > 0 || inp.NoVapour.Count > 0 || noHumidity.Count > 0)
+                {
+                    ck.Show(doc);
+                    ck.Write(res);
+                    res.Add(new TypedValue((int)LispDataType.ListBegin));
+                    if (!typed && partial.Count == 0) Pair(res, "NoMonths", 1);
+                    List(res, "PartMonths", partial);
+                    List(res, "NoVapour", inp.NoVapour);
+                    List(res, "NoHumidity", noHumidity);
+                    res.Add(new TypedValue((int)LispDataType.ListEnd));
+                    return res;
+                }
+
+                var mo = Monthly.Solve(d, inp.Lambda, inp.Delta, inp.Rs, temp, rh, metres);
+
+                // Shown: the month that holds the most water (else the coldest one), its cells
+                // that hold water in magenta:
+                int shown = mo.MaxMonth;
+                if (shown < 0)
+                {
+                    shown = 0;
+                    for (int m = 1; m < 12; m++) if (Summary.Of(mo.Heat[m], mo.Heat[m], temp[m], rh[m]).Te < Summary.Of(mo.Heat[shown], mo.Heat[shown], temp[shown], rh[shown]).Te) shown = m;
+                }
+
+                var heat = mo.Heat[shown];
+                var surf = inp.Same ? heat : Thermal.Solve(d, inp.Lambda, temp[shown], inp.Rsc, metres);
+                var sum = Summary.Of(heat, surf, temp[shown], rh[shown]);
+                var vap = mo.MaxVapour ?? Vapour.Solve(d, inp.Delta, rh[shown], heat, temp[shown], metres);
+                sum.Add(vap, metres);
+                var zb = ck.Zone.Bounds;
+                Show.Field(doc, new Show.Result
+                {
+                    Heat = heat, Surface = surf, Summary = sum, Vapour = vap, Zone = ck.Zone, Imperial = inp.Imperial,
+                    W = Math.Max(zb.Width, zb.Height) / 400,
+                });
+
+                ck.Write(res);
+                res.Add(new TypedValue((int)LispDataType.ListBegin));
+                Heat(res, sum);
+                Pair(res, "Vapour", 1);
+                Pair(res, "Monthly", 1);
+                Pair(res, "Shown", shown + 1);
+                Pair(res, "Start", mo.Start + 1);
+                Pair(res, "MaxWater", mo.MaxWater);
+                Pair(res, "MaxMonth", mo.MaxMonth + 1);
+                Pair(res, "Remaining", mo.Remaining);
+                Pair(res, "Dries", mo.Dries ? 1 : 0);
+                if (mo.MaxMonth >= 0) List(res, "WaterMaterials", sum.CondensingMaterials);
+                bool converged = true;
+
+                // Each month: (month Ti Te condenses condensed dried water wet), January first:
+                res.Add(new TypedValue((int)LispDataType.ListBegin));
+                res.Add(new TypedValue((int)LispDataType.Text, "Months"));
+                for (int m = 0; m < 12; m++)
+                {
+                    var x = mo.Months[m];
+                    var s = Summary.Of(mo.Heat[m], mo.Heat[m], temp[m], rh[m]);
+                    converged &= x.Converged;
+                    res.Add(new TypedValue((int)LispDataType.ListBegin));
+                    res.Add(new TypedValue((int)LispDataType.Int32, m + 1));
+                    res.Add(new TypedValue((int)LispDataType.Double, double.IsNaN(s.Ti) ? 0 : s.Ti));
+                    res.Add(new TypedValue((int)LispDataType.Double, double.IsNaN(s.Te) ? 0 : s.Te));
+                    res.Add(new TypedValue((int)LispDataType.Int32, x.Condenses ? 1 : 0));
+                    res.Add(new TypedValue((int)LispDataType.Double, x.Condensed));
+                    res.Add(new TypedValue((int)LispDataType.Double, x.Dried));
+                    res.Add(new TypedValue((int)LispDataType.Double, x.Water));
+                    res.Add(new TypedValue((int)LispDataType.Int32, x.Wet));
+                    res.Add(new TypedValue((int)LispDataType.ListEnd));
+                }
+
+                res.Add(new TypedValue((int)LispDataType.ListEnd));
+                if (!converged) Pair(res, "VapourNotConverged", 1);
+                Pair(res, "Isolated", heat.Isolated);
+                res.Add(new TypedValue((int)LispDataType.ListEnd));
+                return res;
+            }
+            catch (System.Exception ex)
+            {
+                return Text("Agl:SimulationMonthly: " + ex.Message);
+            }
+        }
+
+        [LispFunction("Agl:SimulationProbe")]
+        public ResultBuffer Probe(ResultBuffer args)
+        {
+            var a = Args(args);
+            var doc = AcApp.DocumentManager.MdiActiveDocument;
+            var last = Show.Last(doc);
+            if (last == null || a.Count < 1 || !(a[0] is Point3d pt)) return null;
+            var d = last.Surface.Detail;
+            int c = d.Grid.CellAt(new P(pt.X, pt.Y));
+            if (c < 0 || d.Kind[c] == CellKind.Outside) return null;
+            var res = new ResultBuffer();
+            double t = last.Surface.T[c];
+            res.Add(double.IsNaN(t) ? new TypedValue((int)LispDataType.Nil) : new TypedValue((int)LispDataType.Double, t));
+            var reg = d.Owner[c] >= 0 ? d.Regions[d.Owner[c]] : null;
+            res.Add(new TypedValue((int)LispDataType.Text, reg == null || reg.IsClimate ? "" : reg.Material));
+            res.Add(new TypedValue((int)LispDataType.Text, reg != null && reg.IsClimate ? reg.Climate : ""));
+
+            // The relative humidity (%) and the vapour pressure (Pa), and T when vapour condenses:
+            var v = last.Vapour;
+            if (v != null && !double.IsNaN(v.Pv[c]))
+            {
+                res.Add(new TypedValue((int)LispDataType.Double, Math.Min(100, v.Rh(c) * 100)));
+                res.Add(new TypedValue((int)LispDataType.Double, v.Pv[c]));
+                res.Add(new TypedValue((int)(v.Condensing[c] ? LispDataType.T_atom : LispDataType.Nil)));
+            }
+
+            return res;
+        }
+
+        /// <summary>
+        /// (Agl:SimulationView "Humidity") or "Temperature": the last run shown again with that
+        /// field; nil when there is no run (or no vapour for the humidity):
+        /// </summary>
+        [LispFunction("Agl:SimulationView")]
+        public ResultBuffer View(ResultBuffer args)
+        {
+            var a = Args(args);
+            bool wet = a.Count > 0 && a[0] is string k && k.Equals("Humidity", StringComparison.OrdinalIgnoreCase);
+            return Show.View(AcApp.DocumentManager.MdiActiveDocument, wet)
+                ? new ResultBuffer(new TypedValue((int)LispDataType.T_atom)) : null;
+        }
+
+        [LispFunction("Agl:SimulationKeep")]
+        public ResultBuffer KeepRun(ResultBuffer args)
+        {
+            try
+            {
+                var a = Args(args);
+                var doc = AcApp.DocumentManager.MdiActiveDocument;
+                var last = Show.Last(doc);
+                if (last == null) return null;
+                double Arg(int i) => a.Count > i && a[i] is double x ? x : 0;
+                var made = Keep.Draw(doc, last, Arg(0), Arg(1), Arg(2));
+                var res = new ResultBuffer();
+                res.Add(new TypedValue((int)LispDataType.ListBegin));
+                foreach (var (key, ids) in new[] { ("Isotherm", made.Isotherms), ("Label", made.Labels), ("Dew", made.Dew), ("Condensation", made.Condensation) })
+                {
+                    if (ids.Count == 0) continue;
+                    res.Add(new TypedValue((int)LispDataType.ListBegin));
+                    res.Add(new TypedValue((int)LispDataType.Text, key));
+                    foreach (var id in ids) res.Add(new TypedValue((int)LispDataType.ObjectId, id));
+                    res.Add(new TypedValue((int)LispDataType.ListEnd));
+                }
+
+                res.Add(new TypedValue((int)LispDataType.ListEnd));
+                return res;
+            }
+            catch (System.Exception ex)
+            {
+                return Text("Agl:SimulationKeep: " + ex.Message);
+            }
+        }
+
+        [LispFunction("Agl:SimulationClear")]
+        public ResultBuffer Clear(ResultBuffer args)
+        {
+            Show.Clear(AcApp.DocumentManager.MdiActiveDocument);
+            return new ResultBuffer(new TypedValue((int)LispDataType.T_atom));
+        }
+
+        /// <summary>
+        /// The input of a run (zone size known mats climates, then imperial and metres at ip and
+        /// ip + 1), or null with the result to return (res: the check and nil when the detail has
+        /// a problem, or a climate of the zone has no temperature, but those of yearly that have
+        /// their months; a text when it cannot be read):
+        /// </summary>
+        private static Input Prepare(List<object> a, int ip, out ResultBuffer res, ISet<string> yearly = null)
         {
             res = null;
             var mats = Table(a[3]);
@@ -187,6 +461,7 @@ namespace AggioCad.Simulation
                     res.Add(new TypedValue((int)LispDataType.Nil));
                     return null;
                 }
+
                 inp.Ck = ck;
             }
 
@@ -218,11 +493,14 @@ namespace AggioCad.Simulation
                     if (d.CellsOf[r] > 0 && !(inp.Delta[r] > 0)) inp.NoVapour.Add(reg.Material);
                 }
             }
+
             return inp;
         }
 
-        // The climates of the zone without a humidity (rh by region):
-        static SortedSet<string> NoHumidity(Detail d, double[] rh)
+        /// <summary>
+        /// The climates of the zone without a humidity (rh by region):
+        /// </summary>
+        private static SortedSet<string> NoHumidity(Detail d, double[] rh)
         {
             var res = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
             for (int r = 0; r < d.Regions.Count; r++)
@@ -230,77 +508,10 @@ namespace AggioCad.Simulation
             return res;
         }
 
-        [LispFunction("Agl:SimulationRun")]
-        public ResultBuffer Run(ResultBuffer args)
-        {
-            try
-            {
-                var a = Args(args);
-                if (a.Count < 6 || !(a[0] is ObjectId) || !(a[1] is double))
-                    return Text("Agl:SimulationRun: (zone size known mats climates imperial metres) expected.");
-                var inp = Prepare(a, 5, out var early);
-                if (inp == null) return early;
-                var doc = AcApp.DocumentManager.MdiActiveDocument;
-                var ck = inp.Ck;
-                var d = ck.Detail;
-                double metres = inp.Metres;
-                var noHumidity = NoHumidity(d, inp.Rh);
-
-                var heat = Thermal.Solve(d, inp.Lambda, inp.Temp, inp.Rs, metres);
-                var surf = inp.Same ? heat : Thermal.Solve(d, inp.Lambda, inp.Temp, inp.Rsc, metres);
-                var sum = Summary.Of(heat, surf, inp.Temp, inp.Rh);
-
-                // The vapour, when every material has a permeability and every climate a
-                // humidity (the temperatures of the heat, ISO 13788):
-                Vapour vap = null;
-                if (inp.NoVapour.Count == 0 && noHumidity.Count == 0)
-                {
-                    vap = Vapour.Solve(d, inp.Delta, inp.Rh, heat, inp.Temp, metres);
-                    sum.Add(vap, metres);
-                }
-                var zb = ck.Zone.Bounds;
-                Show.Field(doc, new Show.Result
-                {
-                    Heat = heat, Surface = surf, Summary = sum, Vapour = vap, Zone = ck.Zone, Imperial = inp.Imperial,
-                    W = Math.Max(zb.Width, zb.Height) / 400,
-                });
-
-                var res = new ResultBuffer();
-                ck.Write(res);
-                res.Add(new TypedValue((int)LispDataType.ListBegin));
-                Heat(res, sum);
-                if (vap != null)
-                {
-                    Pair(res, "Vapour", 1);
-                    Pair(res, "MaxRh", sum.MaxRh);
-                    Pair(res, "Condensing", sum.Condensing);
-                    if (sum.Condensing > 0)
-                    {
-                        Pair(res, "Rate", sum.Rate);
-                        Pair(res, "CondensingArea", sum.CondensingArea);
-                        List(res, "CondensingMaterials", sum.CondensingMaterials);
-                    }
-                    if (!sum.VapourConverged) Pair(res, "VapourNotConverged", 1);
-                    Pair(res, "Rounds", vap.Rounds);
-                }
-                else
-                {
-                    List(res, "NoVapour", inp.NoVapour);
-                    List(res, "NoHumidity", noHumidity);
-                }
-                Pair(res, "Isolated", heat.Isolated);
-                Pair(res, "Iterations", heat.Iterations);
-                res.Add(new TypedValue((int)LispDataType.ListEnd));
-                return res;
-            }
-            catch (System.Exception ex)
-            {
-                return Text("Agl:SimulationRun: " + ex.Message);
-            }
-        }
-
-        // The pairs of the heat of a summary:
-        static void Heat(ResultBuffer res, Summary sum)
+        /// <summary>
+        /// The pairs of the heat of a summary:
+        /// </summary>
+        private static void Heat(ResultBuffer res, Summary sum)
         {
             Pair(res, "Interior", sum.Interior);
             Pair(res, "Exterior", sum.Exterior);
@@ -319,220 +530,19 @@ namespace AggioCad.Simulation
                 res.Add(new TypedValue((int)LispDataType.Double, sum.TsiAt.Y));
                 res.Add(new TypedValue((int)LispDataType.ListEnd));
             }
+
             Pair(res, "TsiMaterial", sum.TsiMaterial);
             Pair(res, "fRsi", sum.FRsi);
             Pair(res, "Dew", sum.Dew);
             if (!double.IsNaN(sum.Dew)) Pair(res, "BelowDew", sum.BelowDew);
         }
 
-        [LispFunction("Agl:SimulationMonthly")]
-        public ResultBuffer RunMonthly(ResultBuffer args)
-        {
-            try
-            {
-                var a = Args(args);
-                if (a.Count < 7 || !(a[0] is ObjectId) || !(a[1] is double))
-                    return Text("Agl:SimulationMonthly: (zone size known mats climates months imperial metres) expected.");
-                var months = Table(a[5]);
-                var yearly = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var x in months)
-                {
-                    int k = 0;
-                    for (int m = 0; m < 12; m++) if (!double.IsNaN(Num(x.Value, m))) k++;
-                    if (k == 12) yearly.Add(x.Key);
-                }
-                var inp = Prepare(a, 6, out var early, yearly);
-                if (inp == null) return early;
-                var doc = AcApp.DocumentManager.MdiActiveDocument;
-                var ck = inp.Ck;
-                var d = ck.Detail;
-                double metres = inp.Metres;
-                int nr = d.Regions.Count;
+        private static ResultBuffer Text(string s) => new ResultBuffer(new TypedValue((int)LispDataType.Text, s));
 
-                // The climates of each month: those of the months typed, else the climate all year;
-                // a climate of the zone with some months typed and not all of them is a problem:
-                var temp = new double[12][];
-                var rh = new double[12][];
-                var partial = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
-                bool typed = false;
-                for (int m = 0; m < 12; m++) { temp[m] = (double[])inp.Temp.Clone(); rh[m] = (double[])inp.Rh.Clone(); }
-                for (int r = 0; r < nr; r++)
-                {
-                    var reg = d.Regions[r];
-                    if (!reg.IsClimate || d.CellsOf[r] == 0 || !months.TryGetValue(reg.Climate, out var row)) continue;
-                    int nt = 0, nh = 0;
-                    for (int m = 0; m < 12; m++)
-                    {
-                        if (!double.IsNaN(Num(row, m))) nt++;
-                        if (!double.IsNaN(Num(row, 12 + m))) nh++;
-                    }
-                    if (nt == 0 && nh == 0) continue;
-                    if (nt < 12 || nh < 12) { partial.Add(reg.Climate); continue; }
-                    typed = true;
-                    for (int m = 0; m < 12; m++) { temp[m][r] = Num(row, m); rh[m][r] = Num(row, 12 + m); }
-                }
-                var noHumidity = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
-                for (int m = 0; m < 12; m++) noHumidity.UnionWith(NoHumidity(d, rh[m]));
-
-                var res = new ResultBuffer();
-                if (!typed || partial.Count > 0 || inp.NoVapour.Count > 0 || noHumidity.Count > 0)
-                {
-                    ck.Show(doc);
-                    ck.Write(res);
-                    res.Add(new TypedValue((int)LispDataType.ListBegin));
-                    if (!typed && partial.Count == 0) Pair(res, "NoMonths", 1);
-                    List(res, "PartMonths", partial);
-                    List(res, "NoVapour", inp.NoVapour);
-                    List(res, "NoHumidity", noHumidity);
-                    res.Add(new TypedValue((int)LispDataType.ListEnd));
-                    return res;
-                }
-
-                var mo = Monthly.Solve(d, inp.Lambda, inp.Delta, inp.Rs, temp, rh, metres);
-
-                // Shown: the month that holds the most water (else the coldest one), its cells
-                // that hold water in magenta:
-                int shown = mo.MaxMonth;
-                if (shown < 0)
-                {
-                    shown = 0;
-                    for (int m = 1; m < 12; m++) if (Summary.Of(mo.Heat[m], mo.Heat[m], temp[m], rh[m]).Te < Summary.Of(mo.Heat[shown], mo.Heat[shown], temp[shown], rh[shown]).Te) shown = m;
-                }
-                var heat = mo.Heat[shown];
-                var surf = inp.Same ? heat : Thermal.Solve(d, inp.Lambda, temp[shown], inp.Rsc, metres);
-                var sum = Summary.Of(heat, surf, temp[shown], rh[shown]);
-                var vap = mo.MaxVapour ?? Vapour.Solve(d, inp.Delta, rh[shown], heat, temp[shown], metres);
-                sum.Add(vap, metres);
-                var zb = ck.Zone.Bounds;
-                Show.Field(doc, new Show.Result
-                {
-                    Heat = heat, Surface = surf, Summary = sum, Vapour = vap, Zone = ck.Zone, Imperial = inp.Imperial,
-                    W = Math.Max(zb.Width, zb.Height) / 400,
-                });
-
-                ck.Write(res);
-                res.Add(new TypedValue((int)LispDataType.ListBegin));
-                Heat(res, sum);
-                Pair(res, "Vapour", 1);
-                Pair(res, "Monthly", 1);
-                Pair(res, "Shown", shown + 1);
-                Pair(res, "Start", mo.Start + 1);
-                Pair(res, "MaxWater", mo.MaxWater);
-                Pair(res, "MaxMonth", mo.MaxMonth + 1);
-                Pair(res, "Remaining", mo.Remaining);
-                Pair(res, "Dries", mo.Dries ? 1 : 0);
-                if (mo.MaxMonth >= 0) List(res, "WaterMaterials", sum.CondensingMaterials);
-                bool converged = true;
-                // Each month: (month Ti Te condenses condensed dried water wet), January first:
-                res.Add(new TypedValue((int)LispDataType.ListBegin));
-                res.Add(new TypedValue((int)LispDataType.Text, "Months"));
-                for (int m = 0; m < 12; m++)
-                {
-                    var x = mo.Months[m];
-                    var s = Summary.Of(mo.Heat[m], mo.Heat[m], temp[m], rh[m]);
-                    converged &= x.Converged;
-                    res.Add(new TypedValue((int)LispDataType.ListBegin));
-                    res.Add(new TypedValue((int)LispDataType.Int32, m + 1));
-                    res.Add(new TypedValue((int)LispDataType.Double, double.IsNaN(s.Ti) ? 0 : s.Ti));
-                    res.Add(new TypedValue((int)LispDataType.Double, double.IsNaN(s.Te) ? 0 : s.Te));
-                    res.Add(new TypedValue((int)LispDataType.Int32, x.Condenses ? 1 : 0));
-                    res.Add(new TypedValue((int)LispDataType.Double, x.Condensed));
-                    res.Add(new TypedValue((int)LispDataType.Double, x.Dried));
-                    res.Add(new TypedValue((int)LispDataType.Double, x.Water));
-                    res.Add(new TypedValue((int)LispDataType.Int32, x.Wet));
-                    res.Add(new TypedValue((int)LispDataType.ListEnd));
-                }
-                res.Add(new TypedValue((int)LispDataType.ListEnd));
-                if (!converged) Pair(res, "VapourNotConverged", 1);
-                Pair(res, "Isolated", heat.Isolated);
-                res.Add(new TypedValue((int)LispDataType.ListEnd));
-                return res;
-            }
-            catch (System.Exception ex)
-            {
-                return Text("Agl:SimulationMonthly: " + ex.Message);
-            }
-        }
-
-        [LispFunction("Agl:SimulationProbe")]
-        public ResultBuffer Probe(ResultBuffer args)
-        {
-            var a = Args(args);
-            var doc = AcApp.DocumentManager.MdiActiveDocument;
-            var last = Show.Last(doc);
-            if (last == null || a.Count < 1 || !(a[0] is Point3d pt)) return null;
-            var d = last.Surface.Detail;
-            int c = d.Grid.CellAt(new P(pt.X, pt.Y));
-            if (c < 0 || d.Kind[c] == CellKind.Outside) return null;
-            var res = new ResultBuffer();
-            double t = last.Surface.T[c];
-            res.Add(double.IsNaN(t) ? new TypedValue((int)LispDataType.Nil) : new TypedValue((int)LispDataType.Double, t));
-            var reg = d.Owner[c] >= 0 ? d.Regions[d.Owner[c]] : null;
-            res.Add(new TypedValue((int)LispDataType.Text, reg == null || reg.IsClimate ? "" : reg.Material));
-            res.Add(new TypedValue((int)LispDataType.Text, reg != null && reg.IsClimate ? reg.Climate : ""));
-            // The relative humidity (%) and the vapour pressure (Pa), and T when vapour condenses:
-            var v = last.Vapour;
-            if (v != null && !double.IsNaN(v.Pv[c]))
-            {
-                res.Add(new TypedValue((int)LispDataType.Double, Math.Min(100, v.Rh(c) * 100)));
-                res.Add(new TypedValue((int)LispDataType.Double, v.Pv[c]));
-                res.Add(new TypedValue((int)(v.Condensing[c] ? LispDataType.T_atom : LispDataType.Nil)));
-            }
-            return res;
-        }
-
-        // (Agl:SimulationView "Humidity") or "Temperature": the last run shown again with that
-        // field; nil when there is no run (or no vapour for the humidity):
-        [LispFunction("Agl:SimulationView")]
-        public ResultBuffer View(ResultBuffer args)
-        {
-            var a = Args(args);
-            bool wet = a.Count > 0 && a[0] is string k && k.Equals("Humidity", StringComparison.OrdinalIgnoreCase);
-            return Show.View(AcApp.DocumentManager.MdiActiveDocument, wet)
-                ? new ResultBuffer(new TypedValue((int)LispDataType.T_atom)) : null;
-        }
-
-        [LispFunction("Agl:SimulationKeep")]
-        public ResultBuffer KeepRun(ResultBuffer args)
-        {
-            try
-            {
-                var a = Args(args);
-                var doc = AcApp.DocumentManager.MdiActiveDocument;
-                var last = Show.Last(doc);
-                if (last == null) return null;
-                double Arg(int i) => a.Count > i && a[i] is double x ? x : 0;
-                var made = Keep.Draw(doc, last, Arg(0), Arg(1), Arg(2));
-                var res = new ResultBuffer();
-                res.Add(new TypedValue((int)LispDataType.ListBegin));
-                foreach (var (key, ids) in new[] { ("Isotherm", made.Isotherms), ("Label", made.Labels), ("Dew", made.Dew), ("Condensation", made.Condensation) })
-                {
-                    if (ids.Count == 0) continue;
-                    res.Add(new TypedValue((int)LispDataType.ListBegin));
-                    res.Add(new TypedValue((int)LispDataType.Text, key));
-                    foreach (var id in ids) res.Add(new TypedValue((int)LispDataType.ObjectId, id));
-                    res.Add(new TypedValue((int)LispDataType.ListEnd));
-                }
-                res.Add(new TypedValue((int)LispDataType.ListEnd));
-                return res;
-            }
-            catch (System.Exception ex)
-            {
-                return Text("Agl:SimulationKeep: " + ex.Message);
-            }
-        }
-
-        [LispFunction("Agl:SimulationClear")]
-        public ResultBuffer Clear(ResultBuffer args)
-        {
-            Show.Clear(AcApp.DocumentManager.MdiActiveDocument);
-            return new ResultBuffer(new TypedValue((int)LispDataType.T_atom));
-        }
-
-        static ResultBuffer Text(string s) => new ResultBuffer(new TypedValue((int)LispDataType.Text, s));
-
-        // A pair (key . value) of a result, left out when the value is not known:
-        static void Pair(ResultBuffer res, string key, object v)
+        /// <summary>
+        /// A pair (key . value) of a result, left out when the value is not known:
+        /// </summary>
+        private static void Pair(ResultBuffer res, string key, object v)
         {
             if (v is double x && (double.IsNaN(x) || double.IsInfinity(x))) return;
             if (v is string t && t.Length == 0) return;
@@ -544,8 +554,10 @@ namespace AggioCad.Simulation
             res.Add(new TypedValue((int)LispDataType.DottedPair));
         }
 
-        // A list (key "text" ...) of a result, left out when it is empty:
-        static void List(ResultBuffer res, string key, IEnumerable<string> items)
+        /// <summary>
+        /// A list (key "text" ...) of a result, left out when it is empty:
+        /// </summary>
+        private static void List(ResultBuffer res, string key, IEnumerable<string> items)
         {
             var l = new List<string>(items);
             if (l.Count == 0) return;
@@ -555,11 +567,14 @@ namespace AggioCad.Simulation
             res.Add(new TypedValue((int)LispDataType.ListEnd));
         }
 
-        // Texts "id|value|value..." by id (the values after the id):
-        static Dictionary<string, string[]> Table(object o)
+        /// <summary>
+        /// Texts "id|value|value..." by id (the values after the id):
+        /// </summary>
+        private static Dictionary<string, string[]> Table(object o)
         {
             var t = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
             if (o is List<string> l)
+            {
                 foreach (var x in l)
                 {
                     var f = x.Split('|');
@@ -568,20 +583,26 @@ namespace AggioCad.Simulation
                     Array.Copy(f, 1, v, 0, v.Length);
                     t[f[0]] = v;
                 }
+            }
+
             return t;
         }
 
-        // The number of the field i of a row (a decimal comma read as a point), NaN when empty:
-        static double Num(string[] row, int i)
+        /// <summary>
+        /// The number of the field i of a row (a decimal comma read as a point), NaN when empty:
+        /// </summary>
+        private static double Num(string[] row, int i)
         {
             if (row == null || i >= row.Length) return double.NaN;
             var s = row[i].Trim().Replace(',', '.');
             return double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : double.NaN;
         }
 
-        // The metres of a drawing unit when the Lisp gives none (INSUNITS, the same rule as
-        // Remote>>Agl:MaterialUnitMetres: change both together):
-        static double Metres(Database db)
+        /// <summary>
+        /// The metres of a drawing unit when the Lisp gives none (INSUNITS, the same rule as
+        /// Remote&gt;&gt;Agl:MaterialUnitMetres: change both together):
+        /// </summary>
+        private static double Metres(Database db)
         {
             switch (db.Insunits)
             {
@@ -594,9 +615,11 @@ namespace AggioCad.Simulation
             }
         }
 
-        // The arguments of a Lisp call: an ObjectId, a double (an integer read as one), a list of
-        // texts (List<string>, nil an empty list), in their order:
-        static List<object> Args(ResultBuffer rb)
+        /// <summary>
+        /// The arguments of a Lisp call: an ObjectId, a double (an integer read as one), a list of
+        /// texts (List&lt;string&gt;, nil an empty list), in their order:
+        /// </summary>
+        private static List<object> Args(ResultBuffer rb)
         {
             var res = new List<object>();
             if (rb == null) return res;
@@ -623,14 +646,37 @@ namespace AggioCad.Simulation
                     case LispDataType.Point3d: if (list == null) res.Add((Point3d)tv.Value); break;
                 }
             }
+
             return res;
         }
 
-        static HashSet<string> Set(object o)
+        private static HashSet<string> Set(object o)
         {
             var s = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (o is List<string> l) foreach (var x in l) s.Add(x);
             return s;
+        }
+
+        /// <summary>
+        /// What a run reads from its arguments: the detail checked, the data of each of its
+        /// regions by index (lambda, delta: the materials; temp, rh, rs, rsc: the climates), the
+        /// materials of the detail without vapour data and its climates without a humidity:
+        /// </summary>
+        private class Input
+        {
+            public Check Ck;
+            public double[] Lambda;
+            public double[] Delta;
+            public double[] Temp;
+            public double[] Rh;
+            public double[] Rs;
+            public double[] Rsc;
+            public bool Same = true;
+            public SortedSet<string> NoVapour = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+            public SortedSet<string> NoHumidity = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+            public Dictionary<string, string[]> Climates;
+            public double Metres;
+            public bool Imperial;
         }
     }
 }

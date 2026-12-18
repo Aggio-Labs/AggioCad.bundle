@@ -36,10 +36,9 @@
 
 ;;-------------------------=={ Report }==------------------------;;
 
-;;  dg:out   - lines of the report, last first
-;;  dg:probs - problems found ("Section: text"), last first
-;;  dg:sect  - the section running
-
+;;;  dg:out   - lines of the report, last first
+;;;  dg:probs - problems found ("Section: text"), last first
+;;;  dg:sect  - the section running
 (defun dg:str (x)
   (cond
     ((= 'STR (type x)) x)
@@ -48,31 +47,38 @@
   )
 )
 
+;;; Add the line s to the report (dg:out, last first).
 (defun dg:add (s) (setq dg:out (cons s dg:out)))
+;;; Add the line "k: v" to the report, v as a text (dg:str).
 (defun dg:kv (k v) (dg:add (strcat "  " k ": " (dg:str v))))
+;;; Add the heading of a part of a section to the report.
 (defun dg:sub (s) (dg:add (strcat "  -- " s)))
+;;; Add an item of a list to the report, x as a text (dg:str).
 (defun dg:item (s) (dg:add (strcat "     " (dg:str s))))
+;;; Add a note [i] to the report: something worth knowing, not a problem.
 (defun dg:note (s) (dg:add (strcat "  [i] " s)))
 
-;;  A problem: in its section, and in the list at the top of the report:
+;;;  A problem: in its section, and in the list at the top of the report:
 (defun dg:bad (s)
   (setq dg:probs (cons (strcat dg:sect ": " s) dg:probs))
   (dg:add (strcat "  [!] " s))
 )
 
-;;  Run a check f (a function without arguments): an error is reported and the next
-;;  checks run:
+;;;  Run a check f (a function without arguments): an error is reported and the next
+;;;  checks run:
 (defun dg:try (f / r)
   (if (vl-catch-all-error-p (setq r (vl-catch-all-apply f nil)))
     (dg:bad (strcat "check " (dg:str f) " stopped: " (vl-catch-all-error-message r)))
   )
 )
 
+;;; Return the number n on two digits ("07").
 (defun dg:pad (n) (if (< n 10) (strcat "0" (itoa n)) (itoa n)))
 
+;;; Return the date and time now ("2026-11-13 14:05:22").
 (defun dg:now () (menucmd "M=$(edtime,$(getvar,date),YYYY-MO-DD HH:MM:SS)"))
 
-;;  Date of a file ("2026-11-13 14:05"), nil when it is missing:
+;;;  Date of a file ("2026-11-13 14:05"), nil when it is missing:
 (defun dg:date (f / tm)
   (if (setq tm (vl-file-systime f))
     (strcat (itoa (nth 0 tm)) "-" (dg:pad (nth 1 tm)) "-" (dg:pad (nth 3 tm)) " " (dg:pad (nth 4 tm)) ":"
@@ -81,7 +87,7 @@
   )
 )
 
-;;  str with every old replaced by new, ignoring case:
+;;;  str with every old replaced by new, ignoring case:
 (defun dg:repl (str old new / u o p i)
   (if (and str old (/= "" old))
     (progn
@@ -100,8 +106,8 @@
   str
 )
 
-;;  str without the profile folder (also its short form, C:\Users\SMARTI~1), the user
-;;  name and the computer name:
+;;;  str without the profile folder (also its short form, C:\Users\SMARTI~1), the user
+;;;  name and the computer name:
 (defun dg:anon (str / tmp p)
   (setq str (dg:repl str (getenv "USERPROFILE") "%USERPROFILE%"))
   (if (and (setq tmp (getenv "TEMP")) (setq p (vl-string-search "\\APPDATA\\" (strcase tmp))))
@@ -113,8 +119,8 @@
   str
 )
 
-;;  Write lines to the file pth (UTF-8 when AutoCAD can), anonymized. Returns pth, nil
-;;  when it could not be written:
+;;;  Write lines to the file pth (UTF-8 when AutoCAD can), anonymized. Returns pth, nil
+;;;  when it could not be written:
 (defun dg:write (pth lines / f)
   (if (vl-catch-all-error-p (setq f (vl-catch-all-apply 'open (list pth "w" "utf8")))) (setq f (open pth "w")))
   (if f
@@ -126,7 +132,7 @@
   )
 )
 
-;;  Lines of a text file (at most n, nil: all), nil when it cannot be read:
+;;;  Lines of a text file (at most n, nil: all), nil when it cannot be read:
 (defun dg:lines (file n / des s lst)
   (if (and file (findfile file) (setq des (open file "r")))
     (progn
@@ -137,7 +143,7 @@
   )
 )
 
-;;  Open a file, folder or URL in its default program (a .txt in the text editor):
+;;;  Open a file, folder or URL in its default program (a .txt in the text editor):
 (defun dg:open (target / sh)
   (if (setq sh (vlax-create-object "Shell.Application"))
     (progn
@@ -147,7 +153,7 @@
   )
 )
 
-;;  Run a command line hidden and wait for it. Returns its exit code, nil on an error:
+;;;  Run a command line hidden and wait for it. Returns its exit code, nil on an error:
 (defun dg:run (cmd / sh r)
   (if (setq sh (vlax-create-object "WScript.Shell"))
     (progn
@@ -158,7 +164,7 @@
   )
 )
 
-;;  Every file of dir and its sub-folders matching pat (the .git folder skipped):
+;;;  Every file of dir and its sub-folders matching pat (the .git folder skipped):
 (defun dg:files (dir pat / lst)
   (foreach f (vl-directory-files dir pat 1) (setq lst (cons (strcat dir "\\" f) lst)))
   (foreach s (vl-remove-if '(lambda (x) (member x '("." ".." ".git"))) (vl-directory-files dir nil -1))
@@ -167,7 +173,7 @@
   lst
 )
 
-;;  path relative to root when it is under it:
+;;;  path relative to root when it is under it:
 (defun dg:rel (path root)
   (if (and root (= (strcase (strcat root "\\")) (strcase (substr path 1 (1+ (strlen root))))))
     (substr path (+ 2 (strlen root)))
@@ -175,20 +181,23 @@
   )
 )
 
+;;; Return the parts of str cut at del, the empty ones left out (nil or "" gives nil).
 (defun dg:split (str del) (vl-remove "" (Agl:LM:str->lst (cond (str) ("")) del)))
 
-;;  The command name of a Startup Suite or alias name, without C: and in capitals:
+;;;  The command name of a Startup Suite or alias name, without C: and in capitals:
 (defun dg:cmd (s)
   (setq s (strcase s))
   (if (= "C:" (substr s 1 2)) (substr s 3) s)
 )
 
+;;; Return the AutoCAD application object.
 (defun dg:acad () (vlax-get-acad-object))
+;;; Return the active document.
 (defun dg:doc () (vla-get-ActiveDocument (vlax-get-acad-object)))
 
 ;;-------------------------=={ Shared facts }==------------------------;;
 
-;;  Name and version of an application bundle folder (its PackageContents.xml):
+;;;  Name and version of an application bundle folder (its PackageContents.xml):
 (defun dg:pkg (dir / txt)
   (if (setq txt (dg:lines (strcat dir "\\PackageContents.xml") 40))
     (progn
@@ -198,7 +207,7 @@
   )
 )
 
-;;  The folders AutoCAD loads application bundles from:
+;;;  The folders AutoCAD loads application bundles from:
 (defun dg:pluginroots ()
   (vl-remove-if-not
     'vl-file-directory-p
@@ -208,7 +217,7 @@
   )
 )
 
-;;  Every application bundle installed: (path ...):
+;;;  Every application bundle installed: (path ...):
 (defun dg:bundles (/ lst)
   (foreach r (dg:pluginroots)
     (foreach b (vl-remove-if '(lambda (x) (member x '("." ".."))) (vl-directory-files r nil -1))
@@ -218,12 +227,12 @@
   (reverse lst)
 )
 
-;;  The registry key of this AutoCAD (HKEY_CURRENT_USER\...\R26.0\ACAD-A104:409):
+;;;  The registry key of this AutoCAD (HKEY_CURRENT_USER\...\R26.0\ACAD-A104:409):
 (defun dg:prodkey ()
   (if vlax-user-product-key (vlax-user-product-key) (vlax-product-key))
 )
 
-;;  Name of this AutoCAD product (AutoCAD Architecture 2027...):
+;;;  Name of this AutoCAD product (AutoCAD Architecture 2027...):
 (defun dg:product ()
   (cond
     ((vl-registry-read (strcat "HKEY_LOCAL_MACHINE\\" (vlax-product-key)) "ProductName"))
@@ -231,7 +240,7 @@
   )
 )
 
-;;  The Lisp files of the AutoCAD Startup Suite (APPLOAD) of the active profile:
+;;;  The Lisp files of the AutoCAD Startup Suite (APPLOAD) of the active profile:
 (defun dg:apploads (/ key n lst f)
   (setq key (strcat "HKEY_CURRENT_USER\\" (dg:prodkey) "\\Profiles\\" (getvar "CPROFILE") "\\Dialogs\\Appload\\Startup"))
   (if (setq n (vl-registry-read key "NumStartup"))
@@ -246,7 +255,7 @@
   lst
 )
 
-;;  The DynALisp command names (commands of the Startup Suite and aliases), capitals:
+;;;  The DynALisp command names (commands of the Startup Suite and aliases), capitals:
 (defun dg:dylnames (/ rows lst)
   (setq rows (vl-catch-all-apply 'Agl:Suite '(nil)))
   (if (listp rows)
@@ -258,7 +267,7 @@
   lst
 )
 
-;;  Entries of the draw order table of a block (model space, a layout), nil when none:
+;;;  Entries of the draw order table of a block (model space, a layout), nil when none:
 (defun dg:sortn (blk / s n)
   (if (not (vl-catch-all-error-p
              (setq s (vl-catch-all-apply 'vla-Item (list (vla-GetExtensionDictionary blk) "ACAD_SORTENTS")))
@@ -274,7 +283,7 @@
 
 ;;-------------------------=={ DynALisp }==------------------------;;
 
-;;  The git clone: "branch main, commit 1a2b3c4d5e", nil when it is not one:
+;;;  The git clone: "branch main, commit 1a2b3c4d5e", nil when it is not one:
 (defun dg:git (/ head ref sha)
   (if (and (Agl:InfoGit-p) (setq head (car (dg:lines (strcat *agl:repo "\\.git\\HEAD") 1))))
     (if (= "ref: " (substr head 1 5))
@@ -296,6 +305,9 @@
   )
 )
 
+;;; The section AggioCad of the report: the install, the startup of this drawing, the modules,
+;;; the Assistant, the sheet sets, the converted units and the developer mode, each check run
+;;; apart (dg:try).
 (defun dg:s-aggiocad ()
   (dg:try 'dg:dyl-install)
   (dg:try 'dg:dyl-startup)
@@ -306,9 +318,9 @@
   (dg:try 'dg:agl-developer)
 )
 
-;;  Developer mode (Agl-Settings, DynalispDeveloper, Agl:DeveloperSet of AggioCad.mnl): the
-;;  AggioDevs tab (AggioDevs.cuix, menu group AGGIODEVS, shown or hidden by Developer.cs of
-;;  AggioCad.Ribbon.dll) and the folder of AggioCad in TRUSTEDPATHS (kept once the mode is off):
+;;;  Developer mode (Agl-Settings, DynalispDeveloper, Agl:DeveloperSet of AggioCad.mnl): the
+;;;  AggioDevs tab (AggioDevs.cuix, menu group AGGIODEVS, shown or hidden by Developer.cs of
+;;;  AggioCad.Ribbon.dll) and the folder of AggioCad in TRUSTEDPATHS (kept once the mode is off):
 (defun dg:agl-developer (/ st)
   (dg:sub "Developer mode")
   (dg:kv "Developer mode" (if (Agl:DeveloperOn-p) "on" "off"))
@@ -335,17 +347,19 @@
   )
 )
 
-;;  The Assistant, the Aggio Labs Assistant for AutoCAD, a plugin installed on its own, runs
-;;  Claude Code, installed and signed in by the user; DynALisp is its extension (Remote\Dyl-
-;;  Assistant.lsp) and has no command of its own for it. Checked only when the plugin is
-;;  loaded (AggioLabs:Info runs Claude Code twice, a second or two).
-;;  Never the account or a token: whether it is signed in, and how, and whether the server of
-;;  the tools of the drawing listens (its port, never its token); Allow Lisp, the setting of
-;;  the plugin; whether DynALisp gave it its tools (the extension dynalisp).
-;;  A value of AggioLabs:Info, "" when missing (an older plugin, or
-;;  an empty text that reached the Lisp as nil):
+;;;  The Assistant, the Aggio Labs Assistant for AutoCAD, a plugin installed on its own, runs
+;;;  Claude Code, installed and signed in by the user; DynALisp is its extension (Remote\Dyl-
+;;;  Assistant.lsp) and has no command of its own for it. Checked only when the plugin is
+;;;  loaded (AggioLabs:Info runs Claude Code twice, a second or two).
+;;;  Never the account or a token: whether it is signed in, and how, and whether the server of
+;;;  the tools of the drawing listens (its port, never its token); Allow Lisp, the setting of
+;;;  the plugin; whether DynALisp gave it its tools (the extension dynalisp).
+;;;  A value of AggioLabs:Info, "" when missing (an older plugin, or
+;;;  an empty text that reached the Lisp as nil):
 (defun dg:ci (key info) (cond ((cdr (assoc key info))) ("")))
 
+;;; The Assistant (AggioLabs:Info of its plugin, when it is loaded): Claude Code installed or
+;;; not, its version and its folders.
 (defun dg:agl-assistant (/ info v)
   (if AggioLabs:Info
     (progn
@@ -398,8 +412,8 @@
   )
 )
 
-;;  Converted units (Agl-Settings, DynalispConvertedUnits, AggioCad.Properties.dll): what the
-;;  plugin did, the rows of the Properties palette not added as a problem:
+;;;  Converted units (Agl-Settings, DynalispConvertedUnits, AggioCad.Properties.dll): what the
+;;;  plugin did, the rows of the Properties palette not added as a problem:
 (defun dg:dyl-convunits (/ st)
   (if (= "1" (getenv "DynalispConvertedUnits"))
     (progn
@@ -421,9 +435,9 @@
   )
 )
 
-;;  Scaled lineweights (Display of Agl-Settings, DynalispScaledLineweights, applied while
-;;  Display is on, AggioCad.Lineweights.dll): what the plugin draws, the DLL not loaded as a
-;;  problem. Why one object is as wide as it is: (Agl:ScaledLineweights "Explain" handle).
+;;;  Scaled lineweights (Display of Agl-Settings, DynalispScaledLineweights, applied while
+;;;  Display is on, AggioCad.Lineweights.dll): what the plugin draws, the DLL not loaded as a
+;;;  problem. Why one object is as wide as it is: (Agl:ScaledLineweights "Explain" handle).
 (defun dg:agl-lineweights (/ k st)
   (if (setq k (Agl:ScaledLineweightsRead))
     (progn
@@ -444,9 +458,9 @@
   )
 )
 
-;;  Display colors (Display of Agl-Settings, DynalispDisplayColors, applied while Display is
-;;  on, AggioCad.DisplayColors.dll): the mode the objects are shown in and where its colours
-;;  come from, the DLL not loaded or the overrule not added as a problem.
+;;;  Display colors (Display of Agl-Settings, DynalispDisplayColors, applied while Display is
+;;;  on, AggioCad.DisplayColors.dll): the mode the objects are shown in and where its colours
+;;;  come from, the DLL not loaded or the overrule not added as a problem.
 (defun dg:agl-displaycolors (/ k st)
   (if (setq k (Agl:DisplayColorsRead))
     (progn
@@ -466,9 +480,9 @@
   )
 )
 
-;;  Reopen sheet sets (Agl-Settings, DynalispSheetSetReopen, SheetSets.cs of
-;;  AggioCad.Startup.dll): what the plugin did at startup, the sheet sets remembered
-;;  (DynalispSheetSets), each one not found as a problem, and those open in the manager now:
+;;;  Reopen sheet sets (Agl-Settings, DynalispSheetSetReopen, SheetSets.cs of
+;;;  AggioCad.Startup.dll): what the plugin did at startup, the sheet sets remembered
+;;;  (DynalispSheetSets), each one not found as a problem, and those open in the manager now:
 (defun dg:dyl-sheetsets (/ lst open)
   (if (Agl:SheetSetsOn-p)
     (progn
@@ -495,13 +509,15 @@
   )
 )
 
-;;  T in AutoCAD 2027 and later (R26.0), which loads the .NET 10 build of the plugins:
+;;;  T in AutoCAD 2027 and later (R26.0), which loads the .NET 10 build of the plugins:
 (defun dg:net10-p () (>= (atof (getvar "ACADVER")) 26.0))
 
-;;  The path of a plugin AutoCAD loads, for the report: Resources\Net10\<name> in AutoCAD
-;;  2027 and later, Resources\<name> in 2025 and 2026 (PackageContents.xml):
+;;;  The path of a plugin AutoCAD loads, for the report: Resources\Net10\<name> in AutoCAD
+;;;  2027 and later, Resources\<name> in 2025 and 2026 (PackageContents.xml):
 (defun dg:dll (name) (strcat "Resources\\" (if (dg:net10-p) "Net10\\" "") name))
 
+;;; The install of AggioCad: its version, the latest release, the git clone it runs from (its
+;;; branch and commit), the What's New shown and the ribbon.
 (defun dg:dyl-install (/ git ver lst res wnf wnv wnk rbn)
   (setq ver (Agl:InfoVersion))
   (dg:kv "Version" ver)
@@ -684,6 +700,8 @@
   (dg:kv "User folder" (if lst (strcat (itoa (length lst)) " file(s) of your own") "none (every file is the default)"))
 )
 
+;;; The startup of this drawing: whether it ran, its time, and the time of each of its steps,
+;;; the slowest first (Agl:StartupMark of AggioCad.mnl).
 (defun dg:dyl-startup (/ lst tot)
   (dg:sub "Startup of this drawing")
   (dg:kv "Started" (if *agl:started* "yes" "no"))
@@ -748,6 +766,8 @@
   )
 )
 
+;;; The modules of Contents\Modules: their manifest (Module.csv), what was loaded of each, and
+;;; a module of the user without a manifest.
 (defun dg:dyl-modules (/ n)
   (dg:sub "Modules (Lisp files)")
   (if (not Agl:ModuleGet) (dg:bad "The manifests of the modules are not read (Agl:ModuleGet not defined)"))
@@ -789,6 +809,9 @@
 
 ;;-------------------------=={ AutoCAD }==------------------------;;
 
+;;; The section AutoCAD of the report: the product, the system variables that change how
+;;; programs load, the support file search path and the applications loaded, each check run
+;;; apart (dg:try).
 (defun dg:s-autocad ()
   (dg:try 'dg:acad-product)
   (dg:try 'dg:acad-vars)
@@ -796,6 +819,8 @@
   (dg:try 'dg:acad-loaded)
 )
 
+;;; The product of AutoCAD: its name, version, registry key and language, the AEC objects
+;;; loaded, the version of Windows and the profile.
 (defun dg:acad-product (/ win bld prf names)
   (dg:kv "Product" (dg:product))
   (dg:kv "Version" (strcat (vla-get-Version (dg:acad)) ", ACADVER " (dg:str (getvar "ACADVER"))))
@@ -819,7 +844,7 @@
   )
 )
 
-;;  System variables that change how programs load and run:
+;;;  System variables that change how programs load and run:
 (defun dg:acad-vars (/ v)
   (dg:sub "System variables")
   (foreach n '("SECURELOAD" "LISPSYS" "ACADLSPASDOC" "DEMANDLOAD" "SDI" "CMDECHO" "NOMUTT" "FILEDIA" "CMDDIA"
@@ -834,6 +859,7 @@
   (if (= 0 (getvar "ACADLSPASDOC")) (dg:note "ACADLSPASDOC is 0: acad.lsp is loaded in the first drawing only"))
 )
 
+;;; The support file search path: each folder, a folder listed twice or missing reported.
 (defun dg:acad-paths (/ lst seen)
   (dg:sub "Support file search path")
   (foreach p (dg:split (getenv "ACAD") ";")
@@ -852,6 +878,7 @@
   )
 )
 
+;;; The ARX and .NET applications, the menus and the application bundles loaded.
 (defun dg:acad-loaded (/ inf)
   (dg:sub "ARX and .NET applications loaded (arx)")
   (foreach a (acad_strlsort (arx)) (dg:item a))
@@ -870,6 +897,8 @@
 
 ;;-------------------------=={ Conflicts }==------------------------;;
 
+;;; The section Conflicts of the report: the Lisp files, acad.pgp aliases, reactors and
+;;; display settings of other programs that clash with AggioCad, each check run apart.
 (defun dg:s-conflicts ()
   (dg:try 'dg:cf-files)
   (dg:try 'dg:cf-pgp)
@@ -878,10 +907,10 @@
   (dg:try 'dg:cf-display)
 )
 
-;;  The display settings of Agl-Settings (Remote\Agl-EnvColor.lsp) while Display is on:
-;;  a model space or layouts whose colors another program changed since, and the colours
-;;  of the interface and the band of the file tabs (AggioCad.Ribbon.dll), the interface
-;;  only in the dark theme of AutoCAD:
+;;;  The display settings of Agl-Settings (Remote\Agl-EnvColor.lsp) while Display is on:
+;;;  a model space or layouts whose colors another program changed since, and the colours
+;;;  of the interface and the band of the file tabs (AggioCad.Ribbon.dll), the interface
+;;;  only in the dark theme of AutoCAD:
 (defun dg:cf-display (/ pref st)
   (if (and Remote>>Agl:DisplayOn-p (Remote>>Agl:DisplayOn-p))
     (progn
@@ -937,10 +966,12 @@
   )
 )
 
-;;  The Lisp files AutoCAD loads besides DynALisp: acad.lsp, acaddoc.lsp, the AutoCAD
-;;  Startup Suite, the other application bundles, and the support folders outside the
-;;  folders of AutoCAD itself (at most 300 files):
+;;;  The Lisp files AutoCAD loads besides DynALisp: acad.lsp, acaddoc.lsp, the AutoCAD
+;;;  Startup Suite, the other application bundles, and the support folders outside the
+;;;  folders of AutoCAD itself (at most 300 files):
 (defun dg:cf-sources (/ lst add pf)
+  ;;; Add the Lisp file f to lst (of dg:cf-sources, its caller) when it exists, is not listed yet
+  ;;; and is not in the folder of AggioCad; 300 files at most.
   (defun add (f)
     (if (and f
              (findfile f)
@@ -969,7 +1000,7 @@
   (reverse lst)
 )
 
-;;  Name of the command defined at position p of the line s (after "(DEFUN C:"):
+;;;  Name of the command defined at position p of the line s (after "(DEFUN C:"):
 (defun dg:cf-name (s p / e)
   (setq s (substr s (+ p 10))
         e 0
@@ -978,6 +1009,8 @@
   (substr s 1 e)
 )
 
+;;; The Lisp files of other programs (dg:cf-sources): each one that replaces S::STARTUP or
+;;; defines a command or a function of AggioCad is reported as a conflict.
 (defun dg:cf-files (/ names srcs u p n rea)
   (dg:sub "Lisp files of other programs")
   (setq names (dg:dylnames)
@@ -1005,8 +1038,8 @@
   )
 )
 
-;;  The aliases of acad.pgp named as a DynALisp command or alias defined in this
-;;  drawing (a command turned off, an alias not defined, takes nothing):
+;;;  The aliases of acad.pgp named as a DynALisp command or alias defined in this
+;;;  drawing (a command turned off, an alias not defined, takes nothing):
 (defun dg:cf-pgp (/ pgp als rows ons r)
   (setq pgp  (Agl:PgpAliases)
         als  (Agl:AliasRead)
@@ -1039,7 +1072,7 @@
   )
 )
 
-;;  The DynALisp aliases not defined, their name being taken:
+;;;  The DynALisp aliases not defined, their name being taken:
 (defun dg:cf-aliases (/ n)
   (setq n 0)
   (foreach p (Agl:AliasRead)
@@ -1056,7 +1089,7 @@
   (if (= 0 n) (dg:kv "Aliases" "every alias of a command turned on is defined"))
 )
 
-;;  The reactors of other programs in this drawing:
+;;;  The reactors of other programs in this drawing:
 (defun dg:cf-reactors (/ n)
   (setq n 0)
   (foreach grp (vlr-reactors)
@@ -1079,11 +1112,14 @@
 
 ;;-------------------------=={ Startup Suite }==------------------------;;
 
+;;; The section Startup Suite of the report: its rows and its aliases, each check run apart.
 (defun dg:s-suite ()
   (dg:try 'dg:suite-rows)
   (dg:try 'dg:suite-aliases)
 )
 
+;;; The rows of the Startup Suite: its file (a newer default reported), the commands it turns
+;;; on and their modules, and what it points to that is missing.
 (defun dg:suite-rows (/ recs on mods m paths undef seen docs)
   (setq recs (Agl:SuiteRecs))
   (dg:kv "File" (Agl:UserFile *agl:suite))
@@ -1148,8 +1184,8 @@
   (if docs (dg:note (strcat "Main command(s) without a docs page: " (Agl:LM:lst->str (reverse docs) ", "))))
 )
 
-;;  An alias of a command neither in the Startup Suite nor a dynamic child (a
-;;  custom preset, Agl:DynList) is left over from a command removed or renamed:
+;;;  An alias of a command neither in the Startup Suite nor a dynamic child (a
+;;;  custom preset, Agl:DynList) is left over from a command removed or renamed:
 (defun dg:suite-aliases (/ als cmds)
   (setq als  (Agl:AliasRead)
         cmds (append (mapcar '(lambda (r) (dg:cmd (nth 1 r))) (Agl:SuiteRecs))
@@ -1165,6 +1201,8 @@
 
 ;;-------------------------=={ Settings }==------------------------;;
 
+;;; The section Settings of the report: the AggioCad settings, the user copies, the data
+;;; files, the assemblies and the materials, each check run apart.
 (defun dg:s-settings ()
   (dg:try 'dg:set-values)
   (dg:try 'dg:set-user)
@@ -1173,7 +1211,7 @@
   (dg:try 'dg:set-mat)
 )
 
-;;  Every Dynalisp* user setting, local ones included: (name ...):
+;;;  Every Dynalisp* user setting, local ones included: (name ...):
 (defun dg:setnames ()
   (acad_strlsort
     (vl-remove-if-not
@@ -1183,6 +1221,8 @@
   )
 )
 
+;;; The AggioCad settings (each setenv value), and whether the Settings window of .NET is
+;;; loaded and has changes no drawing applied yet.
 (defun dg:set-values ()
   (dg:sub "AggioCad settings")
   (foreach n (dg:setnames) (dg:item (strcat n " = " (dg:str (getenv n)))))
@@ -1199,7 +1239,7 @@
   )
 )
 
-;;  The user copies, and whether an update brought a newer default:
+;;;  The user copies, and whether an update brought a newer default:
 (defun dg:set-user (/ def)
   (dg:sub "Your files (User folder)")
   (if (vl-file-directory-p *agl:user)
@@ -1219,7 +1259,7 @@
   )
 )
 
-;;  Number of fields of a CSV line, the separators inside quotes skipped:
+;;;  Number of fields of a CSV line, the separators inside quotes skipped:
 (defun dg:fields (str sep / n q c)
   (setq n 1
         q nil
@@ -1234,9 +1274,9 @@
   n
 )
 
-;;  Every data file of DynALisp (Resources and the Res folders of the modules, MyTools
-;;  left out) as DynALisp reads it (its user copy when there is one): its rows, and the
-;;  time to read them all:
+;;;  Every data file of DynALisp (Resources and the Res folders of the modules, MyTools
+;;;  left out) as DynALisp reads it (its user copy when there is one): its rows, and the
+;;;  time to read them all:
 (defun dg:set-csv (/ files t0 tot f lines hdr sep nf odd)
   (dg:sub "Data files (CSV)")
   (setq files (dg:files *agl:resources "*.csv"))
@@ -1275,12 +1315,12 @@
   (dg:kv "Files" (strcat (itoa (length files)) " read in " (itoa tot) " ms"))
 )
 
-;;  The assembly presets of Quick Draw (QuickDrawAssemblies.csv): how many, with the default
-;;  assemblies (as-*, the typical assemblies of the building code, read from the file as
-;;  shipped when a user copy does not have them yet), and the Quick
-;;  Draw presets whose assembly (column 38: its id) is not one of them (drawn without
-;;  layers). A column with ":" is the layers of a preset of an older file, made an assembly
-;;  preset when the Quick Draw window opens:
+;;;  The assembly presets of Quick Draw (QuickDrawAssemblies.csv): how many, with the default
+;;;  assemblies (as-*, the typical assemblies of the building code, read from the file as
+;;;  shipped when a user copy does not have them yet), and the Quick
+;;;  Draw presets whose assembly (column 38: its id) is not one of them (drawn without
+;;;  layers). A column with ":" is the layers of a preset of an older file, made an assembly
+;;;  preset when the Quick Draw window opens:
 (defun dg:set-asm (/ ids defs bad v)
   (if (and Remote>>Agl:PresetCsv (Remote>>Agl:PresetProp "QuickDrawAssembly" 'header))
     (progn
@@ -1308,11 +1348,11 @@
   )
 )
 
-;;  The materials and their hatch presets: a materials file of DynALisp 1.1 and older not split
-;;  yet (each material its own hatch), a material whose hatch preset no longer exists (drawn
-;;  without hatch), the materials in a group that is not one of the groups of the materials
-;;  (MaterialGroups.csv: still listed, after the others), a User copy of the HatchPresets.csv
-;;  of DynALisp 1.0 (not read):
+;;;  The materials and their hatch presets: a materials file of DynALisp 1.1 and older not split
+;;;  yet (each material its own hatch), a material whose hatch preset no longer exists (drawn
+;;;  without hatch), the materials in a group that is not one of the groups of the materials
+;;;  (MaterialGroups.csv: still listed, after the others), a User copy of the HatchPresets.csv
+;;;  of DynALisp 1.0 (not read):
 (defun dg:set-mat (/ b ids bad f grps odd)
   (if Remote>>Agl:MaterialBoth
     (progn
@@ -1362,11 +1402,15 @@
 
 ;;-------------------------=={ Reactors }==------------------------;;
 
+;;; The section Reactors of the report: the state of the reactors of AggioCad and those of
+;;; this drawing, each check run apart.
 (defun dg:s-reactors ()
   (dg:try 'dg:rea-state)
   (dg:try 'dg:rea-list)
 )
 
+;;; The state of the reactors: the settings that turn them on, the counter fix, and what the
+;;; reactors of AggioCad.Windows.dll did (Agl:Reactors), with the error they kept.
 (defun dg:rea-state (/ on net)
   (setq on (= "1" (getenv "DynalispReactors")))
   (foreach v '("DynalispReactors" "DynalispPhaseAuto" "DynalispObjectKeys" "DynalispDrawOrderAuto" "DynalispSettingsSync")
@@ -1391,6 +1435,7 @@
   (dg:kv "MODEMACRO" (getvar "MODEMACRO"))
 )
 
+;;; The reactors of this drawing, by kind: their data, owners and reactions.
 (defun dg:rea-list ()
   (dg:sub "Reactors of this drawing")
   (foreach grp (vlr-reactors)
@@ -1408,6 +1453,8 @@
 
 ;;-------------------------=={ Drawing }==------------------------;;
 
+;;; The section Drawing of the report: the file, the spaces, the tables, the objects, the
+;;; revisions and the materials of this drawing, each check run apart.
 (defun dg:s-drawing ()
   (dg:try 'dg:dwg-file)
   (dg:try 'dg:dwg-spaces)
@@ -1419,10 +1466,10 @@
   (dg:try 'dg:dwg-regen)
 )
 
-;;  The objects that carry a material (their DynALisp data, see Remote>>Agl:MaterialTags):
-;;  how many, of how many materials, those of a material that no longer exists (a problem: a
-;;  simulation cannot read them) and how many are closed outlines rather than hatches.
-;;  Counts only: the id of a material of one's own can name a client:
+;;;  The objects that carry a material (their DynALisp data, see Remote>>Agl:MaterialTags):
+;;;  how many, of how many materials, those of a material that no longer exists (a problem: a
+;;;  simulation cannot read them) and how many are closed outlines rather than hatches.
+;;;  Counts only: the id of a material of one's own can name a client:
 (defun dg:dwg-materials (/ ss i e id ids gone n reg own)
   (dg:sub "Material of the objects (Pst-MaterialAssign)")
   (cond
@@ -1459,9 +1506,9 @@
   )
 )
 
-;;  The simulation zones and the climate zones of the drawing (Agl-Simulation, their DynALisp
-;;  data: Role SimulationZone or Climate), and the climates of Climates.csv: a climate zone
-;;  of a climate the file no longer has is a problem. Counts only:
+;;;  The simulation zones and the climate zones of the drawing (Agl-Simulation, their DynALisp
+;;;  data: Role SimulationZone or Climate), and the climates of Climates.csv: a climate zone
+;;;  of a climate the file no longer has is a problem. Counts only:
 (defun dg:dwg-simulation (/ ss i e role f rows clims zones czs gone notemp n full part)
   (dg:sub "Simulation zones (Agl-Simulation)")
   (setq f     (Agl:UserFile (strcat *agl:res "\\Climates.csv"))
@@ -1518,9 +1565,9 @@
   )
 )
 
-;;  The revisions of the project of the drawing (Agl-Revisions): its files, and the title
-;;  blocks of the layouts that have revisions. No project name or folder (they can name a
-;;  client):
+;;;  The revisions of the project of the drawing (Agl-Revisions): its files, and the title
+;;;  blocks of the layouts that have revisions. No project name or folder (they can name a
+;;;  client):
 (defun dg:dwg-revisions (/ prj revs maps shts scan xr n)
   (dg:sub "Revisions (Agl-Revisions)")
   (dg:kv "DynalispRevisionSync" (getenv "DynalispRevisionSync"))
@@ -1568,6 +1615,8 @@
   )
 )
 
+;;; The drawing: its file, size and date, whether it changed since saved, and its system
+;;; variables of units and scale.
 (defun dg:dwg-file (/ f)
   (setq f (strcat (getvar "DWGPREFIX") (getvar "DWGNAME")))
   (dg:kv "Drawing" (if (= 1 (getvar "DWGTITLED")) f (strcat (getvar "DWGNAME") " (never saved)")))
@@ -1584,7 +1633,7 @@
   (dg:kv "Draw order preset" (if Remote>>Agl:DrawOrderPreset (Remote>>Agl:DrawOrderPreset)))
 )
 
-;;  Objects and draw order entries of model space and each layout:
+;;;  Objects and draw order entries of model space and each layout:
 (defun dg:dwg-spaces (/ blk cnt srt)
   (dg:sub "Spaces: objects / draw order entries")
   (vlax-for lay (vla-get-Layouts (dg:doc))
@@ -1597,6 +1646,8 @@
   )
 )
 
+;;; The tables of the drawing: the layers (off, frozen, locked), the block definitions and
+;;; the xrefs.
 (defun dg:dwg-tables (/ n off frz lck blks xrs ed)
   (setq n 0 off 0 frz 0 lck 0)
   (vlax-for l (vla-get-Layers (dg:doc))
@@ -1625,7 +1676,7 @@
   )
 )
 
-;;  The kinds of objects of the drawing (at most 100 000 counted):
+;;;  The kinds of objects of the drawing (at most 100 000 counted):
 (defun dg:dwg-objects (/ ss i typ lst)
   (if (setq ss (ssget "_X"))
     (progn
@@ -1652,7 +1703,7 @@
   )
 )
 
-;;  The time to regenerate every viewport, 3 times (through ActiveX: no command runs):
+;;;  The time to regenerate every viewport, 3 times (through ActiveX: no command runs):
 (defun dg:dwg-regen (/ t0 lst)
   (repeat 3
     (setq t0 (getvar "MILLISECS"))
@@ -1664,17 +1715,17 @@
 
 ;;-------------------------=={ Interface }==------------------------;;
 
-;;  The colours of the interface and the bands of the file tabs (Display of Agl-Settings,
-;;  AggioCad.Ribbon.dll, an experiment): the settings, what the plugin does with each part,
-;;  the native palettes and the web pages it found, what it did when since it loaded (the
-;;  Timeline: a part late at startup), what still shows a blue-grey of AutoCAD (the Hosted
-;;  report: each WPF element and native window, and where its colour comes from) and the
-;;  colour themes of AutoCAD in C++ (read only, and only where the plugin found them: AutoCAD
-;;  2027). The diagnostics of (Agl:RibbonSkin ...), gathered: the plugin writes its long reports
-;;  to %TEMP%, read back here. (Agl:RibbonSkin "Hosted" "Push"), which changes the themes, is
-;;  never run. Then the Start page of DynALisp (Overrides of Agl-Settings, AggioCad.Windows.dll,
-;;  an experiment too): what it found of the Start tab, and while it is on the windows around
-;;  the browsers of AutoCAD ((Agl:StartPage "Tree"), for another version of AutoCAD).
+;;;  The colours of the interface and the bands of the file tabs (Display of Agl-Settings,
+;;;  AggioCad.Ribbon.dll, an experiment): the settings, what the plugin does with each part,
+;;;  the native palettes and the web pages it found, what it did when since it loaded (the
+;;;  Timeline: a part late at startup), what still shows a blue-grey of AutoCAD (the Hosted
+;;;  report: each WPF element and native window, and where its colour comes from) and the
+;;;  colour themes of AutoCAD in C++ (read only, and only where the plugin found them: AutoCAD
+;;;  2027). The diagnostics of (Agl:RibbonSkin ...), gathered: the plugin writes its long reports
+;;;  to %TEMP%, read back here. (Agl:RibbonSkin "Hosted" "Push"), which changes the themes, is
+;;;  never run. Then the Start page of DynALisp (Overrides of Agl-Settings, AggioCad.Windows.dll,
+;;;  an experiment too): what it found of the Start tab, and while it is on the windows around
+;;;  the browsers of AutoCAD ((Agl:StartPage "Tree"), for another version of AutoCAD).
 (defun dg:s-interface (/ pal prt)
   (dg:sub "Settings")
   (foreach k '("DynalispDisplayOn" "DynalispInterface" "DynalispBackground" "DynalispLayoutBackground" "DynalispFileTabColors" "DynalispScaledLineweights" "DynalispDisplayColors" "DynalispDisplayColorsNoPlot" "DynalispDisplayColorsNoPlotColor" "DynalispDisplayColorsLayer0" "DynalispDisplayColorsLayer0Color" "DynalispScaledLineweightsLayer0" "DynalispScaledLineweightsNoPlot" "DynalispDisplayWheelKey" "DynalispDisplayWheelSegments" "DynalispStartPage" "DynalispActivity" "DynalispStartPinnedColumns" "DynalispStartRecentColumns" "DynalispStartActivityMeasure")
@@ -1726,8 +1777,8 @@
   )
 )
 
-;;  The Start page of DynALisp (StartPage.cs of AggioCad.Windows.dll): a problem when it is on
-;;  and not shown (the plugin not loaded, the Start tab off or not found):
+;;;  The Start page of DynALisp (StartPage.cs of AggioCad.Windows.dll): a problem when it is on
+;;;  and not shown (the plugin not loaded, the Start tab off or not found):
 (defun dg:startpage (/ on lst)
   (setq on (= "1" (getenv "DynalispStartPage")))
   (dg:sub "Start page (Agl:StartPage)")
@@ -1759,10 +1810,10 @@
   (dg:activity)
 )
 
-;;  Active time (Activity.cs of AggioCad.Windows.dll): what it counted and wrote (never the
-;;  drawings: their paths are the user's), a problem when it could not write its time; the
-;;  previews chosen on the Start page (Previews.cs), a note when one lost its picture or could
-;;  not be made:
+;;;  Active time (Activity.cs of AggioCad.Windows.dll): what it counted and wrote (never the
+;;;  drawings: their paths are the user's), a problem when it could not write its time; the
+;;;  previews chosen on the Start page (Previews.cs), a note when one lost its picture or could
+;;;  not be made:
 (defun dg:activity (/ on lst)
   (setq on (= "1" (getenv "DynalispActivity")))
   (dg:sub "Active time (Agl:Activity)")
@@ -1795,7 +1846,7 @@
   )
 )
 
-;;  The strings a diagnostic of the plugin returns (a list, or one string), indented:
+;;;  The strings a diagnostic of the plugin returns (a list, or one string), indented:
 (defun dg:if-lines (x)
   (cond
     ((= 'STR (type x)) (dg:add (strcat "    " x)))
@@ -1803,8 +1854,8 @@
   )
 )
 
-;;  The lines of the file a diagnostic of the plugin wrote ("<file> (<n> lines)"), indented,
-;;  800 at most; what it returned when it wrote none:
+;;;  The lines of the file a diagnostic of the plugin wrote ("<file> (<n> lines)"), indented,
+;;;  800 at most; what it returned when it wrote none:
 (defun dg:if-file (x / p f n)
   (if (and (= 'STR (type x)) (setq p (vl-string-position (ascii "(") x nil T)) (< 1 p))
     (setq f (substr x 1 (1- p)))
@@ -1833,8 +1884,8 @@
                    )
 )
 
-;;  The lines of a report of the sections secs (names of dg:sections), the problems at
-;;  the top:
+;;;  The lines of a report of the sections secs (names of dg:sections), the problems at
+;;;  the top:
 (defun dg:report (secs / body)
   (setq dg:out   nil
         dg:probs nil
@@ -1861,7 +1912,7 @@
   )
 )
 
-;;  Run one section, write it to %TEMP%\DynALisp Diagnostics\<name>.txt and open it:
+;;;  Run one section, write it to %TEMP%\DynALisp Diagnostics\<name>.txt and open it:
 (defun dg:one (name / dir pth)
   (setq dir (strcat (getenv "TEMP") "\\AggioCad Diagnostics"))
   (vl-mkdir dir)
@@ -1874,8 +1925,9 @@
 
 ;;-------------------------=={ Full report and GitHub issue }==------------------------;;
 
-;;  Percent-encode a string for a URL (UTF-8):
+;;;  Percent-encode a string for a URL (UTF-8):
 (defun dg:hex (n) (strcat "%" (substr "0123456789ABCDEF" (1+ (lsh n -4)) 1) (substr "0123456789ABCDEF" (1+ (logand n 15)) 1)))
+;;; Return str encoded for a URL: UTF-8, each byte that is not a letter, digit or -._~ as %XX.
 (defun dg:url (str)
   (apply 'strcat
          (mapcar '(lambda (c)
@@ -1891,8 +1943,8 @@
   )
 )
 
-;;  The new issue page of DynALisp.bundle (*agl:gitrepo*), its title and text filled in: the
-;;  summary and the problems found (kept short: the whole report is in the zip):
+;;;  The new issue page of DynALisp.bundle (*agl:gitrepo*), its title and text filled in: the
+;;;  summary and the problems found (kept short: the whole report is in the zip):
 (defun dg:issue (zip / body n)
   (setq body (strcat "**What happened:**\n\n(what you did, what you saw, what you expected)\n\n"
                      "**Report:** drag the file `" (vl-filename-base zip) ".zip` here.\n\n"
@@ -1914,8 +1966,8 @@
   )
 )
 
-;;  The settings as Export settings writes them (AggioCad-Settings.txt, Name=Value), every
-;;  Dynalisp* setting, local ones included:
+;;;  The settings as Export settings writes them (AggioCad-Settings.txt, Name=Value), every
+;;;  Dynalisp* setting, local ones included:
 (defun dg:settingsfile (dir)
   (dg:write (strcat dir "\\" *agl:setsfile*)
             (cons "; AggioCad settings, written by Agl-Diagnostics"
@@ -1924,7 +1976,7 @@
   )
 )
 
-;;  Zip the folder dir into dir.zip (PowerShell). Returns the zip, nil when it failed:
+;;;  Zip the folder dir into dir.zip (PowerShell). Returns the zip, nil when it failed:
 (defun dg:zip (dir / zip)
   (setq zip (strcat dir ".zip"))
   (if (findfile zip) (vl-file-delete zip))
@@ -1935,12 +1987,12 @@
   (if (findfile zip) zip)
 )
 
-;;  Every section into a DynALisp Report <date> folder of %TEMP%, with the settings and the
-;;  User folder (without User\Start: the active time and the pins of the Start page are the
-;;  user's, never in a report); the folder zipped, the report opened, then the issue offered.
-;;  Run for Report a problem of the Start page (*dg:forissue*, set by the plugin), the report
-;;  and its zip are given back to the plugin (Agl:StartPageIssue), which opens the issue with
-;;  what the user wrote: nothing opened, nothing asked here.
+;;;  Every section into a DynALisp Report <date> folder of %TEMP%, with the settings and the
+;;;  User folder (without User\Start: the active time and the pins of the Start page are the
+;;;  user's, never in a report); the folder zipped, the report opened, then the issue offered.
+;;;  Run for Report a problem of the Start page (*dg:forissue*, set by the plugin), the report
+;;;  and its zip are given back to the plugin (Agl:StartPageIssue), which opens the issue with
+;;;  what the user wrote: nothing opened, nothing asked here.
 (defun dg:full (/ dir rep zip forissue)
   (setq forissue *dg:forissue*
         *dg:forissue* nil
@@ -1970,7 +2022,7 @@
   (princ)
 )
 
-;;  The report opened, then the issue offered (Agl-Diagnostics run by hand):
+;;;  The report opened, then the issue offered (Agl-Diagnostics run by hand):
 (defun dg:full-ask (rep zip dir)
   (dg:open rep)
   (if
@@ -1995,14 +2047,14 @@
 
 ;;-------------------------=={ Reactor events }==------------------------;;
 
-;;  Count the events of the drawing (the reactors of AggioCad run only on these events), and
-;;  time the work of the .NET plugins of DynALisp (on the idle of AutoCAD and on timers,
-;;  which no reactor sees), between two runs of Pst-DiagnosticsReactorEvents in the same
-;;  drawing, to see what makes a zoom or a pan slow. The events are counted by
-;;  Reactors.cs of AggioCad.Windows.dll ((Agl:ReactorEvents "Start"), then "Stop"), with
-;;  the reactors on or off; the plugins time their steps themselves ((Agl:RibbonWork), (Agl:SheetSets "Work")),
-;;  and the ribbon plugin also says each time AutoCAD did not answer for 100 ms or more.
-;;  *dg:worktest* is T while the plugins time a test started in this drawing.
+;;;  Count the events of the drawing (the reactors of AggioCad run only on these events), and
+;;;  time the work of the .NET plugins of DynALisp (on the idle of AutoCAD and on timers,
+;;;  which no reactor sees), between two runs of Pst-DiagnosticsReactorEvents in the same
+;;;  drawing, to see what makes a zoom or a pan slow. The events are counted by
+;;;  Reactors.cs of AggioCad.Windows.dll ((Agl:ReactorEvents "Start"), then "Stop"), with
+;;;  the reactors on or off; the plugins time their steps themselves ((Agl:RibbonWork), (Agl:SheetSets "Work")),
+;;;  and the ribbon plugin also says each time AutoCAD did not answer for 100 ms or more.
+;;;  *dg:worktest* is T while the plugins time a test started in this drawing.
 (defun dg:events (/ res dir pth lines rbn sht)
   (cond
     ((or *dg:worktest* (and Agl:ReactorEvents (Agl:ReactorEvents)))
@@ -2063,11 +2115,11 @@
 
 ;;-------------------------=={ Record }==------------------------;;
 
-;;  A recording in the background, for a bug that comes and goes (Recorder.cs of
-;;  AggioCad.Ribbon.dll): run once, it starts and a red REC badge stays over AutoCAD (the time
-;;  it has recorded, Bug now, Stop) while the user works as usual, for minutes or hours; run
-;;  again (or Stop on the badge), it ends and opens its file of %TEMP%\DynALisp Diagnostics.
-;;  Only the file names of the drawings are written, never their folder (dg:anon).
+;;;  A recording in the background, for a bug that comes and goes (Recorder.cs of
+;;;  AggioCad.Ribbon.dll): run once, it starts and a red REC badge stays over AutoCAD (the time
+;;;  it has recorded, Bug now, Stop) while the user works as usual, for minutes or hours; run
+;;;  again (or Stop on the badge), it ends and opens its file of %TEMP%\DynALisp Diagnostics.
+;;;  Only the file names of the drawings are written, never their folder (dg:anon).
 (defun dg:record (/ f)
   (cond
     ((not Agl:RibbonRecord)
@@ -2092,10 +2144,10 @@
 
 ;;-------------------------=={ Witness }==------------------------;;
 
-;;  The witness files of AggioCad.Core (Installer\Core\Tests\Witness\Witness.lsp, see its
-;;  header): the Lisp code the C# of the core replaces run on the test files of the git clone,
-;;  what it gives zipped in %TEMP% and put on the clipboard, to be added to the tests. Only a
-;;  git clone has the Installer folder (the setup does not install it):
+;;;  The witness files of AggioCad.Core (Installer\Core\Tests\Witness\Witness.lsp, see its
+;;;  header): the Lisp code the C# of the core replaces run on the test files of the git clone,
+;;;  what it gives zipped in %TEMP% and put on the clipboard, to be added to the tests. Only a
+;;;  git clone has the Installer folder (the setup does not install it):
 (defun dg:witness (/ f)
   (setq f (strcat *agl:repo "\\Installer\\Core\\Tests\\Witness\\Witness.lsp"))
   (if (findfile f)
@@ -2107,64 +2159,52 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Diagnostics
-;; Writes a full report of AggioCad, AutoCAD and the drawing with your settings and files, then offers to send it in a GitHub issue.
-
+;;; Diagnostics
+;;; Writes a full report of AggioCad, AutoCAD and the drawing with your settings and files, then offers to send it in a GitHub issue.
 (defun c:Agl-Diagnostics () (dg:full))
 
-;; Diagnostics AggioCad
-;; Reports the version and installation of AggioCad, its startup, load errors and modules.
-
+;;; Diagnostics AggioCad
+;;; Reports the version and installation of AggioCad, its startup, load errors and modules.
 (defun c:Pst-DiagnosticsAggioCad () (dg:one "AggioCad"))
 
-;; Diagnostics AutoCAD
-;; Reports the AutoCAD product, Windows, the profile, system variables, paths, applications and bundles loaded.
-
+;;; Diagnostics AutoCAD
+;;; Reports the AutoCAD product, Windows, the profile, system variables, paths, applications and bundles loaded.
 (defun c:Pst-DiagnosticsAutocad () (dg:one "AutoCAD"))
 
-;; Diagnostics Conflicts
-;; Looks for other programs that redefine the AggioCad commands, aliases or startup, and their reactors.
-
+;;; Diagnostics Conflicts
+;;; Looks for other programs that redefine the AggioCad commands, aliases or startup, and their reactors.
 (defun c:Pst-DiagnosticsConflicts () (dg:one "Conflicts"))
 
-;; Diagnostics Startup Suite
-;; Checks the Startup Suite and the aliases: missing files, commands not defined, aliases without a command.
-
+;;; Diagnostics Startup Suite
+;;; Checks the Startup Suite and the aliases: missing files, commands not defined, aliases without a command.
 (defun c:Pst-DiagnosticsSuite () (dg:one "Startup Suite"))
 
-;; Diagnostics Settings
-;; Lists the AggioCad settings and your files, and checks every data file AggioCad reads.
-
+;;; Diagnostics Settings
+;;; Lists the AggioCad settings and your files, and checks every data file AggioCad reads.
 (defun c:Pst-DiagnosticsSettings () (dg:one "Settings"))
 
-;; Diagnostics Reactors
-;; Checks the AggioCad reactors of the drawing against their settings and lists every reactor.
-
+;;; Diagnostics Reactors
+;;; Checks the AggioCad reactors of the drawing against their settings and lists every reactor.
 (defun c:Pst-DiagnosticsReactors () (dg:one "Reactors"))
 
-;; Diagnostics Reactor Events
-;; Counts the events the drawing sends to the reactors between two runs, to find what slows AutoCAD.
-
+;;; Diagnostics Reactor Events
+;;; Counts the events the drawing sends to the reactors between two runs, to find what slows AutoCAD.
 (defun c:Pst-DiagnosticsReactorEvents () (dg:events))
 
-;; Diagnostics Record
-;; Records in the background what AutoCAD and AggioCad do, for a bug that comes and goes: a red REC badge shows it is on, run again or Stop to end it.
-
+;;; Diagnostics Record
+;;; Records in the background what AutoCAD and AggioCad do, for a bug that comes and goes: a red REC badge shows it is on, run again or Stop to end it.
 (defun c:Pst-DiagnosticsRecord () (dg:record))
 
-;; Diagnostics Interface
-;; Reports the colors of the interface and the file tabs: what AggioCad changes, when, and what still shows the colors of AutoCAD.
-
+;;; Diagnostics Interface
+;;; Reports the colors of the interface and the file tabs: what AggioCad changes, when, and what still shows the colors of AutoCAD.
 (defun c:Pst-DiagnosticsInterface () (dg:one "Interface"))
 
-;; Diagnostics Drawing
-;; Reports the units, spaces, draw order tables, layers, xrefs and objects of the drawing, and its regen time.
-
+;;; Diagnostics Drawing
+;;; Reports the units, spaces, draw order tables, layers, xrefs and objects of the drawing, and its regen time.
 (defun c:Pst-DiagnosticsDrawing () (dg:one "Drawing"))
 
-;; Diagnostics Witness
-;; Takes the witness files of the .NET core: what the Lisp gives from its test files, zipped to send. In a git clone only.
-
+;;; Diagnostics Witness
+;;; Takes the witness files of the .NET core: what the Lisp gives from its test files, zipped to send. In a git clone only.
 (defun c:Pst-DiagnosticsWitness () (dg:witness))
 
 (princ)
