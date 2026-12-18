@@ -100,6 +100,11 @@ all of them.
 In every window, Open Docs is now a small link at the bottom left, away from
 the buttons that close the window.
 
+### Change: Recent drawings without their file are left out
+
+The Start page no longer shows a recent drawing that was moved, renamed or
+deleted; it shows again if its file comes back.
+
 ### Fix: New aliases did not reach your own aliases
 
 Once you had changed an alias, the new aliases of AggioCad, such as TLP, never

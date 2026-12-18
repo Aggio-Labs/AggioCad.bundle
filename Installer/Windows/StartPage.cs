@@ -137,6 +137,11 @@ namespace AggioCad.Windows
         private static string _found;
         private static int _recentCount = -1;
         private static string _recentKey;
+
+        /// <summary>
+        /// The drawings of the recent list left out, their file not found:
+        /// </summary>
+        private static int _recentGone;
         private static bool _readAgain;
 
         /// <summary>
@@ -1080,25 +1085,33 @@ namespace AggioCad.Windows
             return files;
         }
 
+        /// <summary>
+        /// The tiles of the recent drawings, 48 at most: a drawing whose file is gone (moved,
+        /// renamed, erased, or its drive not there) is left out, never shown Not found, and
+        /// shows again once its file is back (the list of AutoCAD is never changed):
+        /// </summary>
         private static List<string[]> Recent(string root, string profile, Dictionary<string, string> titles)
         {
             var rows = new List<string[]>();
-            var files = RecentFiles(root, profile).Take(48).ToList();
+            var files = RecentFiles(root, profile);
             _recentCount = files.Count;
+            _recentGone = 0;
             string cache = Path.Combine(Path.GetTempPath(), "AggioCad Start");
             foreach (var f in files)
             {
+                if (rows.Count >= 48) break;
                 bool there = false;
                 DateTime t = DateTime.MinValue;
                 long size = 0;
                 try { var fi = new FileInfo(f); there = fi.Exists; if (there) { t = fi.LastWriteTime; size = fi.Length; } } catch { }
+                if (!there) { _recentGone++; continue; }
                 string thumb = "";
                 try { thumb = Previews.Of(f) ?? ""; } catch { }
-                if (thumb == "" && there) try { thumb = Thumbnail(f, t, size, cache) ?? ""; } catch { }
+                if (thumb == "") try { thumb = Thumbnail(f, t, size, cache) ?? ""; } catch { }
                 rows.Add(new[]
                 {
                     f, NameOf(f, titles), Path.GetDirectoryName(f) ?? "",
-                    there ? When(t) : "", thumb, there ? "" : "1", "", "",
+                    When(t), thumb, "", "", "",
                 });
             }
 
@@ -1295,7 +1308,7 @@ namespace AggioCad.Windows
             };
             if (_src != null && _frame != nint.Zero && IsWindowVisible(_frame)) { Front(_frame); r.Add("in front: " + _front); }
             try { r.Add("STARTMODE: " + AcApp.GetSystemVariable("STARTMODE")); } catch { }
-            if (_recentCount >= 0) r.Add("recent drawings: " + _recentCount + (_recentKey != null ? " (" + _recentKey + ")" : ""));
+            if (_recentCount >= 0) r.Add("recent drawings: " + _recentCount + ", " + _recentGone + " not found, left out" + (_recentKey != null ? " (" + _recentKey + ")" : ""));
             if (_fail != null) r.Add("error: " + _fail);
             return r;
         }
