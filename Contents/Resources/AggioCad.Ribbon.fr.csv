@@ -10,7 +10,7 @@ RBN_DYL_CMD_AGL_RELOAD;AGL-RELOAD;Reload;Recharger;Recharger;Recharge chaque mod
 RBN_DYL_PANEL_DRAW;;Draw;Dessin;;
 RBN_DYL_CMD_AGL_GALLERY;AGL-GALLERY;Gallery;Galerie;Galerie;Ouvre la galerie des préréglages de dessin rapide et de forme rapide, et dessine celui cliqué.
 RBN_DYL_CMD_AGL_TOOLPALETTE;AGL-TOOLPALETTE;Tool Palette;Palette d'outils;Palette d'outils;Affiche la palette d'outils à côté du dessin : les outils des catalogues, chacun dessiné d'un clic.
-RBN_DYL_CMD_AGL_MANAGER;AGL-MANAGER;Manager;Gestionnaire;Gestionnaire;Ouvre le gestionnaire : les fenêtres qui configurent les outils de dessin (dessin rapide, assemblages, forme rapide, matériaux, préréglages de hachures), dans les onglets d'une seule fenêtre.
+RBN_DYL_CMD_AGL_MANAGER;AGL-MANAGER;Manager;Gestionnaire;Gestionnaire;Ouvre le gestionnaire : les fenêtres qui configurent les outils de dessin (dessin rapide, assemblages, forme rapide, matériaux, préréglages de hachures, composants), dans les onglets d'une seule fenêtre.
 RBN_DYL_CMD_PST_MATERIALASSIGN;PST-MATERIALASSIGN;Assign Material;Attribuer un matériau;Attribuer un matériau;Donne un matériau aux hachures et contours fermés sélectionnés, ou le leur retire, pour qu'un détail dessiné sans AggioCad sache de quoi il est fait.
 RBN_DYL_CMD_PST_MATERIALMATCH;PST-MATERIALMATCH;Match Material;Copier le matériau;Copier le matériau;Donne le matériau d'un objet à d'autres hachures et contours fermés.
 RBN_DYL_CMD_PST_MATERIALSHOW;PST-MATERIALSHOW;Show Material;Afficher le matériau;Afficher le matériau;Affiche le matériau des objets sélectionnés, avec ses données, l'outil et le préréglage qui les ont dessinés.
