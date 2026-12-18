@@ -20,11 +20,13 @@ Commands.lsp). A command ends as:
   PASS   it ran to its end without asking anything;
   ASKS   it asked a question (the bench answers BENCHINPUT; the prompt is shown);
   SKIP   it needs ActiveX, which the Core Console does not have;
+  CRASH  the Core Console stopped on a fatal error of AutoCAD;
   ERROR  it stopped on an error, or the bench or the startup did;
   STUCK  the console was still running at the time limit, or quit, without a question seen.
 The list is written to commands.txt in %TEMP%\AggioCad\Commands, with each folder of a
-command (script, results, console.log). The exit code is 0 when no command ended in ERROR
-or STUCK, 1 otherwise. The commands run in the clone of the bundle: they may change its
+command (script, results, console.log). The error reports of AutoCAD a crash opens, and
+the programs a command opens (a report in the text editor), are closed as each console
+ends. The exit code is 0 when no command ended in CRASH, ERROR or STUCK, 1 otherwise. The commands run in the clone of the bundle: they may change its
 User folder and its data files, never the AutoCAD installed nor its settings.
 
 .PARAMETER AutoCAD
@@ -105,6 +107,35 @@ function Get-SuiteCommand {
     }
 }
 
+function Stop-BenchWindow {
+    <#
+    .SYNOPSIS
+    Close what the consoles of the run left open: the error reports of AutoCAD
+    (cer_dialog.exe, whose options file is in a profile of the run) and the programs a
+    command opened (a report in the text editor), children of a console of the run.
+
+    .PARAMETER Work
+    The folder of the run.
+
+    .PARAMETER Consoles
+    The ids of the consoles started by the run.
+    #>
+    [CmdletBinding(SupportsShouldProcess)]
+    param([string]$Work, [Collections.Generic.HashSet[int]]$Consoles)
+
+    if (-not (Get-Command -Name Get-CimInstance -ErrorAction SilentlyContinue)) { return }
+    $all = @(Get-CimInstance -ClassName Win32_Process -ErrorAction SilentlyContinue)
+    $stray = $all | Where-Object {
+        (($_.Name -eq 'cer_dialog.exe') -and ("$($_.CommandLine)" -like "*$Work*")) -or
+        ($Consoles.Contains([int]$_.ParentProcessId) -and $_.Name -notin 'accoreconsole.exe', 'conhost.exe')
+    }
+    foreach ($process in $stray) {
+        if ($PSCmdlet.ShouldProcess("$($process.Name) $($process.ProcessId)", 'Stop')) {
+            Stop-Process -Id $process.ProcessId -Force -ErrorAction SilentlyContinue
+        }
+    }
+}
+
 function Get-CommandResult {
     <#
     .SYNOPSIS
@@ -128,14 +159,17 @@ function Get-CommandResult {
     $start = [array]::FindIndex([string[]]$lines, [Predicate[string]] { param($l) $l -like '<<BENCH RUN *' })
     $done = [array]::FindIndex([string[]]$lines, [Predicate[string]] { param($l) $l -eq '<<BENCH DONE>>' })
     $last = if ($done -ge 0) { $done } else { $lines.Count }
+    $result = $rows | Where-Object { $_.Group -eq 'Command' -and $_.Status -in 'PASS', 'ERROR', 'SKIP' } | Select-Object -Last 1
     $asked = $null
     if ($start -ge 0) {
         $asked = $lines[($start + 1)..([Math]::Max($start + 1, $last - 1))] | Where-Object { $_ -match 'BENCHINPUT' } |
             Select-Object -First 1
     }
-    $result = $rows | Where-Object { $_.Group -eq 'Command' -and $_.Status -in 'PASS', 'ERROR', 'SKIP' } | Select-Object -Last 1
     $ran = [bool]($rows | Where-Object { $_.Status -eq 'RUN' })
-    $status, $message = if ($asked -and $start -lt $last) {
+    $fatal = $lines | Where-Object { $_ -match 'FATAL ERROR|Unhandled .*Exception' } | Select-Object -First 1
+    $status, $message = if ($fatal -and -not $result) {
+        'CRASH', $fatal
+    } elseif ($asked -and $start -lt $last) {
         'ASKS', ($asked -replace '\s*BENCHINPUT.*$', '')
     } elseif ($result) {
         $result.Status, $result.Message
@@ -176,6 +210,7 @@ foreach ($cmd in $commands) { $queue.Enqueue($cmd) }
 $running = @{}
 $runs = [Collections.Generic.List[object]]::new()
 $free = [Collections.Generic.Queue[int]]::new()
+$consoles = [Collections.Generic.HashSet[int]]::new()
 for ($slot = 1; $slot -le $Jobs; $slot++) {
     $free.Enqueue($slot)
     New-Item -ItemType Directory -Force -Path (Join-Path $work "Profile$slot") | Out-Null
@@ -215,12 +250,14 @@ while ($queue.Count -or $running.Count) {
             -WorkingDirectory $dir -RedirectStandardOutput (Join-Path $dir 'console.log') `
             -RedirectStandardError (Join-Path $dir 'console-errors.log') -RedirectStandardInput $empty
         $null = $process.Handle
+        $null = $consoles.Add($process.Id)
         $running[$process.Id] = [pscustomobject]@{
             Name = $cmd.Name; Module = $cmd.Module; Dir = $dir; Slot = $slot; Process = $process
             Start = Get-Date; TimedOut = $false; ExitCode = $null
         }
     }
     Start-Sleep -Milliseconds 250
+    $ended = $false
     foreach ($id in @($running.Keys)) {
         $run = $running[$id]
         if (-not $run.Process.HasExited -and ((Get-Date) - $run.Start).TotalSeconds -gt $TimeoutSec) {
@@ -229,6 +266,7 @@ while ($queue.Count -or $running.Count) {
             $null = $run.Process.WaitForExit(5000)
         }
         if ($run.Process.HasExited) {
+            $ended = $true
             $run.ExitCode = $run.Process.ExitCode
             $running.Remove($id)
             $free.Enqueue($run.Slot)
@@ -236,7 +274,10 @@ while ($queue.Count -or $running.Count) {
             Write-Progress -Activity 'AggioCad commands' -Status $run.Name -PercentComplete (100 * $runs.Count / $commands.Count)
         }
     }
+    if ($ended) { Stop-BenchWindow -Work $work -Consoles $consoles }
 }
+Start-Sleep -Seconds 2
+Stop-BenchWindow -Work $work -Consoles $consoles
 Write-Progress -Activity 'AggioCad commands' -Completed
 $seconds = [int]((Get-Date) - $started).TotalSeconds
 
@@ -249,7 +290,7 @@ $list | ForEach-Object { ($_.Status, $_.Name, $_.Module, $_.Ms, $_.Message) -joi
     Set-Content -LiteralPath $file -Encoding UTF8
 
 Write-Host ''
-foreach ($row in $list | Where-Object { $_.Status -in 'ERROR', 'STUCK' }) {
+foreach ($row in $list | Where-Object { $_.Status -in 'CRASH', 'ERROR', 'STUCK' }) {
     Write-Host ("{0,-5} {1} ({2})" -f $row.Status, $row.Name, $row.Module) -ForegroundColor Red
     Write-Host ("      {0}" -f $row.Message)
 }
@@ -259,10 +300,10 @@ if ($skips) {
     Write-Host ("SKIP  {0} command(s) need ActiveX: {1}" -f $skips.Count, (($skips | ForEach-Object { $_.Name }) -join ', ')) -ForegroundColor Yellow
 }
 $count = @{}
-foreach ($status in 'PASS', 'ASKS', 'SKIP', 'ERROR', 'STUCK') { $count[$status] = @($list | Where-Object { $_.Status -eq $status }).Count }
+foreach ($status in 'PASS', 'ASKS', 'SKIP', 'CRASH', 'ERROR', 'STUCK') { $count[$status] = @($list | Where-Object { $_.Status -eq $status }).Count }
 Write-Host ''
-$color = if ($count.ERROR -or $count.STUCK) { 'Red' } else { 'Green' }
-Write-Host ("{0} ran to their end, {1} asked a question, {2} skipped, {3} errors, {4} stuck, in {5} s" -f
-    $count.PASS, $count.ASKS, $count.SKIP, $count.ERROR, $count.STUCK, $seconds) -ForegroundColor $color
+$color = if ($count.CRASH -or $count.ERROR -or $count.STUCK) { 'Red' } else { 'Green' }
+Write-Host ("{0} ran to their end, {1} asked a question, {2} skipped, {3} crashed AutoCAD, {4} errors, {5} stuck, in {6} s" -f
+    $count.PASS, $count.ASKS, $count.SKIP, $count.CRASH, $count.ERROR, $count.STUCK, $seconds) -ForegroundColor $color
 Write-Host "List: $file"
 if ($color -eq 'Green') { exit 0 } else { exit 1 }

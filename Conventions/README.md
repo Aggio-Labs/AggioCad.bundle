@@ -868,8 +868,9 @@ seeing it first.*
   Console per command of the Startup Suite (AggioCad, Dynalisp, LeeMac),
   several at once, AggioCad started first; the line `BENCHINPUT` answers its
   first question. It lists each command as PASS (ran to its end), ASKS (asked
-  a question, its prompt shown), SKIP (needs ActiveX), ERROR or STUCK (still
-  running at the time limit) in `%TEMP%\AggioCad\Commands\commands.txt`
+  a question, its prompt shown), SKIP (needs ActiveX), CRASH (a fatal error of
+  AutoCAD: it closes the error report), ERROR or STUCK (still running at the
+  time limit) in `%TEMP%\AggioCad\Commands\commands.txt`
   (`-Command "AGL-*"` for some of them). The commands that print, publish or
   write the registry of the user's AutoCAD are left out (`-Exclude`). Run it
   after a change that many commands share (the startup, a Remote file), in a
