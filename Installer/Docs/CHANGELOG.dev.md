@@ -43,6 +43,12 @@ commits.
   `ldo:scan` hid the function, now `ldo:found`); `Dyl:LayerMake` takes `Majr`
   as the major group only in the Major column (`C-TOPO-MAJR`);
   `Dyl-LayerImportFromCsv` finds its presets in the `Res` folder of the module
+- The ten missing plan presets (`preset_arch_ceiling.csv` ... `preset_mechanical.csv`)
+  made from `preset_arch_floor.csv`: same layers, those of the plan in color
+  (the floor plan color of the layer, else a color per major group), the others
+  ACI 8
+- Removed: the 212 MyTools rows of `StartupSuite.csv`; the Quick Draw presets
+  `cu-Test` and `cu-ModularBrick` and their aliases
 - Conventions: *Tests*; `AGENTS.md`; `Lisp.py` reads `Installer/Console`
 
 ### #128 Import the rulesets with no bypass

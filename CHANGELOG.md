@@ -100,10 +100,11 @@ Agl-SysVars stopped with an error when its profile had no variable yet.
 DIAG-RECORD now also times Display colors, Scaled lineweights and the reactors,
 so a slow moment names the part of AggioCad that ran in it.
 
-### Fix: Draw Order, NCS layers and the layer presets
+### Fix: Draw Order, NCS layers and the plan layer presets
 
-Agl-DrawOrder opens again, the NCS level 2 and 3 Civil layers are made, and the
-Floor Plan layer preset finds its file instead of asking for one.
+Agl-DrawOrder opens again, the NCS level 2 and 3 Civil layers are made, and all
+eleven plan layer presets (A-FLOR, E-FLOR...) now have their file: the layers of
+the plan in their colors, the others in gray.
 
 ## 2.3 - 2026-12-14
 
