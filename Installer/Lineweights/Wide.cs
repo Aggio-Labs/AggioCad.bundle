@@ -49,12 +49,25 @@ namespace AggioCad.Lineweights
         internal static readonly int Widened = Steps.Name("scaled lineweights: lines drawn wide");
 
         /// <summary>
+        /// The steps timed for DIAG-RECORD (Steps.cs): the lines of a hatch pattern apart.
+        /// </summary>
+        internal static readonly int Hatched = Steps.Name("scaled lineweights: hatches drawn wide");
+
+        /// <summary>
         /// The steps timed for DIAG-RECORD (Steps.cs):
         /// </summary>
         internal static readonly int Read = Steps.Name("scaled lineweights: blocks and dimensions read");
 
         [ThreadStatic]
         private static bool _native;
+
+        /// <summary>
+        /// The polyline drawn, made again for each curve of the thread rather than created and
+        /// destroyed for each (an AcDbPolyline in memory, never added to a drawing; AutoCAD
+        /// copies what it is given before the draw returns).
+        /// </summary>
+        [ThreadStatic]
+        private static Polyline _band;
 
         /// <summary>
         /// False when the object depends on a block reference that is not known (AutoCAD drew
@@ -68,7 +81,8 @@ namespace AggioCad.Lineweights
             bool floating = nested && e.LayerId == s.LayerZero;
             var col = e.Color;
             int lw = (int)e.LineWeight;
-            string ps = Safe(e);
+            // The plot style name, only read where it is one (a drawing of named plot styles):
+            string ps = s.ColorDependent ? null : Safe(e);
             bool byBlock = col.IsByBlock || lw == (int)LineWeight.ByBlock || string.Equals(ps, "ByBlock", StringComparison.OrdinalIgnoreCase);
             if (nested && outer == null && (floating || byBlock))
             {
@@ -100,9 +114,37 @@ namespace AggioCad.Lineweights
 
         public override bool WorldDraw(Drawable d, WorldDraw wd)
         {
-            if (_native || wd.Context.IsPlotGeneration || wd.RegenType != RegenType.StandardDisplay)
+            if (_native || wd.Context.IsPlotGeneration || wd.RegenType != RegenType.StandardDisplay || Parts.Left(d) || Plain(d))
                 return base.WorldDraw(d, wd);
             return false;      // drawn by ViewportDraw
+        }
+
+        /// <summary>
+        /// An object AutoCAD draws in any viewport, known in WorldDraw: a solid or gradient
+        /// hatch, one with a background colour, a polyline with a width of its own. Drawn there,
+        /// AutoCAD keeps its graphics for every viewport and every reference of its block.
+        /// </summary>
+        private static bool Plain(Drawable d)
+        {
+            try
+            {
+                if (d is Hatch h)
+                {
+                    if (h.IsSolidFill || h.IsGradient || (h.PatternType == HatchPatternType.PreDefined && h.PatternName == "SOLID")) return true;
+                    var bg = h.BackgroundColor;
+                    return bg != null && bg.ColorMethod != Autodesk.AutoCAD.Colors.ColorMethod.None;
+                }
+
+                if (d is Polyline p)
+                {
+                    if (p.ConstantWidth != 0) return true;
+                    int n = p.NumberOfVertices;
+                    for (int i = 0; i < n; i++)
+                        if (p.GetStartWidthAt(i) != 0 || p.GetEndWidthAt(i) != 0) return true;
+                }
+            }
+            catch { }
+            return false;
         }
 
         public override void ViewportDraw(Drawable d, ViewportDraw vd)
@@ -112,7 +154,7 @@ namespace AggioCad.Lineweights
             long t0 = Stopwatch.GetTimestamp(), s0 = Steps.Begin();
             try { done = d is Hatch h ? DrawHatch(h, vd) : Draw((Curve)d, vd); }
             catch (System.Exception ex) { LastError = ex.Message; }
-            finally { Steps.End(Widened, s0); }
+            finally { Steps.End(d is Hatch ? Hatched : Widened, s0); }
             Interlocked.Add(ref Ticks, Stopwatch.GetTimestamp() - t0);
             if (done) { Interlocked.Increment(ref Drawn); return; }
             Interlocked.Increment(ref Native);
@@ -174,16 +216,17 @@ namespace AggioCad.Lineweights
         }
 
         /// <summary>
-        /// The polyline of a curve, of a constant width w, or null when it cannot be drawn so.
+        /// The polyline of a curve, of a constant width w, or null when it cannot be drawn so:
+        /// into made again when given (not to dispose then), else a new one.
         /// </summary>
-        internal static Polyline Shape(Curve c, double w)
+        internal static Polyline Shape(Curve c, double w, Polyline into = null)
         {
             switch (c)
             {
                 case Line l:
                 {
                     if (Math.Abs(l.StartPoint.Z - l.EndPoint.Z) > 1e-9) return null;
-                    var pl = New(Vector3d.ZAxis, l.StartPoint.Z);
+                    var pl = Make(into, Vector3d.ZAxis, l.StartPoint.Z);
                     pl.AddVertexAt(0, new Point2d(l.StartPoint.X, l.StartPoint.Y), 0, w, w);
                     pl.AddVertexAt(1, new Point2d(l.EndPoint.X, l.EndPoint.Y), 0, w, w);
                     return pl;
@@ -194,7 +237,7 @@ namespace AggioCad.Lineweights
                     var m = Matrix3d.WorldToPlane(a.Normal);
                     var p0 = a.StartPoint.TransformBy(m);
                     var p1 = a.EndPoint.TransformBy(m);
-                    var pl = New(a.Normal, p0.Z);
+                    var pl = Make(into, a.Normal, p0.Z);
                     pl.AddVertexAt(0, new Point2d(p0.X, p0.Y), Math.Tan(a.TotalAngle / 4), w, w);
                     pl.AddVertexAt(1, new Point2d(p1.X, p1.Y), 0, w, w);
                     return pl;
@@ -204,7 +247,7 @@ namespace AggioCad.Lineweights
                 {
                     var m = Matrix3d.WorldToPlane(ci.Normal);
                     var o = ci.Center.TransformBy(m);
-                    var pl = New(ci.Normal, o.Z);
+                    var pl = Make(into, ci.Normal, o.Z);
                     pl.AddVertexAt(0, new Point2d(o.X - ci.Radius, o.Y), 1, w, w);
                     pl.AddVertexAt(1, new Point2d(o.X + ci.Radius, o.Y), 1, w, w);
                     pl.Closed = true;
@@ -219,7 +262,7 @@ namespace AggioCad.Lineweights
                     int n = p.NumberOfVertices;
                     for (int i = 0; i < n; i++)
                         if (p.GetStartWidthAt(i) != 0 || p.GetEndWidthAt(i) != 0) return null;
-                    var pl = New(p.Normal, p.Elevation);
+                    var pl = Make(into, p.Normal, p.Elevation);
                     for (int i = 0; i < n; i++)
                         pl.AddVertexAt(i, p.GetPoint2dAt(i), p.GetBulgeAt(i), w, w);
                     pl.Closed = p.Closed;
@@ -240,7 +283,7 @@ namespace AggioCad.Lineweights
                     for (int i = 0; i <= last; i++)
                     {
                         var q = c.GetPointAtParameter(t0 + ((t1 - t0) * i / count)).TransformBy(m);
-                        pl ??= New(normal, q.Z);
+                        pl ??= Make(into, normal, q.Z);
                         pl.AddVertexAt(i, new Point2d(q.X, q.Y), 0, w, w);
                     }
 
@@ -287,28 +330,24 @@ namespace AggioCad.Lineweights
 
         private static bool Draw(Curve c, ViewportDraw vd)
         {
-            Vector3d normal;
-            try { normal = c is Line ? Vector3d.ZAxis : c.GetPlane().Normal; } catch { normal = Vector3d.ZAxis; }
-            double w = Width(c, normal, vd, out var style);
+            double w = Width(c, NormalOf(c), vd, out var style);
             if (w <= 0) return false;
 
-            var traits = vd.SubEntityTraits;
-            using (var pl = Shape(c, w))
-            {
-                if (pl == null || pl.NumberOfVertices < 2) return false;
-                int n = pl.NumberOfVertices;
-                vd.Geometry.Polyline(pl, 0, pl.Closed ? n : n - 1);
+            var pl = Shape(c, w, _band ??= new Polyline());
+            if (pl == null || pl.NumberOfVertices < 2) return false;
+            int n = pl.NumberOfVertices;
+            vd.Geometry.Polyline(pl, 0, pl.Closed ? n : n - 1);
 
-                // The round ends of a lineweight plotted (butt and square left square):
-                bool round = style == null || style.EndStyle >= 2;
-                if (round && !pl.Closed)
-                {
-                    var fill = traits.FillType;
-                    traits.FillType = FillType.FillAlways;
-                    vd.Geometry.Circle(pl.GetPoint3dAt(0), w / 2, pl.Normal);
-                    vd.Geometry.Circle(pl.GetPoint3dAt(n - 1), w / 2, pl.Normal);
-                    traits.FillType = fill;
-                }
+            // The round ends of a lineweight plotted (butt and square left square):
+            bool round = (Parts.Off & Parts.Ends) == 0 && (style == null || style.EndStyle >= 2);
+            if (round && !pl.Closed)
+            {
+                var traits = vd.SubEntityTraits;
+                var fill = traits.FillType;
+                traits.FillType = FillType.FillAlways;
+                vd.Geometry.Circle(pl.GetPoint3dAt(0), w / 2, pl.Normal);
+                vd.Geometry.Circle(pl.GetPoint3dAt(n - 1), w / 2, pl.Normal);
+                traits.FillType = fill;
             }
 
             return true;
@@ -332,28 +371,26 @@ namespace AggioCad.Lineweights
             var traits = vd.SubEntityTraits;
             var m = Matrix3d.PlaneToWorld(normal);
             double z = h.Elevation;
-            using (var pl = New(normal, z))
+            var pl = Fresh(_band ??= new Polyline(), normal, z);
+            pl.AddVertexAt(0, Point2d.Origin, 0, w, w);
+            pl.AddVertexAt(1, new Point2d(1, 0), 0, w, w);
+            for (int i = 0; i < n; i++)
             {
-                pl.AddVertexAt(0, Point2d.Origin, 0, w, w);
-                pl.AddVertexAt(1, new Point2d(1, 0), 0, w, w);
-                for (int i = 0; i < n; i++)
+                using var l = h.GetHatchLineDataAt(i);
+                var a = l.StartPoint;
+                var b = l.EndPoint;
+                if (a.GetDistanceTo(b) < w * 1e-3)
                 {
-                    var l = h.GetHatchLineDataAt(i);
-                    var a = l.StartPoint;
-                    var b = l.EndPoint;
-                    if (a.GetDistanceTo(b) < w * 1e-3)
-                    {
-                        var fill = traits.FillType;
-                        traits.FillType = FillType.FillAlways;
-                        vd.Geometry.Circle(new Point3d(a.X, a.Y, z).TransformBy(m), w / 2, normal);
-                        traits.FillType = fill;
-                        continue;
-                    }
-
-                    pl.SetPointAt(0, a);
-                    pl.SetPointAt(1, b);
-                    vd.Geometry.Polyline(pl, 0, 1);
+                    var fill = traits.FillType;
+                    traits.FillType = FillType.FillAlways;
+                    vd.Geometry.Circle(new Point3d(a.X, a.Y, z).TransformBy(m), w / 2, normal);
+                    traits.FillType = fill;
+                    continue;
                 }
+
+                pl.SetPointAt(0, a);
+                pl.SetPointAt(1, b);
+                vd.Geometry.Polyline(pl, 0, 1);
             }
 
             return true;
@@ -363,6 +400,44 @@ namespace AggioCad.Lineweights
 
         private static Polyline New(Vector3d normal, double elevation) =>
             new Polyline { Normal = normal, Elevation = elevation, Plinegen = true };
+
+        private static Polyline Make(Polyline into, Vector3d normal, double elevation) =>
+            into == null ? New(normal, elevation) : Fresh(into, normal, elevation);
+
+        /// <summary>
+        /// The polyline of the thread, emptied and set to the plane given.
+        /// </summary>
+        private static Polyline Fresh(Polyline pl, Vector3d normal, double elevation)
+        {
+            pl.Reset(false, 0);
+            pl.Closed = false;
+            pl.ConstantWidth = 0;
+            pl.Normal = normal;
+            pl.Elevation = elevation;
+            pl.Plinegen = true;
+            return pl;
+        }
+
+        /// <summary>
+        /// The normal of a curve, read from the curve itself where it has one (GetPlane makes a
+        /// plane to throw away at each draw).
+        /// </summary>
+        private static Vector3d NormalOf(Curve c)
+        {
+            try
+            {
+                return c switch
+                {
+                    Line _ => Vector3d.ZAxis,
+                    Arc a => a.Normal,
+                    Circle ci => ci.Normal,
+                    Polyline p => p.Normal,
+                    Ellipse el => el.Normal,
+                    _ => c.GetPlane().Normal,
+                };
+            }
+            catch { return Vector3d.ZAxis; }
+        }
 
         /// <summary>
         /// What an object plots with, as AutoCAD resolves it: in a block, an object on layer 0

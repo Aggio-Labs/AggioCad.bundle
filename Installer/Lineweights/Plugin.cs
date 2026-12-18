@@ -48,6 +48,9 @@
 //     session, Escape turns it off): a box beside the cursor with the properties of the
 //     object under it as set and as resolved, its pen and the width it is shown at
 //     (Monitor.cs, Box.cs), on or off whatever the setting says.
+//   - (Agl:ScaledLineweights "Off" "hatches") leaves a part to AutoCAD for the session, to
+//     find what makes a drawing slow to show (hatches, blocks, xrefs, ends; "On" "all" gives
+//     them back; Parts.cs).
 //   - (Agl:ScaledLineweights) says what it does; (Agl:ScaledLineweights "Apply") reads the
 //     settings again and regenerates the drawings (the current one now, the others when they
 //     become current). The plugin reads its settings itself when it loads.
@@ -135,6 +138,18 @@ namespace AggioCad.Lineweights
             if (args != null)
                 foreach (TypedValue tv in args) { what = tv.Value as string; break; }
             if (string.Equals(what, "Apply", StringComparison.OrdinalIgnoreCase)) Apply();
+            bool on = string.Equals(what, "On", StringComparison.OrdinalIgnoreCase);
+            if (on || string.Equals(what, "Off", StringComparison.OrdinalIgnoreCase))
+            {
+                string part = null;
+                int i = 0;
+                foreach (TypedValue tv in args) if (i++ == 1) part = tv.Value as string;
+                if (!Parts.Set(part ?? "", on)) return "Not a part: " + (part ?? "(none)") + " (hatches, blocks, xrefs, ends or all)";
+                lock (Stale) foreach (Document doc in AcApp.DocumentManager) Stale.Add(doc);
+                _lastRegen = "a part turned " + (on ? "on" : "off");
+                Later();
+            }
+
             if (string.Equals(what, "Explain", StringComparison.OrdinalIgnoreCase))
             {
                 string handle = null;
@@ -156,14 +171,16 @@ namespace AggioCad.Lineweights
                 AcApp.BeginQuit += (s, e) => Monitor.Restore();
                 AcApp.SystemVariableChanged += OnSysVar;
                 AcApp.DocumentManager.DocumentActivated += OnActivated;
-                AcApp.DocumentManager.DocumentCreated += (s, e) => { Watch(e.Document); Monitor.Watch(e.Document); };
+                AcApp.DocumentManager.DocumentCreated += (s, e) => { Watch(e.Document); Monitor.Watch(e.Document); Parts.ReadDocs(); };
                 AcApp.DocumentManager.DocumentToBeDestroyed += (s, e) =>
                 {
+                    Parts.ReadDocs(e.Document);
                     Monitor.Forget(e.Document);
                     lock (Stale) Stale.Remove(e.Document);
                     lock (Checks) Checks.Remove(e.Document.Database);
                 };
                 foreach (Document doc in AcApp.DocumentManager) Watch(doc);
+                Parts.ReadDocs();
                 _plots = new PlotReactorManager();
                 _plots.BeginPlot += (s, e) => _plotting = true;
                 _plots.EndPlot += (s, e) => _plotting = false;
@@ -204,6 +221,7 @@ namespace AggioCad.Lineweights
                 + Wide.Native + " left to AutoCAD (" + Wide.Unknown + " in a block drawn apart from its references), "
                 + _regens + " regenerations asked" + (_lastRegen != null ? " (last: " + _lastRegen + ")" : "")
                 + ", " + _checked + " changes that needed none"
+                + Parts.Said()
                 + (Wide.LastError != null ? ", last error: " + Wide.LastError : "") + monitor;
         }
 
