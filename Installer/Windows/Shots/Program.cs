@@ -42,6 +42,8 @@
 //   Presets          the GroupBox of that header, else the element of that x:Name
 //   GroupBox:nam     the nearest GroupBox (or any type) that holds the element named nam
 //   Presets+Preview  the parts joined, and what lies between them
+// A section of a window of pages (Engine\Pages.cs: the Settings window) is drawn on its page,
+// the title of a section with a switch being the text beside it;
 // and the Rows column, when it has a number, keeps that many rows of each long list of the
 // section, the section as high as what it then holds: a list of repeated rows shows what it is
 // in a few of them, and the page stays short.
@@ -273,7 +275,7 @@ namespace AggioCad.Windows
             }
 
             // A header first, then a name:
-            var el = (type == null ? First(fe => fe is GroupBox gb && gb.Header is string h && h == name) : null)
+            var el = (type == null ? First(fe => fe is GroupBox gb && HeaderText(gb) == name) : null)
                      ?? First(fe => fe.Name == name);
             if (el == null || type == null) return el;
             for (DependencyObject o = el; o != null; o = LogicalTreeHelper.GetParent(o) ?? VisualTreeHelper.GetParent(o))
@@ -282,8 +284,26 @@ namespace AggioCad.Windows
         }
 
         /// <summary>
+        /// The title of a section: its header, or the text of a header that holds a switch (a
+        /// section of a window of pages, Pages.cs):
+        /// </summary>
+        private static string HeaderText(GroupBox gb) =>
+            gb.Header is string h ? h
+            : gb.Header is Panel p ? p.Children.OfType<TextBlock>().Where(t => t.Visibility == Visibility.Visible).Select(t => t.Text).FirstOrDefault()
+            : null;
+
+        /// <summary>
         /// Every element of a type below root, in the visual tree:
         /// </summary>
+        private static IEnumerable<T> Logical<T>(DependencyObject root) where T : DependencyObject
+        {
+            foreach (var c in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
+            {
+                if (c is T t) yield return t;
+                foreach (var d in Logical<T>(c)) yield return d;
+            }
+        }
+
         private static IEnumerable<T> Below<T>(DependencyObject root) where T : DependencyObject
         {
             for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
@@ -307,6 +327,18 @@ namespace AggioCad.Windows
             var w = view.Window;
             s.Values[Session.DocsKey(Win.GetDocs(w))] = "https://aggio-labs.github.io/AggioCad.docs/";
             view.Fill();
+
+            // a section of a window of pages (Pages.cs) drawn on its page:
+            if (section != "" && view.Pages != null && Part(w, section.Split('+')[0].Trim()) is FrameworkElement onPage)
+                view.Pages.ShowOf(onPage);
+
+            // a section of a window of pages drawn whole: the page that scrolls (agl:Win.Grow) as high as what it holds,
+            // so a section lower than the height of the window is not cut:
+            if (section != "" && view.Pages != null)
+            {
+                foreach (var sv in Logical<ScrollViewer>(w).Where(v => Win.GetGrow(v) == "1"))
+                    sv.Height = double.NaN;
+            }
 
             // The content of the window, without its title bar nor a frame, with the resources and
             // the text settings of the window (its styles, its theme):

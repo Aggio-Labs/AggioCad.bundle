@@ -32,6 +32,9 @@
 // summary of the whole recording and opens the file. AutoCAD closed ends it too. The file
 // names the drawings by their file name only, never their folder (it may be sent in a public
 // GitHub issue, as the reports of Agl-Diagnostics).
+// The steps timed are those of this plugin (Work.cs) and of the plugins that publish theirs
+// (Steps.cs, linked in each): Display colors, Scaled lineweights and the reactors of
+// AggioCad.Windows. They are taken each second (Collect), named "<source>: <step>".
 
 using System;
 using System.Collections.Concurrent;
@@ -70,12 +73,18 @@ namespace AggioCad.Ribbon
 
         private static readonly Dictionary<string, Agg> Whole = new(StringComparer.Ordinal);
         private static readonly Queue<(long At, long Ticks, string Name)> Last = new();
+        /// <summary>
+        /// ---- the steps of the other plugins (Steps.cs): taken each second ----
+        /// </summary>
+        private static readonly List<(string Name, Func<bool, object> Take)> Sources = new();
+
         private static readonly ConcurrentQueue<(long At, long Ticks)> Stalls = new();
         /// <summary>
         /// ---- the drawings and the commands ----
         /// </summary>
         private static readonly HashSet<Document> Watched = new();
 
+        private static readonly Dictionary<string, int> CommandNames = new(StringComparer.Ordinal);   // of the minute
         private static DateTime _began;
 
         private static DispatcherTimer _timer;
@@ -83,6 +92,7 @@ namespace AggioCad.Ribbon
         private static long _lastIdle = -1;
         private static long _noIdleMinute;
         private static int _idlesMinute;
+        private static long _offset;      // Stopwatch.GetTimestamp() - Now: their clock to this one
         /// <summary>
         /// ---- the stalls and the cursor, watched by threads of their own ----
         /// </summary>
@@ -112,8 +122,8 @@ namespace AggioCad.Ribbon
         {
             if (_ui != null && !_ui.CheckAccess()) return;
             long at = Now - ticks;
-            Add(Minute, name, ticks);
-            Add(Whole, name, ticks);
+            Add(Minute, name, 1, ticks);
+            Add(Whole, name, 1, ticks);
             Last.Enqueue((at, ticks, name));
             while (Last.Count > 0 && Last.Peek().At < Now - Ticks(Recent)) Last.Dequeue();
             if (name == "AutoCAD idle (events)")
@@ -138,11 +148,12 @@ namespace AggioCad.Ribbon
             Directory.CreateDirectory(dir);
             _began = DateTime.Now;
             File = Path.Combine(dir, "Recording " + _began.ToString("yyyy-MM-dd HHmmss", CultureInfo.InvariantCulture) + ".txt");
-            Minute.Clear(); Whole.Clear(); Last.Clear(); Pending.Clear();
+            Minute.Clear(); Whole.Clear(); Last.Clear(); Pending.Clear(); CommandNames.Clear();
             while (Stalls.TryDequeue(out _)) { }
             _lastIdle = -1; _noIdleMinute = 0; _idlesMinute = 0; _seconds = 0;
             _stallsMinute = _cursorMinute = _answers = 0; _stallMaxMinute = 0;
             _stallsWhole = _cursorWhole = _marks = _commandsMinute = _commandsWhole = 0; _stallMaxWhole = 0;
+            Connect();
             var v = AcApp.Version;
             System.IO.File.WriteAllLines(File, new[]
             {
@@ -150,11 +161,15 @@ namespace AggioCad.Ribbon
                 "AutoCAD " + v.Major + "." + v.Minor + ", " + Docs() + " drawing(s) open, the current one " + NameOf(AcApp.DocumentManager.MdiActiveDocument),
                 "Display " + (Env("DynalispDisplayOn") == "1" ? "on" : "off") + ", Interface " + (Env("DynalispInterface") ?? "-")
                     + ", File tabs " + (Env("DynalispFileTabColors") ?? "-") + ", parts of the plugin " + Work.PartsOff(),
+                "Steps timed: ribbon" + string.Concat(Sources.Select(x => ", " + x.Name))
+                    + (Sources.Count < 3 ? " (Display colors, Scaled lineweights or the reactors not loaded)" : "")
+                    + "; a regeneration asked counts the objects it draws.",
                 "Each minute: a summary. At once: AutoCAD not answering for " + Stall + " ms or more,",
                 "the commands of " + (SlowCommand / 1000) + " s or more, the drawings opened and closed, and each Bug now you clicked.",
                 "",
             });
             On = true;
+            Collect(true);
             var dm = AcApp.DocumentManager;
             foreach (Document d in dm) Watch(d);
             dm.DocumentCreated += OnCreated;
@@ -180,6 +195,7 @@ namespace AggioCad.Ribbon
         {
             if (!On) return;
             _marks++;
+            Collect(true);
             Drain();
             long from = Now - Ticks(Recent);
             var steps = Last.Where(l => l.At >= from).GroupBy(l => l.Name)
@@ -188,7 +204,8 @@ namespace AggioCad.Ribbon
             Line("*** BUG NOW #" + _marks + " (marked by you) in " + NameOf(AcApp.DocumentManager.MdiActiveDocument) + ", " + Docs() + " drawing(s) open"
                  + (_command != null ? ", command " + _command : "") + ", parts of the plugin " + Work.PartsOff() + " ***");
             Line("    the last 15 s: " + _idlesMinute + " Idle this minute, the longest without " + Ms(_noIdleMinute) + " ms, cursor changed "
-                 + _cursorMinute + " x this minute; steps of the plugin:");
+                 + _cursorMinute + " x this minute" + (CommandNames.Count > 0 ? ", commands this minute: " + Commands() : "")
+                 + "; steps of AggioCad:");
             foreach (var (name, ms, n) in steps.Take(12)) Line("      " + (ms + " ms").PadLeft(8) + "  " + n.ToString(CultureInfo.InvariantCulture).PadLeft(6) + " x  " + name);
             if (steps.Count == 0) Line("      none");
             Line("");
@@ -217,6 +234,7 @@ namespace AggioCad.Ribbon
             _run = false;
             try { _timer?.Stop(); } catch { }
             _timer = null;
+            Collect(false);
             Drain();
             Summary();
             var span = DateTime.Now - _began;
@@ -225,7 +243,7 @@ namespace AggioCad.Ribbon
             Line("Ended after " + span.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture) + ": " + _marks + " Bug now, AutoCAD not answering 100 ms+ " + _stallsWhole + " x"
                  + (_stallsWhole > 0 ? " (the longest " + Ms(_stallMaxWhole) + " ms)" : "") + ", cursor changed " + _cursorWhole + " x, "
                  + _commandsWhole + " command(s).");
-            Line("The plugin worked " + Ms(work) + " ms in all; its steps, the longest first:");
+            Line("AggioCad worked " + Ms(work) + " ms in all" + (work > 0 ? " (" + BySource(Whole) + ")" : "") + "; its steps, the longest first:");
             foreach (var kv in Whole.OrderByDescending(kv => kv.Value.Ticks).ThenByDescending(kv => kv.Value.Count).Take(25))
                 Line("    " + (Ms(kv.Value.Ticks) + " ms").PadLeft(9) + "  " + kv.Value.Count.ToString(CultureInfo.InvariantCulture).PadLeft(8) + " x  " + kv.Key);
             Flush();
@@ -250,12 +268,76 @@ namespace AggioCad.Ribbon
 
         private static long Ticks(int ms) => Stopwatch.Frequency * ms / 1000;
 
-        private static void Add(Dictionary<string, Agg> d, string name, long ticks)
+        private static void Add(Dictionary<string, Agg> d, string name, int count, long ticks)
         {
             if (!d.TryGetValue(name, out var a)) d[name] = a = new Agg();
-            a.Count++;
+            a.Count += count;
             a.Ticks += ticks;
         }
+
+        private static void Connect()
+        {
+            Sources.Clear();
+            _offset = Stopwatch.GetTimestamp() - Now;
+            try
+            {
+                var d = AppDomain.CurrentDomain;
+                foreach (var name in d.GetData("AggioCad.Work.Sources") as string[] ?? new string[0])
+                    if (d.GetData("AggioCad.Work." + name) is Func<bool, object> take) Sources.Add((name, take));
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// What they timed since the last time (on: they go on timing; off: they stop): the
+        /// totals of each step, and their bursts of 5 ms or more for the stalls (During).
+        /// </summary>
+        private static void Collect(bool on)
+        {
+            foreach (var (_, take) in Sources)
+            {
+                try
+                {
+                    if (!(take(on) is object[] r) || r.Length < 6) continue;
+                    var names = (string[])r[0];
+                    var counts = (int[])r[1];
+                    var ticks = (long[])r[2];
+                    var starts = (long[])r[3];
+                    var spans = (long[])r[4];
+                    var steps = (int[])r[5];
+                    for (int i = 0; i < names.Length; i++)
+                    {
+                        if (counts[i] == 0) continue;
+                        Add(Minute, names[i], counts[i], ticks[i]);
+                        Add(Whole, names[i], counts[i], ticks[i]);
+                    }
+
+                    for (int i = 0; i < starts.Length; i++)
+                        Last.Enqueue((starts[i] - _offset, spans[i], names[steps[i]]));
+                }
+                catch { }
+            }
+
+            while (Last.Count > 0 && Last.Peek().At < Now - Ticks(Recent)) Last.Dequeue();
+        }
+
+        /// <summary>
+        /// The plugin a step is of: the source its name begins with, else this one (the ribbon).
+        /// </summary>
+        private static string SourceOf(string step)
+        {
+            foreach (var (name, _) in Sources)
+                if (step.StartsWith(name + ":", StringComparison.Ordinal)) return name;
+            return "ribbon";
+        }
+
+        /// <summary>
+        /// The time of each plugin: "ribbon 120 ms, display colors 300 ms".
+        /// </summary>
+        private static string BySource(Dictionary<string, Agg> d) =>
+            string.Join(", ", d.GroupBy(kv => SourceOf(kv.Key)).Select(g => (g.Key, Ticks: g.Sum(kv => kv.Value.Ticks)))
+                               .Where(x => x.Ticks > 0).OrderByDescending(x => x.Ticks)
+                               .Select(x => x.Key + " " + Ms(x.Ticks) + " ms"));
 
         /// <summary>
         /// The command running and the steps of the plugin of 5 ms or more between two times:
@@ -265,7 +347,7 @@ namespace AggioCad.Ribbon
             var steps = Last.Where(l => l.At + l.Ticks >= from && l.At <= to && Ms(l.Ticks) >= 5)
                             .GroupBy(l => l.Name).Select(g => g.Key + " " + Ms(g.Sum(x => x.Ticks)) + " ms").ToList();
             return (_command != null ? ", during " + _command : "")
-                 + "; steps of the plugin in it: " + (steps.Count == 0 ? "none" : string.Join(", ", steps));
+                 + "; steps of AggioCad in it: " + (steps.Count == 0 ? "none" : string.Join(", ", steps));
         }
 
         private static void Pinger()
@@ -305,6 +387,13 @@ namespace AggioCad.Ribbon
                 Thread.Sleep(5);
             }
         }
+
+        /// <summary>
+        /// "LINE 3, QSAVE": the commands of the minute, the most run first.
+        /// </summary>
+        private static string Commands() =>
+            string.Join(", ", CommandNames.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Take(12)
+                                          .Select(kv => kv.Key + (kv.Value > 1 ? " " + kv.Value : "")));
 
         private static string NameOf(Document d)
         {
@@ -353,6 +442,7 @@ namespace AggioCad.Ribbon
         {
             _command = e.GlobalCommandName;
             _commandAt = Now;
+            if (_command != null) CommandNames[_command] = CommandNames.TryGetValue(_command, out var n) ? n + 1 : 1;
             _commandsMinute++;
             _commandsWhole++;
         }
@@ -393,6 +483,7 @@ namespace AggioCad.Ribbon
         private static void OnSecond(object s, EventArgs e)
         {
             _seconds++;
+            Collect(true);
             Drain();
             Badge.Time(DateTime.Now - _began);
             if (_seconds % 60 == 0) Summary();
@@ -424,16 +515,21 @@ namespace AggioCad.Ribbon
             var top = Minute.Where(kv => kv.Value.Ticks > 0).OrderByDescending(kv => kv.Value.Ticks).Take(3)
                             .Select(kv => kv.Key + " " + Ms(kv.Value.Ticks) + " ms").ToList();
             Line("[minute] " + NameOf(AcApp.DocumentManager.MdiActiveDocument) + " (" + Docs() + " open)"
-                 + " | plugin " + Ms(work) + " ms" + (top.Count > 0 ? " (" + string.Join(", ", top) + ")" : "")
+                 + " | AggioCad " + Ms(work) + " ms" + (work > 0 ? " = " + BySource(Minute) : "")
+                 + (top.Count > 0 ? " (longest: " + string.Join(", ", top) + ")" : "")
                  + " | " + _idlesMinute + " Idle, the longest without " + Ms(_noIdleMinute) + " ms"
                  + " | not answering 100 ms+ " + _stallsMinute + " x" + (_stallsMinute > 0 ? ", the longest " + Ms(_stallMaxMinute) + " ms" : "")
-                 + " | cursor changed " + cursor + " x | " + _commandsMinute + " command(s)");
+                 + " | cursor changed " + cursor + " x | " + _commandsMinute + " command(s)"
+                 + (CommandNames.Count > 0 ? ": " + Commands() : ""));
+            CommandNames.Clear();
             Minute.Clear();
             _idlesMinute = 0; _noIdleMinute = 0; _stallsMinute = 0; _stallMaxMinute = 0; _commandsMinute = 0;
         }
 
         [StructLayout(LayoutKind.Sequential)]
-        private struct CURSORINFO { public int cbSize, flags; public nint hCursor; public int x, y; }
+        private struct CURSORINFO { public int cbSize;
+public int flags; public nint hCursor; public int x;
+public int y; }
 
         /// <summary>
         /// ---- the badge ----

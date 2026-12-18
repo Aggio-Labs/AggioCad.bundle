@@ -46,6 +46,7 @@ namespace AggioCad.Simulation.Core
         public int Isolated;              // the cells of a material that touch no climate
         public int Iterations;
         public double Residual;           // the relative residual reached
+
         /// <summary>
         /// Conjugate gradients preconditioned by the modified incomplete Cholesky factorization
         /// of the matrix (MIC(0), the cells in their order, its 5 diagonals kept; Bridson,

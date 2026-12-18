@@ -43,13 +43,6 @@ namespace AggioCad.Core.Tests
             Assert.Equal(1, store.Files);
         }
 
-        private string Write(string name, string text)
-        {
-            var p = Path.Combine(dir, name);
-            File.WriteAllText(p, text, Encoding.Latin1);
-            return p;
-        }
-
         [Fact]
         public void AFileChangedIsReadAgain()
         {
@@ -63,6 +56,13 @@ namespace AggioCad.Core.Tests
             File.SetLastWriteTimeUtc(p, DateTime.UtcNow.AddSeconds(5));
             Assert.Equal("X", store.Get(p).Rows[0][1]);
             Assert.Equal(3, store.Reads);
+        }
+
+        private string Write(string name, string text)
+        {
+            var p = Path.Combine(dir, name);
+            File.WriteAllText(p, text, Encoding.Latin1);
+            return p;
         }
 
         [Fact]

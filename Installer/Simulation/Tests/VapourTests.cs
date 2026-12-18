@@ -29,6 +29,7 @@ namespace AggioCad.Simulation.Tests
         private const double Te = -10;
         private const double RhI = 50;
         private const double RhE = 80;
+
         [Fact]
         public void AVapourBarrierOnTheWarmSideKeepsTheWallDry()
         {

@@ -36,6 +36,33 @@ namespace AggioCad.Simulation.Tests
             Assert.All(mo.Months, m => Assert.False(m.Condenses));
         }
 
+        [Fact]
+        public void TheSameClimateEveryMonthAddsUpItsCondensation()
+        {
+            // Insulation inside, open (150), concrete outside, tight (2), -10 C all year: the
+            // water held grows each month by the steady rate of Glaser times its days:
+            var (d, lambda, delta, rs) = Wall(0.04, 150, 1.0, 2);
+            var (temp, rh) = Year(d, All(-10), All(80));
+            var mo = Monthly.Solve(d, lambda, delta, rs, temp, rh, 0.001);
+            var th = Thermal.Solve(d, lambda, temp[0], rs, 0.001);
+            double rate = Vapour.Solve(d, delta, rh[0], th, temp[0], 0.001).Total() * 1e-9;   // g/(s.m)
+            Assert.True(rate > 0);
+            Assert.Equal(0, mo.Start);
+            Assert.False(mo.Dries);
+            double sum = 0;
+            for (int m = 0; m < 12; m++)
+            {
+                sum += rate * Monthly.Days[m] * 86400;
+                Assert.Equal(1, mo.Months[m].Condensed / (rate * Monthly.Days[m] * 86400), 6);
+                Assert.Equal(0, mo.Months[m].Dried, 9);
+                Assert.Equal(1, mo.Months[m].Water / sum, 6);
+            }
+
+            Assert.Equal(11, mo.MaxMonth);
+            Assert.Equal(1, mo.Remaining / sum, 6);
+            Assert.Equal(1, mo.MaxCells.Sum() / sum, 6);
+        }
+
         private static Shape Rect(double x0, double y0, double x1, double y1) =>
             new Shape(new P(x0, y0), new P(x1, y0), new P(x1, y1), new P(x0, y1));
 
@@ -83,33 +110,6 @@ namespace AggioCad.Simulation.Tests
         }
 
         private static double[] All(double x) => Enumerable.Repeat(x, 12).ToArray();
-
-        [Fact]
-        public void TheSameClimateEveryMonthAddsUpItsCondensation()
-        {
-            // Insulation inside, open (150), concrete outside, tight (2), -10 C all year: the
-            // water held grows each month by the steady rate of Glaser times its days:
-            var (d, lambda, delta, rs) = Wall(0.04, 150, 1.0, 2);
-            var (temp, rh) = Year(d, All(-10), All(80));
-            var mo = Monthly.Solve(d, lambda, delta, rs, temp, rh, 0.001);
-            var th = Thermal.Solve(d, lambda, temp[0], rs, 0.001);
-            double rate = Vapour.Solve(d, delta, rh[0], th, temp[0], 0.001).Total() * 1e-9;   // g/(s.m)
-            Assert.True(rate > 0);
-            Assert.Equal(0, mo.Start);
-            Assert.False(mo.Dries);
-            double sum = 0;
-            for (int m = 0; m < 12; m++)
-            {
-                sum += rate * Monthly.Days[m] * 86400;
-                Assert.Equal(1, mo.Months[m].Condensed / (rate * Monthly.Days[m] * 86400), 6);
-                Assert.Equal(0, mo.Months[m].Dried, 9);
-                Assert.Equal(1, mo.Months[m].Water / sum, 6);
-            }
-
-            Assert.Equal(11, mo.MaxMonth);
-            Assert.Equal(1, mo.Remaining / sum, 6);
-            Assert.Equal(1, mo.MaxCells.Sum() / sum, 6);
-        }
 
         [Fact]
         public void AWetBandDriesToBothSidesAsGlaserSays()

@@ -29,6 +29,9 @@
 //     style says "Use object lineweight" (Core\PlotStyles.cs).
 //     In a block, an object on layer 0 takes the layer of the block reference and ByBlock
 //     its colour, lineweight and plot style, as when plotting (Context.cs).
+//   - An object on layer 0 (DynalispScaledLineweightsLayer0) or on a layer that does not plot,
+//     Defpoints too (DynalispScaledLineweightsNoPlot), may be shown at a lineweight chosen,
+//     whatever its own or its pen (hundredths of mm; not set: as any other object).
 //   - A DrawableOverrule of the curves (Wide.cs) does it; what it cannot draw (a curve out of
 //     its plane, a polyline that has a width of its own, a lineweight of 0.00 mm) is drawn
 //     by AutoCAD as before. It never acts while plotting (the plot style does the plot) nor
@@ -41,6 +44,10 @@
 //     and a layout changes none, and is not followed by a regeneration.
 //   - (Agl:ScaledLineweights "Explain" handle) says why an object is as wide as it is
 //     (Explain.cs), for the Assistant.
+//   - The Lineweight monitor (Agl-LineweightMonitor, (Agl:LineweightMonitor "Toggle"), for the
+//     session, Escape turns it off): a box beside the cursor with the properties of the
+//     object under it as set and as resolved, its pen and the width it is shown at
+//     (Monitor.cs, Box.cs), on or off whatever the setting says.
 //   - (Agl:ScaledLineweights) says what it does; (Agl:ScaledLineweights "Apply") reads the
 //     settings again and regenerates the drawings (the current one now, the others when they
 //     become current). The plugin reads its settings itself when it loads.
@@ -51,6 +58,8 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using AggioCad.Diagnostics;
+using AggioCad.Lineweights.Core;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.PlottingServices;
@@ -71,6 +80,13 @@ namespace AggioCad.Lineweights
         public static bool On { get; private set; }
         public static bool PlotStyle { get; private set; } // else the lineweight of the object
 
+        /// <summary>
+        /// The lineweight (hundredths of mm) of the objects on layer 0 and on the layers that do
+        /// not plot, whatever their own or their pen; null: as any other object.
+        /// </summary>
+        public static int? Layer0 { get; private set; }
+        public static int? NoPlot { get; private set; }
+
         public static void Read()
         {
             try
@@ -82,6 +98,8 @@ namespace AggioCad.Lineweights
                     string k = key?.GetValue("DynalispScaledLineweights") as string;
                     On = (k == "Object" || k == "PlotStyle") && (key?.GetValue("DynalispDisplayOn") as string) == "1";
                     PlotStyle = k == "PlotStyle";
+                    Layer0 = Widths.Chosen(key?.GetValue("DynalispScaledLineweightsLayer0") as string);
+                    NoPlot = Widths.Chosen(key?.GetValue("DynalispScaledLineweightsNoPlot") as string);
                 }
             }
             catch { On = false; }
@@ -96,13 +114,15 @@ namespace AggioCad.Lineweights
         private static bool _added;
         private static string _error;
         private static readonly Dictionary<Database, string> Checks = new Dictionary<Database, string>();   // read again when idle, regenerated only if a width changed
+        private static readonly int Regenerated = Steps.Name("scaled lineweights: idle check and regeneration");
         private static long _regens;
         private static long _checked;
         private static string _lastRegen;
         private static PlotReactorManager _plots;
         private static volatile bool _plotting;
         private static bool _idle;
-        private static (bool On, bool PlotStyle)? _applied;
+        private static (bool On, bool PlotStyle, int? Layer0, int? NoPlot)? _applied;
+        private static readonly int Changed = Steps.Name("scaled lineweights: layers, layouts and viewports changed");
 
         /// <summary>
         /// (Agl:ScaledLineweights): what the plugin does. (Agl:ScaledLineweights "Apply"): the
@@ -129,13 +149,17 @@ namespace AggioCad.Lineweights
 
         public void Initialize()
         {
+            Steps.Publish("scaled lineweights");
             try
             {
+                Monitor.Restore();
+                AcApp.BeginQuit += (s, e) => Monitor.Restore();
                 AcApp.SystemVariableChanged += OnSysVar;
                 AcApp.DocumentManager.DocumentActivated += OnActivated;
-                AcApp.DocumentManager.DocumentCreated += (s, e) => Watch(e.Document);
+                AcApp.DocumentManager.DocumentCreated += (s, e) => { Watch(e.Document); Monitor.Watch(e.Document); };
                 AcApp.DocumentManager.DocumentToBeDestroyed += (s, e) =>
                 {
+                    Monitor.Forget(e.Document);
                     lock (Stale) Stale.Remove(e.Document);
                     lock (Checks) Checks.Remove(e.Document.Database);
                 };
@@ -148,19 +172,39 @@ namespace AggioCad.Lineweights
             catch (System.Exception ex) { _error = ex.Message; }
         }
 
-        public void Terminate() { }
+        public void Terminate() => Monitor.Restore();
+
+        /// <summary>
+        /// (Agl:LineweightMonitor): "on" or "off". "Toggle", "On" or "Off" turns the box of
+        /// the object under the cursor on or off first (Monitor.cs).
+        /// </summary>
+        [LispFunction("Agl:LineweightMonitor")]
+        public static object LineweightMonitor(ResultBuffer args)
+        {
+            string what = null;
+            if (args != null)
+                foreach (TypedValue tv in args) { what = tv.Value as string; break; }
+            if (string.Equals(what, "Toggle", StringComparison.OrdinalIgnoreCase)) Monitor.Set(!Monitor.On);
+            else if (string.Equals(what, "On", StringComparison.OrdinalIgnoreCase)) Monitor.Set(true);
+            else if (string.Equals(what, "Off", StringComparison.OrdinalIgnoreCase)) Monitor.Set(false);
+            return Monitor.On ? "on" : "off";
+        }
 
         private static string Status()
         {
             if (_error != null) return "not added: " + _error;
-            if (!Settings.On) return "off";
+            string monitor = Monitor.On ? "; Lineweight monitor on, " + Monitor.Shown + " objects read"
+                + (Monitor.LastError != null ? ", last error: " + Monitor.LastError : "") : "";
+            if (!Settings.On) return "off" + monitor;
             double s = (double)Wide.Ticks / Stopwatch.Frequency;
             return "on: " + (Settings.PlotStyle ? "plot style" : "object") + " lineweights, "
+                + (Settings.Layer0 is int z ? "layer 0 at " + (z / 100.0).ToString("0.00", CultureInfo.InvariantCulture) + " mm, " : "")
+                + (Settings.NoPlot is int n ? "non-plotting layers at " + (n / 100.0).ToString("0.00", CultureInfo.InvariantCulture) + " mm, " : "")
                 + Wide.Drawn + " curves drawn wide in " + s.ToString("0.00", CultureInfo.InvariantCulture) + " s, "
                 + Wide.Native + " left to AutoCAD (" + Wide.Unknown + " in a block drawn apart from its references), "
                 + _regens + " regenerations asked" + (_lastRegen != null ? " (last: " + _lastRegen + ")" : "")
                 + ", " + _checked + " changes that needed none"
-                + (Wide.LastError != null ? ", last error: " + Wide.LastError : "");
+                + (Wide.LastError != null ? ", last error: " + Wide.LastError : "") + monitor;
         }
 
         /// <summary>
@@ -201,7 +245,8 @@ namespace AggioCad.Lineweights
             }
             catch (System.Exception ex) { _error = ex.Message; }
             State.DropAll();
-            var now = (Settings.On, Settings.PlotStyle);
+            Monitor.Changed();
+            var now = (Settings.On, Settings.PlotStyle, Settings.Layer0, Settings.NoPlot);
             bool changed = _applied == null ? Settings.On : !_applied.Value.Equals(now) && (Settings.On || _applied.Value.On);
             _applied = now;
             if (!changed) return;
@@ -221,17 +266,46 @@ namespace AggioCad.Lineweights
 
         private static void OnModified(object sender, ObjectEventArgs e)
         {
-            if (!_added) return;
             var o = e.DBObject;
-            if (o is LayerTableRecord l && State.LayerChanged(l)) Check(sender as Database, "a layer");
-            else if (o is Layout lay && State.SheetChanged(lay)) Check(sender as Database, "a layout");
-            else if (o is Viewport vp && State.ScaleChanged(vp)) Check(sender as Database, "a viewport");
+            if (!_added)
+            {
+                // Read again by the Lineweight monitor only, which needs no regeneration:
+                if (Monitor.On && (o is LayerTableRecord || o is Layout || o is Viewport) && sender is Database d)
+                {
+                    State.Drop(d);
+                    Monitor.Changed();
+                }
+
+                return;
+            }
+
+            if (!(o is LayerTableRecord || o is Layout || o is Viewport)) return;
+            long t0 = Steps.Begin();
+            try
+            {
+                if (Monitor.On && o is LayerTableRecord) Monitor.Changed();
+                if (o is LayerTableRecord l && State.LayerChanged(l)) Check(sender as Database, "a layer");
+                else if (o is Layout lay && State.SheetChanged(lay)) Check(sender as Database, "a layout");
+                else if (o is Viewport vp && State.ScaleChanged(vp)) Check(sender as Database, "a viewport");
+            }
+            finally { Steps.End(Changed, t0); }
         }
 
         private static void OnSysVar(object sender, Autodesk.AutoCAD.ApplicationServices.SystemVariableChangedEventArgs e)
         {
-            if (!_added) return;
             string n = e.Name?.ToUpperInvariant();
+            if (!_added)
+            {
+                if (Monitor.On && (n == "CANNOSCALE" || n == "LWDEFAULT" || n == "MEASUREMENT" || n == "PSTYLEMODE"))
+                {
+                    var d = AcApp.DocumentManager.MdiActiveDocument;
+                    if (d != null) State.Drop(d.Database);
+                    Monitor.Changed();
+                }
+
+                return;
+            }
+
             if (n == "CANNOSCALE" || n == "LWDEFAULT" || n == "MEASUREMENT" || n == "PSTYLEMODE")
             {
                 var doc = AcApp.DocumentManager.MdiActiveDocument;
@@ -292,9 +366,11 @@ namespace AggioCad.Lineweights
             lock (Stale) forced = Stale.Remove(doc);
             lock (Checks) { check = Checks.TryGetValue(doc.Database, out why); Checks.Remove(doc.Database); }
             if (!forced && !check) return;
+            long t0 = Steps.Begin();
             try
             {
                 bool changed = _added && State.Refresh(doc.Database);
+                Monitor.Changed();
                 if (!forced)
                 {
                     if (!changed) { _checked++; return; }
@@ -306,6 +382,7 @@ namespace AggioCad.Lineweights
                 acad.Regen(1);     // acAllViewports
             }
             catch (System.Exception ex) { Wide.LastError = ex.Message; }
+            finally { Steps.End(Regenerated, t0); }
         }
     }
 }

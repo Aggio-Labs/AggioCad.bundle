@@ -35,7 +35,8 @@
 //   ("vars" cannoscale measurement insunits lunits luprec dimzin)   the system variables
 //   ("keys" key ...)             the names of the layer keys defined (Remote>>Agl:LayerKeyRead)
 //   ("select" . id)              the preset to show (absent: the one shown last)
-//   ("shw" . group)              the Show group set as default (DynalispPresetShow...)
+//   ("shw" . group)              the Show group shown last (DynalispPresetShow..., used
+//                                when DynalispPresetShowLast is "1")
 //   ("pats" (pattern units file) ...)   the units of the patterns of Agl:AsmTabPats or
 //                                Agl:PresetTabPats ("" when no file has it)
 //   ("found" pattern ...)        the Hatch Presets: the patterns of the .pat files of the
@@ -88,7 +89,8 @@
 //
 // The rows sent, the presets being edited and the window waiting for a click of the Manager are
 // kept here between two calls, for each tab; the sort and the preset shown last for the session.
-// The Show group set as default is saved here (setenv), as Remote>>Dyl:PresetWinGet did.
+// The Show group shown last is saved here (setenv) when the windows open on it (Group shown at
+// opening of Agl-Settings, DynalispPresetShowLast "1").
 
 using System;
 using System.Collections.Generic;
@@ -291,6 +293,8 @@ namespace AggioCad.Windows
             }
         }
 
+        internal static string Shown(Lisp.List ctx) => ShowLast() ? TabRun.One(ctx, "shw") as string ?? "" : "";
+
         private static double? Real(object o) => o switch
         {
             double d => d,
@@ -402,19 +406,25 @@ namespace AggioCad.Windows
             }
         }
 
-        /// <summary>
-        /// What the window gave back (Remote&gt;&gt;Dyl:PresetWinGet): the presets, the list, the
-        /// Show group, saved as default when Set default was clicked; the tab picked:
-        /// </summary>
+        // What the window gave back (Remote>>Dyl:PresetWinGet): the presets, the list, the
+        // Show group, kept for the next opening when the windows open on the group shown last;
+        // the tab picked:
         private static string Back(TabKind k, PresetTab t, Session s)
         {
             string V(string key) => s.Values.TryGetValue(key, out var x) ? x : null;
             t.Get(s.Rows.TryGetValue("pst/rows", out var rows) ? rows : null, V("pst.idx"), V("pst.sel"), V("flt"), V("pst.shw"), V("srt"),
                   s.Rows.TryGetValue("pst/als", out var als) ? als : null);
             k.Srt = t.Srt;
-            if (V("pst.shd") == "1") SetEnv(k.ShowSetting, t.Shw);
+            if (ShowLast()) SetEnv(k.ShowSetting, t.Shw);
             return V("tab");
         }
+
+        /// <summary>
+        /// The group a window opens on (Group shown of Agl-Settings, DynalispPresetShowLast): All
+        /// each time it opens, or ("1") the group it showed last, kept in DynalispPresetShow&lt;tool&gt;
+        /// (given by the Lisp in ctx, "shw") each time the window closes:
+        /// </summary>
+        private static bool ShowLast() => StartPage.Env("DynalispPresetShowLast") == "1";
 
         /// <summary>
         /// (setenv name value): the user setting of the FixedProfile of AutoCAD:
@@ -592,7 +602,7 @@ namespace AggioCad.Windows
             List<string[]> rows = null;
             var rl = TabRun.Get(ctx, "rows");
             if (rl != null) rows = rl.Skip(1).OfType<Lisp.List>().Select(r => r.Select(Lisp.Str).ToArray()).ToList();
-            var t = AsmTab.Open(b, u, rows, select, select == null ? Last : null, TabRun.One(ctx, "shw") as string ?? "", Srt,
+            var t = AsmTab.Open(b, u, rows, select, select == null ? Last : null, TabRun.Shown(ctx), Srt,
                                 TabRun.Strs(TabRun.Get(ctx, "keys")), TabRun.One(ctx, "border") as string, PatUnits);
             status = t != null ? 0 : rows == null && Materials.Both(b, u.Dimzin) != null ? -1 : -2;
             return t;
@@ -606,7 +616,7 @@ namespace AggioCad.Windows
 
         public override PresetTab Open(Bundle b, Units u, Lisp.List ctx, string select, out int status)
         {
-            var t = HatchTab.Open(b, u, select, select == null ? Last : null, TabRun.One(ctx, "shw") as string ?? "", Srt,
+            var t = HatchTab.Open(b, u, select, select == null ? Last : null, TabRun.Shown(ctx), Srt,
                                   TabRun.Strs(TabRun.Get(ctx, "keys")), TabRun.Strs(TabRun.Get(ctx, "found")), PatUnits);
             status = t != null ? 0 : -2;
             return t;
@@ -637,7 +647,7 @@ namespace AggioCad.Windows
 
         public override PresetTab Open(Bundle b, Units u, Lisp.List ctx, string select, out int status)
         {
-            var t = MatTab.Open(b, u, select, select == null ? Last : null, TabRun.One(ctx, "shw") as string ?? "", Srt, PatUnits);
+            var t = MatTab.Open(b, u, select, select == null ? Last : null, TabRun.Shown(ctx), Srt, PatUnits);
             status = t != null ? 0 : -2;
             return t;
         }
@@ -656,7 +666,7 @@ namespace AggioCad.Windows
 
         public override PresetTab Open(Bundle b, Units u, Lisp.List ctx, string select, out int status)
         {
-            var t = ShapeTab.Open(b, u, select, select == null ? Last : null, TabRun.One(ctx, "shw") as string ?? "", Srt,
+            var t = ShapeTab.Open(b, u, select, select == null ? Last : null, TabRun.Shown(ctx), Srt,
                                   TabRun.Strs(TabRun.Get(ctx, "keys")), TabRun.Strs(TabRun.Get(ctx, "shapes")), PatUnits);
             status = t != null ? 0 : -2;
             return t;
@@ -697,7 +707,7 @@ namespace AggioCad.Windows
                 return null;
             }
 
-            var t = QuickDrawTab.Open(b, u, select, select == null ? Last : null, TabRun.One(ctx, "shw") as string ?? "", Srt,
+            var t = QuickDrawTab.Open(b, u, select, select == null ? Last : null, TabRun.Shown(ctx), Srt,
                                       TabRun.Strs(TabRun.Get(ctx, "keys")), PatUnits, asms);
             status = t != null ? 0 : -2;
             return t;

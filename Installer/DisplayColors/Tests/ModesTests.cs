@@ -168,6 +168,35 @@ public class ModesTests
         Assert.InRange(grey.R, 64, 224);
     }
 
+    /// <summary>
+    /// Layer 0 and the layers that do not plot (DynalispDisplayColorsLayer0, ...NoPlot and their
+    /// ...Color): "1" their own colour, as Keep non-plotting layers wrote it; else the colour
+    /// chosen; else the colour of the mode.
+    /// </summary>
+    [Fact]
+    public void ReadsTheRulesOfLayer0AndNonPlottingLayers()
+    {
+        var mode = new Paint { Aci = 3 };
+        Assert.Equal(RuleKind.Mode, Rule.Parse(null, null).Kind);
+        Assert.Equal(RuleKind.Mode, Rule.Parse("0", "").Kind);
+        Assert.Equal(RuleKind.Mode, Rule.Parse("0", "Red").Kind);
+        Assert.Same(mode, Rule.Parse("", "").Of(mode));
+        Assert.Null(Rule.Parse("1", "5").Of(mode));                          // its own first
+        Assert.Equal(5, Rule.Parse("0", "5").Of(mode).Aci);
+        Assert.Equal(8, Rule.Parse(null, "8").Of(mode).Aci);
+        var t = Rule.Parse("", "128,128,128").Of(null);
+        Assert.True(t.True);
+        Assert.Equal("128,128,128", t.ToString());
+    }
+
+    [Theory]
+    [InlineData("Defpoints", true)]
+    [InlineData("DEFPOINTS", true)]
+    [InlineData("Plan|Defpoints", true)]
+    [InlineData("0", false)]
+    [InlineData("A-Defpoints", false)]
+    public void KnowsDefpointsNeverPlots(string layer, bool never) => Assert.Equal(never, Modes.NeverPlots(layer));
+
     private static string Shipped()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

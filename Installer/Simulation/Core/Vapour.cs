@@ -46,6 +46,7 @@ namespace AggioCad.Simulation.Core
         public const int MaxRounds = 200;
 
         public const double Loose = 1e-6;   // the residual of the solves while the cells held change
+
         /// <summary>
         /// Between two solves, the cells held and the cells next to them relaxed alone (projected
         /// Gauss-Seidel): each one at the pressure its neighbours give it, held at the saturation

@@ -561,6 +561,7 @@ namespace AggioCad.Ribbon
         public bool Pending = true;
 
         private int _notBefore = Environment.TickCount;
+
         public abstract string ButtonId { get; } // RBN_DYL_CMD_AGL_LAYERPHASE
         public abstract string Command { get; } // AGL-LAYERPHASE (to find the button by its macro)
         public virtual string Label => null;          // the label of the button, when not its command name

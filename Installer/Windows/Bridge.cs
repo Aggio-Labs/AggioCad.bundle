@@ -95,6 +95,10 @@ namespace AggioCad.Windows
 
             // The reactors of AggioCad (Auto layer keys, Auto-phase, Auto draw order, Settings sync) (Reactors.cs):
             Reactors.Init();
+
+            // The Display wheel and its shortcut, while it is on (Wheel.cs):
+            Wheel.Init();
+            PlotStyleCheck.Init();
         }
 
         public void Terminate()
@@ -231,6 +235,15 @@ namespace AggioCad.Windows
         }
 
         /// <summary>
+        /// The theme of AutoCAD: COLORTHEME 0 dark, 1 light:
+        /// </summary>
+        internal static bool DarkTheme()
+        {
+            try { return Convert.ToInt32(AcApp.GetSystemVariable("COLORTHEME"), CultureInfo.InvariantCulture) == 0; }
+            catch { return false; }
+        }
+
+        /// <summary>
         /// (status (key . value) ... (table row ...) ...) of the window of s:
         /// </summary>
         private static ResultBuffer Result(Session s, int status)
@@ -263,15 +276,6 @@ namespace AggioCad.Windows
 
             rb.Add(new TypedValue((int)LispDataType.ListEnd));
             return rb;
-        }
-
-        /// <summary>
-        /// The theme of AutoCAD: COLORTHEME 0 dark, 1 light:
-        /// </summary>
-        internal static bool DarkTheme()
-        {
-            try { return Convert.ToInt32(AcApp.GetSystemVariable("COLORTHEME"), CultureInfo.InvariantCulture) == 0; }
-            catch { return false; }
         }
 
         internal static string Message(System.Exception e)
@@ -415,6 +419,18 @@ namespace AggioCad.Windows
             catch { return null; }
         }
 
+        public void Set(string name, string value)
+        {
+            try
+            {
+                var d = Read();
+                d[name] = value;
+                using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(KeyPath))
+                    key?.SetValue(Setting, string.Join("|", d.Select(kv => kv.Key + ":" + kv.Value)));
+            }
+            catch { }
+        }
+
         private static Dictionary<string, string> Read()
         {
             var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -428,18 +444,6 @@ namespace AggioCad.Windows
             }
 
             return d;
-        }
-
-        public void Set(string name, string value)
-        {
-            try
-            {
-                var d = Read();
-                d[name] = value;
-                using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(KeyPath))
-                    key?.SetValue(Setting, string.Join("|", d.Select(kv => kv.Key + ":" + kv.Value)));
-            }
-            catch { }
         }
     }
 }

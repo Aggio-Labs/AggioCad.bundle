@@ -68,12 +68,14 @@ namespace AggioCad.Ribbon
         private static readonly Dictionary<string, Stat> Stats = new(StringComparer.Ordinal);
 
         private static readonly Stopwatch Clock = Stopwatch.StartNew();
+
         /// <summary>
         /// The steps of 5 ms or more during a test, to find those that ran in a stall:
         /// </summary>
         private static readonly List<(long At, long Ticks, string Name)> Long = new();
 
         private static readonly HashSet<string> Off = new(StringComparer.OrdinalIgnoreCase);
+
         /// <summary>
         /// Every step during a test (its end), to find those just before a change of the cursor:
         /// </summary>
@@ -96,6 +98,7 @@ namespace AggioCad.Ribbon
         private static volatile bool _ping;
         private static long _worst;
         private static long _answers;
+
         public static bool IsOff(string part) => Off.Contains(part);
 
         public static string PartsOff() => Off.Count == 0 ? "none off" : string.Join(" ", Parts.Where(Off.Contains)) + " off";
@@ -385,12 +388,18 @@ namespace AggioCad.Ribbon
         /// ---- the cursor ----
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
-        private struct CURSORINFO { public int cbSize;
+        private struct CURSORINFO
+        {
+            public int cbSize;
 public int flags; public nint hCursor; public int x;
-public int y; }
+public int y;
+        }
 
-        private sealed class Stat { public int Count; public long Ticks;
-public long Max; }
+        private sealed class Stat
+        {
+            public int Count; public long Ticks;
+public long Max;
+        }
     }
 
     /// <summary>

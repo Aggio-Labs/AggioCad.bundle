@@ -194,7 +194,13 @@ namespace AggioCad.Windows
         /// The drawings seen current by the timer (opened: their changes with no command are a
         /// plugin's), and those whose command just ended (until AutoCAD is idle):
         /// </summary>
-        private static readonly HashSet<Database> _ready = new HashSet<Database>(), _tail = new HashSet<Database>();
+        private static readonly HashSet<Database> _ready = new HashSet<Database>();
+
+        /// <summary>
+        /// The drawings seen current by the timer (opened: their changes with no command are a
+        /// plugin's), and those whose command just ended (until AutoCAD is idle):
+        /// </summary>
+        private static readonly HashSet<Database> _tail = new HashSet<Database>();
         private static readonly HashSet<string> NotEdits = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "UNDO", "U", "REDO", "MREDO", "OOPS", "QSAVE", "SAVE", "SAVEAS", "SAVEALL", "CLOSE", "CLOSEALL", "QUIT", "EXIT",
@@ -211,9 +217,13 @@ namespace AggioCad.Windows
         private static int _last = Environment.TickCount;
         private static int _lastFlush = Environment.TickCount;
         private static bool _on;
-        private static string _fail, _lastDrawing;
+        private static string _fail;
+        private static string _lastDrawing;
         private static DateTime _lastWrite;
-        private static double _session, _sessionActive, _sessionEditing, _sessionActiveEditing;
+        private static double _session;
+        private static double _sessionActive;
+        private static double _sessionEditing;
+        private static double _sessionActiveEditing;
 
         /// <summary>
         /// the counts saved this session (Edits, Plugin edits, Added, Erased):
@@ -224,9 +234,64 @@ namespace AggioCad.Windows
         /// The ticks of this session, counted or not and why (for (Agl:Activity): the time
         /// counted nowhere tells which test held it back):
         /// </summary>
-        private static int _ticks, _counted, _activeTicks, _editTicks, _offTicks, _startTicks, _noDocTicks, _noDwgTicks, _backTicks, _idleTicks;
+        private static int _ticks;
+
+        /// <summary>
+        /// The ticks of this session, counted or not and why (for (Agl:Activity): the time
+        /// counted nowhere tells which test held it back):
+        /// </summary>
+        private static int _counted;
+
+        /// <summary>
+        /// The ticks of this session, counted or not and why (for (Agl:Activity): the time
+        /// counted nowhere tells which test held it back):
+        /// </summary>
+        private static int _activeTicks;
+
+        /// <summary>
+        /// The ticks of this session, counted or not and why (for (Agl:Activity): the time
+        /// counted nowhere tells which test held it back):
+        /// </summary>
+        private static int _editTicks;
+
+        /// <summary>
+        /// The ticks of this session, counted or not and why (for (Agl:Activity): the time
+        /// counted nowhere tells which test held it back):
+        /// </summary>
+        private static int _offTicks;
+
+        /// <summary>
+        /// The ticks of this session, counted or not and why (for (Agl:Activity): the time
+        /// counted nowhere tells which test held it back):
+        /// </summary>
+        private static int _startTicks;
+
+        /// <summary>
+        /// The ticks of this session, counted or not and why (for (Agl:Activity): the time
+        /// counted nowhere tells which test held it back):
+        /// </summary>
+        private static int _noDocTicks;
+
+        /// <summary>
+        /// The ticks of this session, counted or not and why (for (Agl:Activity): the time
+        /// counted nowhere tells which test held it back):
+        /// </summary>
+        private static int _noDwgTicks;
+
+        /// <summary>
+        /// The ticks of this session, counted or not and why (for (Agl:Activity): the time
+        /// counted nowhere tells which test held it back):
+        /// </summary>
+        private static int _backTicks;
+
+        /// <summary>
+        /// The ticks of this session, counted or not and why (for (Agl:Activity): the time
+        /// counted nowhere tells which test held it back):
+        /// </summary>
+        private static int _idleTicks;
 
         internal static string Folder => Path.Combine(StartPage.Root(), "User", "Start");
+
         /// <summary>
         /// The counts saved this session (since AutoCAD started), by the name of their measure:
         /// </summary>
@@ -856,14 +921,14 @@ namespace AggioCad.Windows
         /// </summary>
         public readonly List<ObjectId> AddedIn = new List<ObjectId>();
 
-        public int Depth;
-        public bool Skip;
-        public bool Plugin;
-        public bool Changed;
-
         /// <summary>
         /// the layouts (or blocks) of the objects added and erased, told apart at the end:
         /// </summary>
         public readonly List<ObjectId> ErasedIn = new List<ObjectId>();
+
+        public int Depth;
+        public bool Skip;
+        public bool Plugin;
+        public bool Changed;
     }
 }

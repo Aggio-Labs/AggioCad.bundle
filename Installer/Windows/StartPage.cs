@@ -83,6 +83,7 @@ namespace AggioCad.Windows
         private const string PreviewDocs = @"Core\Agl-StartPagePreview.htm";
 
         /// <summary>
+        /// The measure of the active time, picked on the page or in Agl-Settings (SettingsMore.cs).
         /// The columns of the cards (ColumnChoice), each kept in a user setting, unset (as many
         /// as fit) until the user picks one: a view choice of the page, never in Agl-Settings.
         /// </summary>
@@ -128,7 +129,9 @@ namespace AggioCad.Windows
         private static HwndSource _src;
         private static Session _s;
         private static View _view;
-        private static bool _dark, _shown, _reading;
+        private static bool _dark;
+        private static bool _shown;
+        private static bool _reading;
         private static string _look;
         private static string _fail;
         private static string _found;
@@ -1260,7 +1263,8 @@ namespace AggioCad.Windows
         /// </summary>
         private const int WS_CLIPSIBLINGS = 0x04000000;
         private const int SW_HIDE = 0, SW_SHOW = 5, GW_CHILD = 5, GW_HWNDNEXT = 2;
-        private const uint SWP_NOACTIVATE = 0x0010, SWP_SHOWWINDOW = 0x0040;
+        private const uint SWP_NOACTIVATE = 0x0010;
+        private const uint SWP_SHOWWINDOW = 0x0040;
         private static readonly nint HWND_TOP = nint.Zero;
 
         private delegate bool EnumProc(nint hwnd, nint lParam);
@@ -1424,7 +1428,10 @@ namespace AggioCad.Windows
         }
 
         [StructLayout(LayoutKind.Sequential)]
-        private struct RECT { public int Left, Top, Right, Bottom; }
+        private struct RECT { public int Left;
+public int Top;
+public int Right;
+public int Bottom; }
     }
 
     /// <summary>
@@ -1432,11 +1439,14 @@ namespace AggioCad.Windows
     /// </summary>
     internal sealed class StartupInfo
     {
-        public readonly List<string> Warnings = new List<string>(), Errors = new List<string>();
-        public int Ms, Commands, Aliases;
+        public readonly List<string> Warnings = new List<string>();
+        public int Ms;
+        public int Commands;
+        public int Aliases;
         public string Drawing = "";
         public DateTime Time;
         public bool Earlier;
+        public readonly List<string> Errors = new List<string>();
         public readonly List<KeyValuePair<string, int>> Steps = new List<KeyValuePair<string, int>>();
     }
 

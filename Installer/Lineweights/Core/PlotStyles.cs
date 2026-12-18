@@ -175,18 +175,18 @@ namespace AggioCad.Lineweights.Core
         /// </summary>
         public PlotStyle OfName(string name) => name != null && _byName.TryGetValue(name, out var s) ? s : null;
 
-        private void Add(PlotStyle s)
-        {
-            Styles.Add(s);
-            _byIndex[s.Index] = s;
-            if (!string.IsNullOrEmpty(s.Name) && !_byName.ContainsKey(s.Name)) _byName[s.Name] = s;
-        }
-
         /// <summary>
         /// The lineweight of a style in millimetres, or null for "Use object lineweight" (an
         /// index that is not in the table, 255) or no style.
         /// </summary>
         public double? Millimetres(PlotStyle s) =>
             s != null && Lineweights.TryGetValue(s.Lineweight, out double mm) ? mm : (double?)null;
+
+        private void Add(PlotStyle s)
+        {
+            Styles.Add(s);
+            _byIndex[s.Index] = s;
+            if (!string.IsNullOrEmpty(s.Name) && !_byName.ContainsKey(s.Name)) _byName[s.Name] = s;
+        }
     }
 }

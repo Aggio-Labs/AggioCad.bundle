@@ -46,7 +46,7 @@
 //   agl:Win.Jump="lst"                      on a ListBox: its item i clicked scrolls the list lst
 //                                           to its item i, at the top (the contents of What's
 //                                           New), and is picked no more
-//   agl:Win.Open="Agl-Settings-Display.xaml" on a button: opens that window over this one,
+//   agl:Win.Open="Agl-Settings-DisplayColors.xaml" on a button: opens that window over this one,
 //                                           beside this file; its OK keeps its values,
 //                                           its Cancel puts them back
 //   agl:Win.PickColor="col"                 on a button: the color window of AutoCAD, on the
@@ -58,6 +58,9 @@
 //   agl:Win.Selects="lst:*"                 on a button: selects every item of the list lst;
 //                                           "lst:" none, "lst:@ref/sel" the items whose
 //                                           indexes are the value of ref/sel ("0 3")
+//   agl:Win.Shortcut="1"                    on a text box: not typed in, it writes the key or
+//                                           the button of the mouse pressed in it, with its
+//                                           modifiers ("Ctrl+Shift+W", "Mouse Back"; Shortcut.cs)
 //   agl:Win.Check="positive"                on a text box: checked before the window closes
 //                                           (number, positive, integer)
 //   agl:Win.CheckMessage="..."              what is shown when it fails, in the text named
@@ -89,6 +92,15 @@
 //                                           the values of those keys
 //   agl:Win.Summary="{count} rows"          on a TextBlock or a GroupBox: what the rows hold
 //   agl:Win.SummaryEmpty="No rows."         in its place while there is no row
+//
+// A window of pages (Pages.cs: the Settings window), a side bar of pages and a search box:
+//
+//   agl:Win.Page="overrides"                on a RadioButton of the side bar: shows that page;
+//                                           on a GroupBox: a section of that page
+//   agl:Win.Search="1"                      on a TextBox without a name: finds what is typed
+//                                           in the sections of every page
+//   agl:Win.PageTitle="Search results"      on a TextBlock: the name of the page shown, this
+//                                           text while a search is shown
 //
 // A button with IsDefault closes the window with 1 (OK, Save), one with IsCancel with 0.
 //
@@ -179,7 +191,31 @@ namespace AggioCad.Windows
 
         public static readonly DependencyProperty SummaryProperty = Prop("Summary");
 
+        public static readonly DependencyProperty PageProperty = Prop("Page");
+
+        public static readonly DependencyProperty SearchProperty = Prop("Search");
+
+        public static readonly DependencyProperty PageTitleProperty = Prop("PageTitle");
+
+        public static readonly DependencyProperty ShortcutProperty = Prop("Shortcut");
+
         public static readonly DependencyProperty SummaryEmptyProperty = Prop("SummaryEmpty");
+
+        public static string GetPage(DependencyObject o) => (string)o.GetValue(PageProperty);
+
+        public static void SetPage(DependencyObject o, string v) => o.SetValue(PageProperty, v);
+
+        public static string GetSearch(DependencyObject o) => (string)o.GetValue(SearchProperty);
+
+        public static void SetSearch(DependencyObject o, string v) => o.SetValue(SearchProperty, v);
+
+        public static string GetPageTitle(DependencyObject o) => (string)o.GetValue(PageTitleProperty);
+
+        public static void SetPageTitle(DependencyObject o, string v) => o.SetValue(PageTitleProperty, v);
+
+        public static string GetShortcut(DependencyObject o) => (string)o.GetValue(ShortcutProperty);
+
+        public static void SetShortcut(DependencyObject o, string v) => o.SetValue(ShortcutProperty, v);
 
         public static string GetDocs(DependencyObject o) => (string)o.GetValue(DocsProperty);
 

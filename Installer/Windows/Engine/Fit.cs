@@ -85,6 +85,7 @@ namespace AggioCad.Windows
 
         private const double GalleryLeast = 200;
         private const double ListDefault = 240;
+
         /// <summary>
         /// the least size of a window of several tabs (its content, under the tabs):
         /// </summary>
@@ -115,6 +116,7 @@ namespace AggioCad.Windows
         private Size _lastWant;
         private int _runs;
         private int _runsSince;
+
         private Fit(Window w, FrameworkElement content, string name, IPlaces places, TabHost tabs)
         {
             _w = w;
@@ -673,18 +675,27 @@ namespace AggioCad.Windows
         /// ---- Windows ----
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
-        private struct RECT { public int Left;
+        private struct RECT
+        {
+            public int Left;
 public int Top;
 public int Right;
-public int Bottom; }
+public int Bottom;
+        }
 
         [StructLayout(LayoutKind.Sequential)]
-        private struct POINT { public int X;
-public int Y; }
+        private struct POINT
+        {
+            public int X;
+public int Y;
+        }
 
         [StructLayout(LayoutKind.Sequential)]
-        private struct MONITORINFO { public int cbSize; public RECT rcMonitor;
-public RECT rcWork; public int dwFlags; }
+        private struct MONITORINFO
+        {
+            public int cbSize; public RECT rcMonitor;
+public RECT rcWork; public int dwFlags;
+        }
 
         /// <summary>
         /// A list that grows with the window: its height at the size of the file and its least:

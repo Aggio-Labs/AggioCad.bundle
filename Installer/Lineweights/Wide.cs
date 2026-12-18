@@ -26,6 +26,7 @@
 using System;
 using System.Diagnostics;
 using System.Threading;
+using AggioCad.Diagnostics;
 using AggioCad.Lineweights.Core;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
@@ -42,6 +43,16 @@ namespace AggioCad.Lineweights
         public static long Unknown;
         public static long Ticks;      // the time spent drawing wide (Stopwatch ticks)
         public static volatile string LastError;
+        /// <summary>
+        /// The steps timed for DIAG-RECORD (Steps.cs):
+        /// </summary>
+        internal static readonly int Widened = Steps.Name("scaled lineweights: lines drawn wide");
+
+        /// <summary>
+        /// The steps timed for DIAG-RECORD (Steps.cs):
+        /// </summary>
+        internal static readonly int Read = Steps.Name("scaled lineweights: blocks and dimensions read");
+
         [ThreadStatic]
         private static bool _native;
 
@@ -98,9 +109,10 @@ namespace AggioCad.Lineweights
         {
             if (_native) { base.ViewportDraw(d, vd); return; }
             bool done = false;
-            long t0 = Stopwatch.GetTimestamp();
+            long t0 = Stopwatch.GetTimestamp(), s0 = Steps.Begin();
             try { done = d is Hatch h ? DrawHatch(h, vd) : Draw((Curve)d, vd); }
             catch (System.Exception ex) { LastError = ex.Message; }
+            finally { Steps.End(Widened, s0); }
             Interlocked.Add(ref Ticks, Stopwatch.GetTimestamp() - t0);
             if (done) { Interlocked.Increment(ref Drawn); return; }
             Interlocked.Increment(ref Native);
@@ -135,6 +147,18 @@ namespace AggioCad.Lineweights
                 && Math.Abs(actual - t.Outer) <= 1e-6 * Math.Max(1, t.Outer))
                 return lack * t.Content;
             return lack;
+        }
+
+        /// <summary>
+        /// The lineweight chosen for what an object plots with, in mm, whatever its own or its
+        /// pen: on layer 0 (the layer it takes, in a block) or on a layer that does not plot
+        /// (Settings.Layer0, Settings.NoPlot; layer 0 first); null: none chosen.
+        /// </summary>
+        internal static double? Chosen(Props p, State s)
+        {
+            if (Settings.Layer0 is int z && p.Layer == s.LayerZero) return z / 100.0;
+            if (Settings.NoPlot is int n && s.Layers.TryGetValue(p.Layer, out var l) && l.NoPlot) return n / 100.0;
+            return null;
         }
 
         /// <summary>
@@ -242,10 +266,15 @@ namespace AggioCad.Lineweights
             var vid = vd.ViewportObjectId;
             var host = !vid.IsNull && vid.Database != null && vid.Database != e.Database ? State.Of(vid.Database) : s;
             var view = host.ViewOf(vid);
+
+            // Plot style, but the tab has no plot style table, or it is not found: shown as Not
+            // set, by AutoCAD (Samuel, 2026-12-17; PlotStyleCheck.cs of AggioCad.Windows says so):
+            if (Settings.PlotStyle && view.Table == null) return 0;
             if (!Resolve(e, s, Context.Top, out var p)) return 0;
             style = Style(p, s, view.Table);
-            double mm = view.Table != null && view.Table.Millimetres(style) is double t ? t
-                      : Widths.Millimetres(p.Lineweight) ?? Widths.Millimetres(s.LwDefault) ?? 0.25;
+            double mm = Chosen(p, s)
+                      ?? (view.Table != null && view.Table.Millimetres(style) is double t ? t
+                      : Widths.Millimetres(p.Lineweight) ?? Widths.Millimetres(s.LwDefault) ?? 0.25);
             double w = Widths.Of(mm, view.Scale, host.Metric);
             if (w <= 0) return 0;
 

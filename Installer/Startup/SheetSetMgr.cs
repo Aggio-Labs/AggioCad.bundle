@@ -40,6 +40,7 @@ namespace AggioCad.Startup
         public static string Library;
         private static readonly Dictionary<string, (Guid Iid, Dictionary<string, int> Slots)> _ifaces =
             new Dictionary<string, (Guid, Dictionary<string, int>)>(StringComparer.OrdinalIgnoreCase);
+
         private static ComTypes.ITypeLib _lib;
 
         private static nint _mgr;      // IAcSmSheetSetMgr*, kept for the session

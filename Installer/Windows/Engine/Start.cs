@@ -538,201 +538,6 @@ namespace AggioCad.Windows
         }
     }
 
-    static partial class StartUi
-    {
-        /// <summary>
-        /// The shape of every picture of a drawing on the page (its width / its height): the
-        /// tiles and the cards are cut to it, a picture filling its frame (Previews.cs makes
-        /// the pictures chosen in it, Frame.cs frames a picture of another shape):
-        /// </summary>
-        public const double PreviewAspect = 1.6;
-
-        public const string RowsSuffix = "/rows";
-
-        public static string F(string[] r, int k) => r.Length > k ? r[k] ?? "" : "";
-
-        public static TextBlock Text(string text, string brush = null, double size = 0, bool bold = false)
-        {
-            var t = new TextBlock { Text = text ?? "", TextTrimming = TextTrimming.CharacterEllipsis };
-            if (brush != null) t.SetResourceReference(TextBlock.ForegroundProperty, brush);
-            if (size > 0) t.FontSize = size;
-            if (bold) t.FontWeight = FontWeights.SemiBold;
-            return t;
-        }
-
-        /// <summary>
-        /// A card that shows (click) or opens (double click) what it is: the first click of a
-        /// double click shows it, the second opens it; Enter opens it too.
-        /// </summary>
-        public static void ClickOrOpen(Button b, Action click, Action open)
-        {
-            b.PreviewMouseLeftButtonDown += (s, e) =>
-            {
-                if (e.ClickCount == 1) click();
-                else if (e.ClickCount == 2) open();
-                if (e.ClickCount <= 2) { b.Focus(); e.Handled = true; }
-            };
-            b.KeyDown += (s, e) => { if (e.Key == System.Windows.Input.Key.Enter) { open(); e.Handled = true; } };
-        }
-
-        /// <summary>
-        /// The sheet set or project of a drawing: a dot of its colour (#RRGGBB, as its file tabs)
-        /// and its name; null when it has none:
-        /// </summary>
-        public static FrameworkElement Group(string name, string colour)
-        {
-            if (string.IsNullOrEmpty(name)) return null;
-            var line = new DockPanel { Margin = new Thickness(0, 3, 0, 0) };
-            var dot = new System.Windows.Shapes.Ellipse { Width = 8, Height = 8, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
-            try { dot.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString(colour)); }
-            catch { dot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "Dyl.Accent"); }
-            DockPanel.SetDock(dot, Dock.Left);
-            line.Children.Add(dot);
-            line.Children.Add(Text(name, "Dyl.Muted", 11.5));
-            return line;
-        }
-
-        /// <summary>
-        /// A title that goes on a second line when it is too long for one (cut after the second):
-        /// </summary>
-        public static TextBlock Title(string text, string brush = null, double size = 0, bool bold = false)
-        {
-            var t = Text(text, brush, size, bold);
-            t.TextWrapping = TextWrapping.Wrap;
-            t.MaxHeight = Math.Ceiling((size > 0 ? size : 12) * 1.34 * 2) + 1;
-            return t;
-        }
-
-        public static MenuItem MenuOf(string text, Action run, bool on = true)
-        {
-            var m = new MenuItem { Header = text, IsEnabled = on };
-            m.Click += (s, e) => run();
-            return m;
-        }
-
-        /// <summary>
-        /// The items of a menu that give a drawing a picture of the user's choice: an image,
-        /// the area of the drawing (area: a drawing found), or its own preview again:
-        /// </summary>
-        public static void PreviewItems(ContextMenu menu, string path, bool area, Func<string, bool> has, Action<string, string> run)
-        {
-            if (run == null) return;
-            menu.Items.Add(new Separator());
-            menu.Items.Add(MenuOf("Choose preview picture...", () => run(path, "Picture")));
-            if (!path.EndsWith(".dst", StringComparison.OrdinalIgnoreCase) && !path.EndsWith(".apj", StringComparison.OrdinalIgnoreCase))
-                menu.Items.Add(MenuOf("Set preview area...", () => run(path, "Area"), area));
-            menu.Items.Add(MenuOf("Use its own preview", () => run(path, "Own"), has?.Invoke(path) == true));
-        }
-
-        /// <summary>
-        /// A text that acts as a link (Accent, underlined under the mouse):
-        /// </summary>
-        public static TextBlock Link(string text, Action run, string brush = "Dyl.Accent")
-        {
-            var t = Text(text, brush);
-            t.Cursor = Cursors.Hand;
-            t.MouseEnter += (s, e) => t.TextDecorations = TextDecorations.Underline;
-            t.MouseLeave += (s, e) => t.TextDecorations = null;
-            t.MouseLeftButtonUp += (s, e) => { e.Handled = true; run(); };
-            return t;
-        }
-
-        /// <summary>
-        /// The picture of a .png file (read at once, the file left free), null when it cannot:
-        /// </summary>
-        public static ImageSource Thumb(string file)
-        {
-            if (string.IsNullOrEmpty(file) || !System.IO.File.Exists(file)) return null;
-            try
-            {
-                var bi = new BitmapImage();
-                bi.BeginInit();
-                bi.CacheOption = BitmapCacheOption.OnLoad;
-                bi.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
-                bi.UriSource = new Uri(System.IO.Path.GetFullPath(file));
-                bi.EndInit();
-                bi.Freeze();
-                return bi;
-            }
-            catch { return null; }
-        }
-
-        /// <summary>
-        /// A drawing without a picture: a sheet with its corner folded, in the muted ink; a sheet
-        /// set: three sheets; a project: a folder.
-        /// </summary>
-        public static UIElement Glyph(string kind, double scale = 1)
-        {
-            string data = kind == "Sheet set"
-                ? "M 6,0 L 30,0 L 30,30 M 3,3 L 27,3 L 27,33 M 0,6 L 18,6 L 24,12 L 24,38 L 0,38 Z"
-                : kind == "Project"
-                ? "M 0,6 L 0,34 L 38,34 L 38,10 L 17,10 L 13,4 L 2,4 Z M 0,14 L 38,14"
-                : "M 0,0 L 22,0 L 30,8 L 30,38 L 0,38 Z M 22,0 L 22,8 L 30,8";
-            var p = new Path
-            {
-                Data = Geometry.Parse(data),
-                StrokeThickness = 1.4,
-                StrokeLineJoin = PenLineJoin.Round,
-                Width = 40 * scale, Height = 40 * scale,
-                Stretch = Stretch.Uniform,
-                Margin = new Thickness(6 * scale),
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            };
-            p.SetResourceReference(Shape.StrokeProperty, "Dyl.Muted");
-            return p;
-        }
-
-        /// <summary>
-        /// "3 h 05", "12 min", "&lt; 1 min":
-        /// </summary>
-        public static string Dur(double seconds)
-        {
-            long m = (long)Math.Round(seconds / 60);
-            if (m < 1) return seconds > 0 ? "< 1 min" : "0 min";
-            if (m < 60) return m + " min";
-            return (m / 60) + " h " + (m % 60).ToString("00", CultureInfo.InvariantCulture);
-        }
-
-        /// <summary>
-        /// The cards of a row as wide as it, all alike: as many as fit at their least width
-        /// min, with a gap after each (the panel is given a margin of -gap on its right, so the
-        /// last card of a row ends at the edge of the column); each card resized by size when
-        /// given (a picture that follows its width). Gives how many fit in a row:
-        /// columns &gt; 0: that many in a row, whatever their width.
-        /// </summary>
-        public static int FillRow(WrapPanel panel, double min, double gap, Action<FrameworkElement, double> size = null, int columns = 0)
-        {
-            double w = panel.ActualWidth;
-            if (w <= 0) return 0;
-            int n = columns > 0 ? columns : Math.Max(1, (int)Math.Floor(w / (min + gap)));
-            double each = Math.Floor((w / n) - gap);
-            foreach (UIElement c in panel.Children)
-            {
-                if (c is FrameworkElement f && Math.Abs(f.Width - each) > 0.5)
-                {
-                    f.Width = each;
-                    size?.Invoke(f, each);
-                }
-            }
-
-            return n;
-        }
-
-        /// <summary>
-        /// The name of a drawing and its folder:
-        /// </summary>
-        public static string Name(string path)
-        {
-            try { return System.IO.Path.GetFileNameWithoutExtension(path); } catch { return path; }
-        }
-
-        public static string Dir(string path)
-        {
-            try { return System.IO.Path.GetDirectoryName(path) ?? ""; } catch { return ""; }
-        }
-    }
-
     /// <summary>
     /// ---- the active time ----
     /// </summary>
@@ -878,7 +683,11 @@ namespace AggioCad.Windows
         /// </summary>
         public string MeasureShown
         {
-            get => _measure;
+            get
+            {
+                return _measure;
+            }
+
             set
             {
                 string m = Measures.FirstOrDefault(x => string.Equals(x, value, StringComparison.OrdinalIgnoreCase)) ?? "Working";
@@ -894,7 +703,11 @@ namespace AggioCad.Windows
         /// </summary>
         public Dictionary<string, double> SessionSaved
         {
-            get => _session;
+            get
+            {
+                return _session;
+            }
+
             set
             {
                 value = value ?? new Dictionary<string, double>();
@@ -1245,9 +1058,12 @@ namespace AggioCad.Windows
         /// <summary>
         /// a row: its numbers by field (1, 3 to 9), its drawing, group and colour:
         /// </summary>
-        private struct Row { public DateTime Day; public double[] V; public string Path;
+        private struct Row
+        {
+            public DateTime Day; public double[] V; public string Path;
 public string Group;
-public string Colour; }
+public string Colour;
+        }
     }
 
     // ---- the columns picked ----
@@ -1319,6 +1135,201 @@ public string Colour; }
         }
     }
 
+    static partial class StartUi
+    {
+        /// <summary>
+        /// The shape of every picture of a drawing on the page (its width / its height): the
+        /// tiles and the cards are cut to it, a picture filling its frame (Previews.cs makes
+        /// the pictures chosen in it, Frame.cs frames a picture of another shape):
+        /// </summary>
+        public const double PreviewAspect = 1.6;
+
+        public const string RowsSuffix = "/rows";
+
+        public static string F(string[] r, int k) => r.Length > k ? r[k] ?? "" : "";
+
+        public static TextBlock Text(string text, string brush = null, double size = 0, bool bold = false)
+        {
+            var t = new TextBlock { Text = text ?? "", TextTrimming = TextTrimming.CharacterEllipsis };
+            if (brush != null) t.SetResourceReference(TextBlock.ForegroundProperty, brush);
+            if (size > 0) t.FontSize = size;
+            if (bold) t.FontWeight = FontWeights.SemiBold;
+            return t;
+        }
+
+        /// <summary>
+        /// A card that shows (click) or opens (double click) what it is: the first click of a
+        /// double click shows it, the second opens it; Enter opens it too.
+        /// </summary>
+        public static void ClickOrOpen(Button b, Action click, Action open)
+        {
+            b.PreviewMouseLeftButtonDown += (s, e) =>
+            {
+                if (e.ClickCount == 1) click();
+                else if (e.ClickCount == 2) open();
+                if (e.ClickCount <= 2) { b.Focus(); e.Handled = true; }
+            };
+            b.KeyDown += (s, e) => { if (e.Key == System.Windows.Input.Key.Enter) { open(); e.Handled = true; } };
+        }
+
+        /// <summary>
+        /// The sheet set or project of a drawing: a dot of its colour (#RRGGBB, as its file tabs)
+        /// and its name; null when it has none:
+        /// </summary>
+        public static FrameworkElement Group(string name, string colour)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
+            var line = new DockPanel { Margin = new Thickness(0, 3, 0, 0) };
+            var dot = new System.Windows.Shapes.Ellipse { Width = 8, Height = 8, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
+            try { dot.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString(colour)); }
+            catch { dot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "Dyl.Accent"); }
+            DockPanel.SetDock(dot, Dock.Left);
+            line.Children.Add(dot);
+            line.Children.Add(Text(name, "Dyl.Muted", 11.5));
+            return line;
+        }
+
+        /// <summary>
+        /// A title that goes on a second line when it is too long for one (cut after the second):
+        /// </summary>
+        public static TextBlock Title(string text, string brush = null, double size = 0, bool bold = false)
+        {
+            var t = Text(text, brush, size, bold);
+            t.TextWrapping = TextWrapping.Wrap;
+            t.MaxHeight = Math.Ceiling((size > 0 ? size : 12) * 1.34 * 2) + 1;
+            return t;
+        }
+
+        public static MenuItem MenuOf(string text, Action run, bool on = true)
+        {
+            var m = new MenuItem { Header = text, IsEnabled = on };
+            m.Click += (s, e) => run();
+            return m;
+        }
+
+        /// <summary>
+        /// The items of a menu that give a drawing a picture of the user's choice: an image,
+        /// the area of the drawing (area: a drawing found), or its own preview again:
+        /// </summary>
+        public static void PreviewItems(ContextMenu menu, string path, bool area, Func<string, bool> has, Action<string, string> run)
+        {
+            if (run == null) return;
+            menu.Items.Add(new Separator());
+            menu.Items.Add(MenuOf("Choose preview picture...", () => run(path, "Picture")));
+            if (!path.EndsWith(".dst", StringComparison.OrdinalIgnoreCase) && !path.EndsWith(".apj", StringComparison.OrdinalIgnoreCase))
+                menu.Items.Add(MenuOf("Set preview area...", () => run(path, "Area"), area));
+            menu.Items.Add(MenuOf("Use its own preview", () => run(path, "Own"), has?.Invoke(path) == true));
+        }
+
+        /// <summary>
+        /// A text that acts as a link (Accent, underlined under the mouse):
+        /// </summary>
+        public static TextBlock Link(string text, Action run, string brush = "Dyl.Accent")
+        {
+            var t = Text(text, brush);
+            t.Cursor = Cursors.Hand;
+            t.MouseEnter += (s, e) => t.TextDecorations = TextDecorations.Underline;
+            t.MouseLeave += (s, e) => t.TextDecorations = null;
+            t.MouseLeftButtonUp += (s, e) => { e.Handled = true; run(); };
+            return t;
+        }
+
+        /// <summary>
+        /// The picture of a .png file (read at once, the file left free), null when it cannot:
+        /// </summary>
+        public static ImageSource Thumb(string file)
+        {
+            if (string.IsNullOrEmpty(file) || !System.IO.File.Exists(file)) return null;
+            try
+            {
+                var bi = new BitmapImage();
+                bi.BeginInit();
+                bi.CacheOption = BitmapCacheOption.OnLoad;
+                bi.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
+                bi.UriSource = new Uri(System.IO.Path.GetFullPath(file));
+                bi.EndInit();
+                bi.Freeze();
+                return bi;
+            }
+            catch { return null; }
+        }
+
+        /// <summary>
+        /// A drawing without a picture: a sheet with its corner folded, in the muted ink; a sheet
+        /// set: three sheets; a project: a folder.
+        /// </summary>
+        public static UIElement Glyph(string kind, double scale = 1)
+        {
+            string data = kind == "Sheet set"
+                ? "M 6,0 L 30,0 L 30,30 M 3,3 L 27,3 L 27,33 M 0,6 L 18,6 L 24,12 L 24,38 L 0,38 Z"
+                : kind == "Project"
+                ? "M 0,6 L 0,34 L 38,34 L 38,10 L 17,10 L 13,4 L 2,4 Z M 0,14 L 38,14"
+                : "M 0,0 L 22,0 L 30,8 L 30,38 L 0,38 Z M 22,0 L 22,8 L 30,8";
+            var p = new Path
+            {
+                Data = Geometry.Parse(data),
+                StrokeThickness = 1.4,
+                StrokeLineJoin = PenLineJoin.Round,
+                Width = 40 * scale, Height = 40 * scale,
+                Stretch = Stretch.Uniform,
+                Margin = new Thickness(6 * scale),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            p.SetResourceReference(Shape.StrokeProperty, "Dyl.Muted");
+            return p;
+        }
+
+        /// <summary>
+        /// "3 h 05", "12 min", "&lt; 1 min":
+        /// </summary>
+        public static string Dur(double seconds)
+        {
+            long m = (long)Math.Round(seconds / 60);
+            if (m < 1) return seconds > 0 ? "< 1 min" : "0 min";
+            if (m < 60) return m + " min";
+            return (m / 60) + " h " + (m % 60).ToString("00", CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>
+        /// The cards of a row as wide as it, all alike: as many as fit at their least width
+        /// min, with a gap after each (the panel is given a margin of -gap on its right, so the
+        /// last card of a row ends at the edge of the column); each card resized by size when
+        /// given (a picture that follows its width). Gives how many fit in a row:
+        /// columns &gt; 0: that many in a row, whatever their width.
+        /// </summary>
+        public static int FillRow(WrapPanel panel, double min, double gap, Action<FrameworkElement, double> size = null, int columns = 0)
+        {
+            double w = panel.ActualWidth;
+            if (w <= 0) return 0;
+            int n = columns > 0 ? columns : Math.Max(1, (int)Math.Floor(w / (min + gap)));
+            double each = Math.Floor((w / n) - gap);
+            foreach (UIElement c in panel.Children)
+            {
+                if (c is FrameworkElement f && Math.Abs(f.Width - each) > 0.5)
+                {
+                    f.Width = each;
+                    size?.Invoke(f, each);
+                }
+            }
+
+            return n;
+        }
+
+        /// <summary>
+        /// The name of a drawing and its folder:
+        /// </summary>
+        public static string Name(string path)
+        {
+            try { return System.IO.Path.GetFileNameWithoutExtension(path); } catch { return path; }
+        }
+
+        public static string Dir(string path)
+        {
+            try { return System.IO.Path.GetDirectoryName(path) ?? ""; } catch { return ""; }
+        }
+    }
+
     /// <summary>
     /// ---- the templates ----
     /// </summary>
@@ -1327,6 +1338,7 @@ public string Colour; }
         private readonly StackPanel _list = new StackPanel();
 
         private List<string[]> _rows;
+
         public TemplateList()
         {
             Focusable = false;
@@ -1383,6 +1395,7 @@ public string Colour; }
 
         private readonly TextBlock _empty = new TextBlock { TextWrapping = TextWrapping.Wrap };
         private List<string[]> _rows;
+
         public ProjectTasks()
         {
             Focusable = false;

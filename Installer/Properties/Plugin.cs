@@ -98,6 +98,50 @@ namespace AggioCad.Properties
         }
     }
 
+    /// <summary>
+    /// The units offered, by their code (the value of the settings): what one is in meters (or
+    /// square meters), and its symbol.
+    /// </summary>
+    public static class Units
+    {
+        private static readonly Dictionary<string, (double Meters, string Symbol)> Lengths = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["mm"] = (0.001, "mm"), ["cm"] = (0.01, "cm"), ["m"] = (1, "m"), ["km"] = (1000, "km"),
+            ["in"] = (0.0254, "in"), ["ft"] = (0.3048, "ft"), ["yd"] = (0.9144, "yd"), ["mi"] = (1609.344, "mi"),
+        };
+
+        private static readonly Dictionary<string, (double Meters, string Symbol)> Areas = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["mm2"] = (1e-6, "mm²"), ["cm2"] = (1e-4, "cm²"), ["m2"] = (1, "m²"), ["ha"] = (1e4, "ha"), ["km2"] = (1e6, "km²"),
+            ["in2"] = (0.00064516, "in²"), ["ft2"] = (0.09290304, "ft²"), ["yd2"] = (0.83612736, "yd²"),
+            ["ac"] = (4046.8564224, "ac"), ["mi2"] = (2589988.110336, "mi²"),
+        };
+
+        public static bool IsLength(string code) => code != null && Lengths.ContainsKey(code);
+
+        public static bool IsArea(string code) => code != null && Areas.ContainsKey(code);
+
+        /// <summary>
+        /// The text of a value in the units of the drawing db, in the unit chosen, the number alone
+        /// (copied as it is):
+        /// </summary>
+        public static string Text(Database db, double value, bool area)
+        {
+            if (db.Insunits == UnitsValue.Undefined)
+                return Settings.Fr ? "Unités du dessin non définies" : "Drawing units not set";
+            double m = UnitsConverter.GetConversionFactor(db.Insunits, UnitsValue.Meters);
+            var u = area ? Areas[Settings.AreaUnit] : Lengths[Settings.LengthUnit];
+            double v = area ? value * m * m / u.Meters : value * m / u.Meters;
+            int prec = Settings.Precision >= 0 ? Settings.Precision : Math.Max(0, Math.Min(8, (int)db.Luprec));
+            return v.ToString("F" + prec, CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>
+        /// The symbol of the unit chosen (m, m²...), shown in the name of the row:
+        /// </summary>
+        public static string Symbol(bool area) => area ? Areas[Settings.AreaUnit].Symbol : Lengths[Settings.LengthUnit].Symbol;
+    }
+
     public class Plugin : IExtensionApplication
     {
         /// <summary>
@@ -173,49 +217,5 @@ namespace AggioCad.Properties
                 _status = "not added: " + ex.Message + (done.Count > 0 ? " (added: " + string.Join(", ", done) + ")" : "");
             }
         }
-    }
-
-    /// <summary>
-    /// The units offered, by their code (the value of the settings): what one is in meters (or
-    /// square meters), and its symbol.
-    /// </summary>
-    public static class Units
-    {
-        private static readonly Dictionary<string, (double Meters, string Symbol)> Lengths = new(StringComparer.OrdinalIgnoreCase)
-        {
-            ["mm"] = (0.001, "mm"), ["cm"] = (0.01, "cm"), ["m"] = (1, "m"), ["km"] = (1000, "km"),
-            ["in"] = (0.0254, "in"), ["ft"] = (0.3048, "ft"), ["yd"] = (0.9144, "yd"), ["mi"] = (1609.344, "mi"),
-        };
-
-        private static readonly Dictionary<string, (double Meters, string Symbol)> Areas = new(StringComparer.OrdinalIgnoreCase)
-        {
-            ["mm2"] = (1e-6, "mm²"), ["cm2"] = (1e-4, "cm²"), ["m2"] = (1, "m²"), ["ha"] = (1e4, "ha"), ["km2"] = (1e6, "km²"),
-            ["in2"] = (0.00064516, "in²"), ["ft2"] = (0.09290304, "ft²"), ["yd2"] = (0.83612736, "yd²"),
-            ["ac"] = (4046.8564224, "ac"), ["mi2"] = (2589988.110336, "mi²"),
-        };
-
-        public static bool IsLength(string code) => code != null && Lengths.ContainsKey(code);
-
-        public static bool IsArea(string code) => code != null && Areas.ContainsKey(code);
-
-        /// <summary>
-        /// The text of a value in the units of the drawing db, in the unit chosen, the number alone
-        /// (copied as it is):
-        /// </summary>
-        public static string Text(Database db, double value, bool area)
-        {
-            if (db.Insunits == UnitsValue.Undefined)
-                return Settings.Fr ? "Unités du dessin non définies" : "Drawing units not set";
-            double m = UnitsConverter.GetConversionFactor(db.Insunits, UnitsValue.Meters);
-            var u = area ? Areas[Settings.AreaUnit] : Lengths[Settings.LengthUnit];
-            double v = area ? value * m * m / u.Meters : value * m / u.Meters;
-            int prec = Settings.Precision >= 0 ? Settings.Precision : Math.Max(0, Math.Min(8, (int)db.Luprec));
-            return v.ToString("F" + prec, CultureInfo.InvariantCulture);
-        }
-
-        /// <summary>
-        /// The symbol of the unit chosen (m, m²...), shown in the name of the row:
-        /// </summary>
-        public static string Symbol(bool area) => area ? Areas[Settings.AreaUnit].Symbol : Lengths[Settings.LengthUnit].Symbol;
     }
 }

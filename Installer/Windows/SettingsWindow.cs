@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
-// The Settings window (Resources\Res\Agl-Settings.xaml and its sub-windows) shown on the
+// The Settings window (Resources\Res\Agl-Settings.xaml, its pages, and its sub-windows) shown on the
 // settings read here (Settings.cs of AggioCad.Core: what the Lisp reads, checked by the witness),
 // so it opens from the Start page without a drawing too:
 //
@@ -25,11 +25,14 @@
 // have: the parts the Lisp has loaded (Agl:SetHave, the groups of SettingsHave). It returns
 // (status) as Agl:Window does: 0 Cancel, 1 Save, 4 to 8 an open button that runs a command
 // (Win.Close of the window: the Lisp runs it, then calls "resume"), with ("ado" . "1") for the
-// Draw Order button (5), which applies the Auto draw order changed first; nil when the window
-// could not be shown (the reason on the command line).
+// Draw Order button (5), which applies the Auto draw order changed first; 9 User Files (the
+// settings read again when it comes back: they may have been imported), 10 the Startup Suite,
+// 11 Layer Keys; nil when the window could not be shown (the reason on the command line). The
+// button 20 (Reset of the window places) is done here, the window shown again. The window opens
+// on its first page (All settings), and comes back from a command on the page it was on.
 //
 // Save writes the user settings changed (Settings.Writes, as the setters of Agl:SetApply write
-// them), PrepSuite.csv and DisplayColors.csv (SettingsColors.cs), and adds the values changed
+// them, and those of SettingsMore.cs, which nothing else applies), PrepSuite.csv and DisplayColors.csv (SettingsColors.cs), and adds the values changed
 // to DynalispSettingsPending: the Lisp
 // applies them (Agl:SetPending: Agl:SetApply on them only) right away when it opened the window,
 // or when the next drawing opens when the Start page opened it without a drawing (ShowAlone): its
@@ -80,9 +83,14 @@ namespace AggioCad.Windows
         private const string NoDrawing = "Open a drawing to use this.";
 
         /// <summary>
+        /// The button that resets the sizes and places of the windows (Win.Close 20):
+        /// </summary>
+        private const int ResetPlaces = 20;
+
+        /// <summary>
         /// The buttons that close the window to run a command (Win.Close 4 to 8):
         /// </summary>
-        private static readonly string[] Commands = { "lph", "ldo", "svm", "lol", "rvm" };
+        private static readonly string[] Commands = { "lph", "ldo", "svm", "lol", "rvm", "ufl", "sui", "lkw", "lkp", "lko" };
 
         /// <summary>
         /// The values when the window opened and those being edited, kept while the Lisp runs the
@@ -108,6 +116,20 @@ namespace AggioCad.Windows
         /// </summary>
         private static List<string[]> _colorsCur;
 
+        /// <summary>
+        /// The settings of SettingsMore.cs, kept the same way; the page shown (win/page); the
+        /// settings to read again when the window comes back (after User Files):
+        /// </summary>
+        private static Dictionary<string, string> _moreOld;
+
+        /// <summary>
+        /// The settings of SettingsMore.cs, kept the same way; the page shown (win/page); the
+        /// settings to read again when the window comes back (after User Files):
+        /// </summary>
+        private static Dictionary<string, string> _moreCur;
+        private static string _page;
+        private static bool _reread;
+
         private static string Contents => Path.Combine(StartPage.Root(), "Contents");
         private static string Res => Path.Combine(Contents, "Resources", "Res");
         private static string ProductKey => HostApplicationServices.Current.UserRegistryProductRootKey;
@@ -123,12 +145,16 @@ namespace AggioCad.Windows
         public static ResultBuffer FromLisp(bool resume, HashSet<string> loaded)
         {
             Func<string, bool> have = loaded.Contains;
-            if (!resume || _cur == null)
+            if (!resume || _cur == null || _reread)
             {
                 _old = Read(have);
                 _cur = Read(have);
                 _colorsOld = ReadColors();
                 _colorsCur = ReadColors();
+                _moreOld = SettingsMore.Read(Env, Bundle);
+                _moreCur = SettingsMore.Read(Env, Bundle);
+                if (!resume) _page = null;
+                _reread = false;
             }
             else
             {
@@ -150,7 +176,8 @@ namespace AggioCad.Windows
             }
 
             rb.Add(new TypedValue((int)LispDataType.ListEnd));
-            if (status < 4) { _old = _cur = null; _colorsOld = _colorsCur = null; }
+            if (status < 4) { _old = _cur = null; _colorsOld = _colorsCur = null; _moreOld = _moreCur = null; _page = null; }
+            _reread = status == 9;
             return rb;
         }
 
@@ -165,8 +192,11 @@ namespace AggioCad.Windows
             _cur = Read(have);
             _colorsOld = ReadColors();
             _colorsCur = ReadColors();
+            _moreOld = SettingsMore.Read(Env, Bundle);
+            _moreCur = SettingsMore.Read(Env, Bundle);
+            _page = null;
             try { Show(have, false); }
-            finally { _old = _cur = null; _colorsOld = _colorsCur = null; }
+            finally { _old = _cur = null; _colorsOld = _colorsCur = null; _moreOld = _moreCur = null; _page = null; }
         }
 
         /// <summary>
@@ -186,6 +216,15 @@ namespace AggioCad.Windows
         {
             using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(EnvKey))
                 key?.SetValue(name, value ?? "");
+        }
+
+        /// <summary>
+        /// A setting removed (its default applies):
+        /// </summary>
+        private static void Unset(string name)
+        {
+            using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(EnvKey))
+                key?.DeleteValue(name, false);
         }
 
         /// <summary>
@@ -255,9 +294,20 @@ namespace AggioCad.Windows
             Settings.Read(Env, have, Bundle.Read(Bundle.UserFile(Prep)), ProductKey, Dimzin());
 
         /// <summary>
-        /// The window shown on _cur; Save writes what changed. Returns the button that closed it:
+        /// The window shown on _cur; Save writes what changed. Returns the button that closed it
+        /// (shown again after Reset of the window places):
         /// </summary>
         private static int Show(Func<string, bool> have, bool drawing)
+        {
+            while (true)
+            {
+                int status = ShowOnce(have, drawing);
+                if (status != ResetPlaces) return status;
+                Unset("DynalispWindowPlaces");
+            }
+        }
+
+        private static int ShowOnce(Func<string, bool> have, bool drawing)
         {
             var s = new Session { ShowRoot = w => AcApp.ShowModalWindow(Bridge.MainWindow(), w, false), Dark = Bridge.DarkTheme(), FitToScreen = true, Places = new Places() };
             bool git = Directory.Exists(Path.Combine(StartPage.Root(), ".git"));
@@ -268,6 +318,12 @@ namespace AggioCad.Windows
                 else s.Values[v.Key] = v.Text;
             }
 
+            // (the open buttons of Layer keys run the commands of the reactors' cards:)
+            if (s.Off.Contains("lph")) s.Off.Add("lkp");
+            if (s.Off.Contains("lol")) s.Off.Add("lko");
+
+            // (the open button of Scaled lineweights, its layer 0 and non-plotting layers:)
+            if (s.Off.Contains("slw")) s.Off.Add("slm");
             if (!drawing)
             {
                 foreach (var k in Commands)
@@ -279,10 +335,24 @@ namespace AggioCad.Windows
 
             foreach (var (page, target) in Docs()) s.Values[Session.DocsKey(page)] = target;
             SettingsColors.Give(s, Bundle, Res, _colorsCur, _cur.Dcl, LangCode());
+            SettingsMore.Give(s, _moreCur, Bundle);
+            if (_page != null) s.Values["win/page"] = _page;
+
+            // Plot style picked while the tab shown has no plot style table (PlotStyleCheck.cs):
+            s.Note = (k, v) =>
+            {
+                if (k != "slw" && k != "dcl") return null;
+                var keys = k == "slw" ? Settings.Lineweights.Select(l => l.Key) : Settings.DisplayColors.Select(l => l.Key);
+                string ps = (keys.ToList().IndexOf("PlotStyle") + 1).ToString(CultureInfo.InvariantCulture);
+                string m = drawing && v == ps ? PlotStyleCheck.Missing(AcApp.DocumentManager.MdiActiveDocument, out _) : null;
+                return m == null ? "" : "Plot style: " + m;
+            };
             int status = s.Show(Path.Combine(Res, File));
+            _page = s.Values.TryGetValue("win/page", out var shown) ? shown : null;
             if (status == 0) return 0;
             _cur = Settings.Get(_cur, s.Values, have);
             _colorsCur = SettingsColors.Got(s) ?? _colorsCur;
+            _moreCur = SettingsMore.Got(s, _moreCur, Bundle);
             if (status == 1) Save(drawing);
             return status;
         }
@@ -298,7 +368,7 @@ namespace AggioCad.Windows
             try { pages = new HashSet<string>(System.IO.File.ReadAllLines(Path.Combine(Contents, "Resources", "DocsPages.txt")).Select(l => l.Split('\t')[0]), StringComparer.OrdinalIgnoreCase); }
             catch { pages = new HashSet<string>(); }
             bool fr = Settings.Lang(Env, ProductKey) == "French";
-            foreach (var page in new[] { @"Core\Agl-Settings.htm", @"Output\Agl-CmdOptimizer.htm", @"Plugins\ConvertedUnits.htm", @"Setup\Agl-SetFilePrefs.htm" })
+            foreach (var page in new[] { @"Core\Agl-Settings.htm", @"Output\Agl-CmdOptimizer.htm" })
             {
                 string rel = "AggioCad/" + page.Replace('\\', '/');
                 string frRel = rel.Substring(0, rel.Length - 4) + ".fr.htm";
@@ -327,7 +397,16 @@ namespace AggioCad.Windows
                 }
             }
 
-            if (changed.Count == 0 && !colors) return;
+            var (more, moreSlots) = SettingsMore.Changes(_moreOld, _moreCur, Bundle);
+            foreach (var (name, value) in more)
+                if (value == null) Unset(name); else SetEnv(name, value);
+
+            // (the measure of the active time: the Start page shown again on it)
+            if (more.Any(m => m.Name == "DynalispStartActivityMeasure")) StartPage.Apply();
+
+            // (the Display wheel: its shortcut read again)
+            if (more.Any(m => m.Name.StartsWith("DynalispDisplayWheel", StringComparison.Ordinal))) Wheel.Reload();
+            if (changed.Count == 0 && !colors && moreSlots.Count == 0) return;
             foreach (var (name, value) in Settings.Writes(_cur, changed, Env)) SetEnv(name, value);
             if (changed.Contains("cfg"))
             {
@@ -340,7 +419,7 @@ namespace AggioCad.Windows
             }
 
             var pending = (Env(Pending) ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).ToList();
-            SetEnv(Pending, string.Join(",", pending.Union(changed).Union(colors ? new[] { "dcl" } : new string[0])));
+            SetEnv(Pending, string.Join(",", pending.Union(changed).Union(moreSlots).Union(colors ? new[] { "dcl" } : new string[0])));
             if (!drawing)
             {
                 // (what this plugin does itself follows at once: the Start page, the active time)

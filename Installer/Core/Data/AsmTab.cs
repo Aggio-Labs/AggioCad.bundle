@@ -66,6 +66,7 @@ namespace AggioCad.Core.Data
         public readonly string QdBorder;
 
         public readonly Shows.PatUnits Pats;
+
         /// <summary>
         /// What Prep makes besides the groups: the materials of the Material list (qa:mats,
         /// qa:grps), the layer keys (mt:keys), the layer key of new lines (qa:bk), the row Add
@@ -76,6 +77,7 @@ namespace AggioCad.Core.Data
         public AsmWindow.Lists Mats;
         public string Bk = "";
         public string[] Def;
+
         /// <summary>
         /// *qd:layerhatch*, *mt:ends*, *mt:corners*, *mt:laps*, *mt:joints*: the lists of the Band
         /// Settings window of a layer, (key label), without Ask:
@@ -89,6 +91,7 @@ namespace AggioCad.Core.Data
             ("mlt", new[] { ("First", "First segment"), ("Second", "Next segment") }),
             ("mjo", new[] { ("Interrupted", "Interrupted"), ("Uninterrupted", "Uninterrupted") }),
         };
+
         /// <summary>
         /// *qd:layerband*: the band settings of a layer when they are the defaults (its last 13
         /// values, after On):

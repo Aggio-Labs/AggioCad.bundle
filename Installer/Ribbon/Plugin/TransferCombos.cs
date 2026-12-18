@@ -52,6 +52,7 @@ namespace AggioCad.Ribbon
         private string _dst;                     // To: the value picked last (null: none yet)
         private string _sig;                     // the layers and lists shown (to rebuild only on a change)
         private List<string> _layers = new List<string>();
+
         /// <summary>
         /// In the Layer Transfer panel, after its Transfer button, which runs Pst-TransferField
         /// (Ribbon.csv), before its Manager button:

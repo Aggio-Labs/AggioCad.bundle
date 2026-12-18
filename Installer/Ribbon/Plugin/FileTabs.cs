@@ -71,6 +71,7 @@ namespace AggioCad.Ribbon
         private const double Wide = 2;         // the band, in pixels
 
         private const double Gap = 4;          // between the band and the title
+
         /// <summary>
         /// The colours of the projects: saturated, readable on the dark and the light tabs, the
         /// orange and the teal of the logo first.
@@ -90,6 +91,7 @@ namespace AggioCad.Ribbon
         };
 
         private static readonly Brush[] Brushes = Palette.Select(c => { var b = new SolidColorBrush(c); b.Freeze(); return (Brush)b; }).ToArray();
+
         /// <summary>
         /// The bands shown: the tab (the container of its item) and its band.
         /// </summary>

@@ -32,6 +32,9 @@
 //     says (0, Defpoints, Walls), the code - the layers without a status (Phase only);
 //   - a Color is an index of AutoCAD (1 to 255) or a true colour (r,g,b as the windows write it,
 //     or #RRGGBB); empty, the object keeps its own colour.
+// In every mode, Plot style too, layer 0 and the layers that do not plot (Plot off, and
+// Defpoints, which never plots) may be shown otherwise than the mode says (Rule): in the colour
+// of the mode, in their own colour, or in a colour chosen (Samuel, 2026-12-17).
 
 using System;
 using System.Collections.Generic;
@@ -43,10 +46,27 @@ namespace AggioCad.DisplayColors.Core
 {
     public enum Mode { ByLayer, PlotStyle, Designator, MajorGroup, Phase }
 
+    /// <summary>
+    /// What layer 0 or the layers that do not plot are shown in, whatever the mode: the colour
+    /// of the mode (Mode, the default), their own (Own) or a colour chosen (Paint).
+    /// </summary>
+    public enum RuleKind { Mode, Own, Paint }
+
     public static class Modes
     {
         public const string Other = "*";
+
         public const string Unphased = "-";
+        /// <summary>
+        /// A layer that never plots: Defpoints (whatever its Plot says), the layer AutoCAD
+        /// puts the definition points of dimensions on.
+        /// </summary>
+        public static bool NeverPlots(string layer)
+        {
+            if (string.IsNullOrEmpty(layer)) return false;
+            int bar = layer.LastIndexOf('|');
+            return string.Equals(bar >= 0 ? layer.Substring(bar + 1) : layer, "Defpoints", StringComparison.OrdinalIgnoreCase);
+        }
 
         /// <summary>
         /// The mode of a value of DynalispDisplayColors, ByLayer for an empty or unknown one.
@@ -111,12 +131,6 @@ namespace AggioCad.DisplayColors.Core
             return rows.TryGetValue(Other, out p) ? p : null;
         }
 
-        private static bool IsLetters(string s)
-        {
-            foreach (char c in s) if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'))) return false;
-            return true;
-        }
-
         /// <summary>
         /// The colour an object is shown in by the Plot style mode: the colour it plots in
         /// (pen, 0xRRGGBB; null: the colour of the object, rgb), in grey (its luminance) when
@@ -139,6 +153,12 @@ namespace AggioCad.DisplayColors.Core
 
             if (r == 0 && g == 0 && b == 0) return Paint.White;
             return new Paint { R = (byte)r, G = (byte)g, B = (byte)b };
+        }
+
+        private static bool IsLetters(string s)
+        {
+            foreach (char c in s) if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'))) return false;
+            return true;
         }
     }
 
@@ -183,6 +203,36 @@ namespace AggioCad.DisplayColors.Core
 
         public override string ToString() =>
             True ? R + "," + G + "," + B : Aci.ToString(CultureInfo.InvariantCulture);
+    }
+
+    public sealed class Rule
+    {
+        public static readonly Rule ByMode = new Rule();
+
+        public RuleKind Kind;
+        public Paint Paint;        // the colour chosen (Kind Paint)
+
+        /// <summary>
+        /// The rule of two settings: own "1", their own colour (as Keep non-plotting layers
+        /// wrote it); else color, a colour chosen; else (empty or not a colour) the colour of
+        /// the mode.
+        /// </summary>
+        public static Rule Parse(string own, string color)
+        {
+            if ((own ?? "").Trim() == "1") return new Rule { Kind = RuleKind.Own };
+            var p = Paint.Parse(color);
+            return p == null ? ByMode : new Rule { Kind = RuleKind.Paint, Paint = p };
+        }
+
+        /// <summary>
+        /// The colour an object of such a layer is shown in, given the colour of the mode
+        /// (null: its own).
+        /// </summary>
+        public Paint Of(Paint byMode) =>
+            Kind == RuleKind.Own ? null : Kind == RuleKind.Paint ? Paint : byMode;
+
+        public override string ToString() =>
+            Kind == RuleKind.Own ? "own" : Kind == RuleKind.Paint ? Paint.ToString() : "mode";
     }
 
     /// <summary>

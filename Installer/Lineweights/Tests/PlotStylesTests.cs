@@ -27,6 +27,18 @@ public class PlotStylesTests
         Assert.Null(t.OfColor(256));
     }
 
+    [Fact]
+    public void ReadsEveryShippedCtb()
+    {
+        foreach (var f in Directory.GetFiles(Path.GetDirectoryName(Res("x")), "*.ctb", SearchOption.AllDirectories))
+        {
+            var t = PlotStyleTable.Read(f);
+            Assert.True(t.ColorDependent, f);
+            for (int aci = 1; aci <= 255; aci++)
+                Assert.NotNull(t.Millimetres(t.OfColor(aci)));
+        }
+    }
+
     private static string Res(string name)
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
@@ -52,18 +64,6 @@ public class PlotStylesTests
         head.Write(packed.ToArray());
         Assert.Equal(60 + packed.Length, head.Length);
         return head.ToArray();
-    }
-
-    [Fact]
-    public void ReadsEveryShippedCtb()
-    {
-        foreach (var f in Directory.GetFiles(Path.GetDirectoryName(Res("x")), "*.ctb", SearchOption.AllDirectories))
-        {
-            var t = PlotStyleTable.Read(f);
-            Assert.True(t.ColorDependent, f);
-            for (int aci = 1; aci <= 255; aci++)
-                Assert.NotNull(t.Millimetres(t.OfColor(aci)));
-        }
     }
 
     [Fact]
@@ -124,4 +124,27 @@ public class PlotStylesTests
         Assert.Null(Widths.Millimetres(-1));
         Assert.Null(Widths.Millimetres(-3));
     }
+
+    /// <summary>
+    /// The lineweight chosen for layer 0 or for the layers that do not plot (hundredths of mm),
+    /// null when not set: their own.
+    /// </summary>
+    [Theory]
+    [InlineData("13", 13)]
+    [InlineData(" 0 ", 0)]
+    [InlineData("211", 211)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    [InlineData("212", null)]
+    [InlineData("-1", null)]
+    [InlineData("0.13", null)]
+    public void ReadsTheLineweightChosen(string setting, int? expected) => Assert.Equal(expected, Widths.Chosen(setting));
+
+    [Theory]
+    [InlineData("Defpoints", true)]
+    [InlineData("defpoints", true)]
+    [InlineData("Plan|Defpoints", true)]
+    [InlineData("0", false)]
+    [InlineData("A-Anno-Defpoints", false)]
+    public void KnowsDefpointsNeverPlots(string layer, bool never) => Assert.Equal(never, Widths.NeverPlots(layer));
 }

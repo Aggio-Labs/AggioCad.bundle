@@ -21,6 +21,8 @@
 // (MEASUREMENT 1), the inch in an imperial one. So 0.35 mm at 1:50 in a drawing in
 // millimetres is 17.5, and at 1/4" = 1'-0" (48) in a drawing in inches 0.661.
 
+using System.Globalization;
+
 namespace AggioCad.Lineweights.Core
 {
     public static class Widths
@@ -43,5 +45,24 @@ namespace AggioCad.Lineweights.Core
         /// </summary>
         public static double? Millimetres(int lineweight) =>
             lineweight >= 0 && lineweight <= 211 ? lineweight / 100.0 : (double?)null;
+
+        /// <summary>
+        /// The lineweight chosen for layer 0 or for the layers that do not plot
+        /// (DynalispScaledLineweightsLayer0, ...NoPlot: hundredths of a millimetre, "0" to
+        /// "211"); null when not set or not one: their own lineweight.
+        /// </summary>
+        public static int? Chosen(string setting) =>
+            int.TryParse((setting ?? "").Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int v) && v >= 0 && v <= 211
+                ? v : (int?)null;
+
+        /// <summary>
+        /// A layer that never plots, whatever its Plot says: Defpoints (an xref's too).
+        /// </summary>
+        public static bool NeverPlots(string layer)
+        {
+            if (string.IsNullOrEmpty(layer)) return false;
+            int bar = layer.LastIndexOf('|');
+            return string.Equals(bar >= 0 ? layer.Substring(bar + 1) : layer, "Defpoints", System.StringComparison.OrdinalIgnoreCase);
+        }
     }
 }

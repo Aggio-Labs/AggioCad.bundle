@@ -31,10 +31,10 @@
   <DockPanel Margin="14">
     <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
       <Button x:Name="pick" DockPanel.Dock="Left" Margin="0" Content="Pick reference &lt;" agl:Win.Close="2"/>
+      <Button x:Name="docs" DockPanel.Dock="Left" Style="{DynamicResource Dyl.DocsLink}" Margin="14,0,16,0" Content="Open Docs"/>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
         <Button Content="OK" IsDefault="True" agl:Win.EnabledBy="types!="/>
         <Button Content="Cancel" IsCancel="True"/>
-        <Button x:Name="docs" Content="Open Docs"/>
       </StackPanel>
     </DockPanel>
 

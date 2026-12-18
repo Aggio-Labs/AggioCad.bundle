@@ -98,6 +98,7 @@ namespace AggioCad.Core.Data
         public static readonly string[] Views = { "Cut", "Surface" };
 
         public readonly Shows.PatUnits Pats;
+
         /// <summary>
         /// *qs:new*, the new preset of the window: (Agl:QuickShapeDefault NewRaw):
         /// </summary>
@@ -130,6 +131,7 @@ namespace AggioCad.Core.Data
         public List<string> MatGroups;
         public List<string> Refs;
         public List<string> Keys;
+
         /// <summary>
         /// *qs:tiles*, in their order, the values the window checks:
         /// </summary>

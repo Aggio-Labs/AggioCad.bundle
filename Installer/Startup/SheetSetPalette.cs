@@ -44,12 +44,14 @@ namespace AggioCad.Startup
         private const int PeekWords = 16;
 
         private static readonly Regex Named = new Regex("sheet ?set|jeux? de feuilles", RegexOptions.IgnoreCase);
+
         /// <summary>
         /// The Sheet Set Manager palette (not the one for the Web), zero when AutoCAD did not make it:
         /// </summary>
         private static nint _pal;
 
         private static int _palNext = Environment.TickCount;
+
         private delegate bool EnumProc(nint h, nint l);
 
         /// <summary>

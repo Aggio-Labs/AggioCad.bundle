@@ -100,7 +100,8 @@ namespace AggioCad.Ribbon
         private static bool _dirty;
         private static bool _asked;
         private static bool _tab;
-        private static int _applied, _tries;
+        private static int _applied;
+        private static int _tries;
         private static int _panels;
         private static int _panelsDone;
         private static int _items;
@@ -108,6 +109,7 @@ namespace AggioCad.Ribbon
         private static int _byId;
         private static int _byMacro;
         private static int _byText;
+
         /// <summary>
         /// The language of the tab, the one of the AutoCAD installed: en, fr...
         /// </summary>
@@ -451,8 +453,10 @@ namespace AggioCad.Ribbon
         /// </summary>
         private sealed class Original
         {
-            public string Text, Title;
-            public object Content, Tip;
+            public string Text;
+            public string Title;
+            public object Content;
+            public object Tip;
             public bool Plain;   // its tooltip was not a RibbonToolTip (kept in Tip)
         }
     }

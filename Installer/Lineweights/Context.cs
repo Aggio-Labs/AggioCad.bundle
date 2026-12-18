@@ -22,6 +22,7 @@
 
 using System;
 using System.Collections.Generic;
+using AggioCad.Diagnostics;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.GraphicsInterface;
@@ -78,6 +79,7 @@ namespace AggioCad.Lineweights
         {
             _stack ??= new List<Wide.Props?>();
             Wide.Props? p = null;
+            long t0 = Steps.Begin();
             try
             {
                 var s = State.Of(e.Database);
@@ -93,6 +95,7 @@ namespace AggioCad.Lineweights
                 }
             }
             catch (System.Exception ex) { Wide.LastError = ex.Message; }
+            finally { Steps.End(Wide.Read, t0); }
             _stack.Add(p);
         }
 

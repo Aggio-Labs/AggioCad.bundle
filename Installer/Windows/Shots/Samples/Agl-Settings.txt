@@ -1,5 +1,7 @@
 # Sample values of the Settings window and its sub-windows (Settings.Vals of Installer\Core\Data\Settings.cs),
 # as the Lisp gives them: key=value, key/list=item|item, key/off=1.
+# The page the whole window is drawn on (Pages.cs):
+win/page=*
 lng/list=English|French
 lng=0
 rea=1
@@ -22,6 +24,50 @@ dev=1
 lku=0
 lkk=0
 aup=1
+# Read and written by the window itself (SettingsMore.cs):
+psk=U,UNDO,REDO,MREDO,OOPS,EXPLODE,XPLODE,BURST,BREAK,BREAKATPOINT,TRIM,EXTEND,FILLET,CHAMFER,JOIN,PEDIT,SPLINEDIT,CONVERTPOLY,OVERKILL,-OVERKILL,HATCHEDIT,-HATCHEDIT,REVCLOUD,PASTE*,COPYTOLAYER,-COPYTOLAYER,LAYMRG,-LAYMRG,XBIND,-XBIND,BIND,REFEDIT,-REFEDIT,REFCLOSE,REFSET,BEDIT,BCLOSE,AUDIT,RECOVER,DXFIN,IMPORT,INSERTOBJ
+dsk=U,UNDO,REDO,MREDO,OOPS
+drf=LAYMCH,-LAYMCH,MATCHPROP,PAINTER,CHPROP,-CHPROP,CHANGE,-CHANGE,LAYMRG,-LAYMRG,LAYDEL,-LAYDEL,LAYCUR,-LAYCUR,LAYTRANS,-LAYTRANS
+rbo=
+dop/list=Default|Architectural|Interior
+dop=0
+dct/list=Mtext with color codes|Every Mtext|Mtext, texts and attributes
+dct=1
+dz0/list=Color of the mode|Own color|Color chosen
+dz0=0
+dzc=7
+dnp/list=Color of the mode|Own color|Color chosen
+dnp=2
+dnc=8
+lw0/list=Own lineweight|0.00 mm (thinnest)|0.05 mm|0.09 mm|0.13 mm|0.15 mm|0.18 mm|0.20 mm|0.25 mm|0.30 mm|0.35 mm|0.40 mm|0.50 mm|0.53 mm|0.60 mm|0.70 mm|0.80 mm|0.90 mm|1.00 mm|1.06 mm|1.20 mm|1.40 mm|1.58 mm|2.00 mm|2.11 mm
+lw0=0
+lwn/list=Own lineweight|0.00 mm (thinnest)|0.05 mm|0.09 mm|0.13 mm|0.15 mm|0.18 mm|0.20 mm|0.25 mm|0.30 mm|0.35 mm|0.40 mm|0.50 mm|0.53 mm|0.60 mm|0.70 mm|0.80 mm|0.90 mm|1.00 mm|1.06 mm|1.20 mm|1.40 mm|1.58 mm|2.00 mm|2.11 mm
+lwn=4
+psl/list=All groups|The group shown last
+psl=0
+sam/list=Active|Working|Active editing|Editing|Edits|Plugin edits|Added|Erased
+sam=1
+# The Display wheel (SettingsMore.cs, WheelItems.Catalog):
+whk=Mouse Forward
+whn/list=4: top, right, bottom, left|8
+whn=1
+wh1/list=(Empty)|Scaled lineweights (menu)|Scaled lineweights: Not set|Scaled lineweights: Object|Scaled lineweights: Plot style|Display colors (menu)|Display colors: Not set|Display colors: Plot style|Display colors: Designator|Display colors: Major group|Display colors: Phases|Active phase (menu)|Active phase: None|Active phase: E - Existing To Remain|Active phase: D - Existing To Demolish|Active phase: N - New Work|Active phase: T - Temporary Work|Active phase: F - Future Work|Auto-phase on or off|Lineweight monitor on or off
+wh1=5
+wh2/list=(Empty)|Scaled lineweights (menu)|Scaled lineweights: Not set|Scaled lineweights: Object|Scaled lineweights: Plot style|Display colors (menu)|Display colors: Not set|Display colors: Plot style|Display colors: Designator|Display colors: Major group|Display colors: Phases|Active phase (menu)|Active phase: None|Active phase: E - Existing To Remain|Active phase: D - Existing To Demolish|Active phase: N - New Work|Active phase: T - Temporary Work|Active phase: F - Future Work|Auto-phase on or off|Lineweight monitor on or off
+wh2=7
+wh3/list=(Empty)|Scaled lineweights (menu)|Scaled lineweights: Not set|Scaled lineweights: Object|Scaled lineweights: Plot style|Display colors (menu)|Display colors: Not set|Display colors: Plot style|Display colors: Designator|Display colors: Major group|Display colors: Phases|Active phase (menu)|Active phase: None|Active phase: E - Existing To Remain|Active phase: D - Existing To Demolish|Active phase: N - New Work|Active phase: T - Temporary Work|Active phase: F - Future Work|Auto-phase on or off|Lineweight monitor on or off
+wh3=1
+wh4/list=(Empty)|Scaled lineweights (menu)|Scaled lineweights: Not set|Scaled lineweights: Object|Scaled lineweights: Plot style|Display colors (menu)|Display colors: Not set|Display colors: Plot style|Display colors: Designator|Display colors: Major group|Display colors: Phases|Active phase (menu)|Active phase: None|Active phase: E - Existing To Remain|Active phase: D - Existing To Demolish|Active phase: N - New Work|Active phase: T - Temporary Work|Active phase: F - Future Work|Auto-phase on or off|Lineweight monitor on or off
+wh4=4
+wh5/list=(Empty)|Scaled lineweights (menu)|Scaled lineweights: Not set|Scaled lineweights: Object|Scaled lineweights: Plot style|Display colors (menu)|Display colors: Not set|Display colors: Plot style|Display colors: Designator|Display colors: Major group|Display colors: Phases|Active phase (menu)|Active phase: None|Active phase: E - Existing To Remain|Active phase: D - Existing To Demolish|Active phase: N - New Work|Active phase: T - Temporary Work|Active phase: F - Future Work|Auto-phase on or off|Lineweight monitor on or off
+wh5=11
+wh6/list=(Empty)|Scaled lineweights (menu)|Scaled lineweights: Not set|Scaled lineweights: Object|Scaled lineweights: Plot style|Display colors (menu)|Display colors: Not set|Display colors: Plot style|Display colors: Designator|Display colors: Major group|Display colors: Phases|Active phase (menu)|Active phase: None|Active phase: E - Existing To Remain|Active phase: D - Existing To Demolish|Active phase: N - New Work|Active phase: T - Temporary Work|Active phase: F - Future Work|Auto-phase on or off|Lineweight monitor on or off
+wh6=10
+wh7/list=(Empty)|Scaled lineweights (menu)|Scaled lineweights: Not set|Scaled lineweights: Object|Scaled lineweights: Plot style|Display colors (menu)|Display colors: Not set|Display colors: Plot style|Display colors: Designator|Display colors: Major group|Display colors: Phases|Active phase (menu)|Active phase: None|Active phase: E - Existing To Remain|Active phase: D - Existing To Demolish|Active phase: N - New Work|Active phase: T - Temporary Work|Active phase: F - Future Work|Auto-phase on or off|Lineweight monitor on or off
+wh7=18
+wh8/list=(Empty)|Scaled lineweights (menu)|Scaled lineweights: Not set|Scaled lineweights: Object|Scaled lineweights: Plot style|Display colors (menu)|Display colors: Not set|Display colors: Plot style|Display colors: Designator|Display colors: Major group|Display colors: Phases|Active phase (menu)|Active phase: None|Active phase: E - Existing To Remain|Active phase: D - Existing To Demolish|Active phase: N - New Work|Active phase: T - Temporary Work|Active phase: F - Future Work|Auto-phase on or off|Lineweight monitor on or off
+wh8=19
+whp=E,D,N,T,F
 # Drawing Settings:
 uim/list=(Not checked)|Metric 1 mm|Metric 0.1 mm|Metric 0.01 mm|Imperial 1/16 in
 uim=4
