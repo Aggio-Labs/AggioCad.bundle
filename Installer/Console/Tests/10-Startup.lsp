@@ -4,8 +4,8 @@
 ;;  Loaded by Installer\Console\Bench.lsp, first of the test files: the startup runs as in
 ;;  a drawing that opens (AutoCAD loads AggioCad.mnl with the menu of the host, which the
 ;;  Core Console has not), then its warnings and the files it could not load are checked.
-;;  The steps that need a window (or ActiveX, where it is missing) fail here by design: they
-;;  are INFO lines, not failures. What a step that fails here leaves undefined is skipped by the tests after.
+;;  The steps that need ActiveX or a window fail here by design: they are INFO lines, not
+;;  failures. What a step that fails here leaves undefined is skipped by the tests after.
 
 (Bench:Test "Startup" "AGLB.txt found on the support path"
             '(lambda () (Bench:True (findfile "AGLB.txt") "(findfile \"AGLB.txt\")"))

@@ -31,8 +31,7 @@
 ;;  A test checks with Bench:Equal and Bench:True (a check that fails is noted and the test
 ;;  goes on), stops with Bench:Fail, or with Bench:Skip when it cannot run here. An error is
 ;;  noted as such; an error of an ActiveX function (vla-, vlax-) makes the test skipped
-;;  instead when ActiveX is missing (the Core Console of some versions has none; that of
-;;  AutoCAD 2027 has it).
+;;  instead when ActiveX is missing (in the Core Console, vlax-get-acad-object gives nil).
 ;;
 ;;  The results are written to *bench:out*, a line per test as it ends (UTF-8, tabs):
 ;;    PASS|FAIL|ERROR|SKIP <tab> group <tab> name <tab> milliseconds <tab> message
@@ -178,11 +177,11 @@
 
 ;;--------------------------=={ The run }==-----------------------------;;
 
-;;; T when ActiveX works here: in a Core Console without ActiveX, the vla- and vlax-
-;;; functions fail, which AutoCAD itself never does.
+;;; T when ActiveX works here: in the Core Console, vlax-get-acad-object gives nil (or
+;;; fails), so the vla- functions get nil, which AutoCAD itself never does.
 ;;; Returns T or nil.
 (defun Bench:ComOn-p ()
-  (not (vl-catch-all-error-p (vl-catch-all-apply 'vlax-get-acad-object nil)))
+  (= 'VLA-OBJECT (type (vl-catch-all-apply 'vlax-get-acad-object nil)))
 )
 
 ;;; T when the error message msg comes from ActiveX missing (a vla- or vlax- function not
@@ -215,7 +214,7 @@
     )
     ((not (vl-catch-all-error-p res)) (setq status "PASS" msg ""))
     ((and (not *bench:com*) (Bench:ComError-p (setq msg (vl-catch-all-error-message res))))
-     (setq status "SKIP" msg (strcat "needs ActiveX, missing in this Core Console (" msg ")"))
+     (setq status "SKIP" msg (strcat "needs ActiveX, missing in the Core Console (" msg ")"))
     )
     ((setq status "ERROR" msg (vl-catch-all-error-message res)))
   )
@@ -261,7 +260,15 @@
   )
   (Bench:Info "AutoCAD" (strcat (getvar "ACADVER") " " (getvar "PRODUCT") " (" (getvar "PROGRAM") ")"))
   (Bench:Info "Bundle" *bench:root*)
-  (Bench:Info "ActiveX" (if *bench:com* "available" "missing: the tests that need it are skipped"))
+  (Bench:Info "ActiveX"
+              (if *bench:com*
+                "available"
+                (strcat "missing (vlax-get-acad-object gave "
+                        (vl-prin1-to-string (vl-catch-all-apply 'vlax-get-acad-object nil))
+                        "): the tests that need it are skipped"
+                )
+              )
+  )
   (Bench:Info "AGLB.txt" (cond ((findfile "AGLB.txt")) ("not on the support path")))
   (Bench:Info "Core before NETLOAD" (if Agl:Data "loaded (by the autoloader)" "not loaded"))
   (cond

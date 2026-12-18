@@ -845,12 +845,12 @@ seeing it first.*
   (`Installer\Console\Bench.lsp` says how). A test writes only in the folder of
   the run (`*bench:work*`, in `%TEMP%\AggioCad\Bench`), never in `User` or the
   bundle.
-- The Core Console has no window, and may have **no ActiveX** (`vla-`,
-  `vlax-`; that of AutoCAD 2027 has it): without it, a test stopped by ActiveX
-  is skipped, and the startup sets nothing of ActiveX but goes on (`*acad:obj`
-  nil), each step that needs it stopped by its own error. Code that needs
-  neither (reading the data files, the paths, the settings, the objects through
-  `entget` and `entmake`) is tested there.
+- The Core Console has no window and **no ActiveX** (`vla-`, `vlax-`:
+  `vlax-get-acad-object` gives nil there): a test stopped by ActiveX is
+  skipped there, and the startup sets nothing of ActiveX but goes on
+  (`*acad:obj` nil), each step that needs it stopped by its own error. Code
+  that needs neither (reading the data files, the paths, the settings, the
+  objects through `entget` and `entmake`) is tested there.
 - A fix of Lisp code that can run in the Core Console adds the test that would
   have caught it, in the file of its topic; a new data file, a new reader or a new
   function of the core is tested there too (`40-Core.lsp` compares what the core
