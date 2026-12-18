@@ -68,6 +68,14 @@ groupe Dessin, ou tapez TLP. Un montant, une brique ou un tube déjà dessiné g
 sa taille : choisissez-en une autre dans la palette Propriétés et il est
 redessiné sur place.
 
+### Nouveau : Des montants en rangée, à chaque bout, et des zones remplies
+
+La palette d'outils place maintenant toute une rangée de montants à leur
+espacement : cliquez le début du mur et bougez, les montants s'affichent au fur
+et à mesure, puis cliquez la fin ou tapez une longueur. Jamb Studs met un
+montant de chaque côté d'une ouverture, et Gravel Fill remplit les zones
+cliquées. Une pièce à vous se place de la même façon, dans Components.
+
 ### Nouveau : Vos propres composants et leurs tailles
 
 Les pièces de la palette d'outils, avec leurs tailles, sont maintenant à vous :

@@ -15,3 +15,6 @@ tl-SprayInsulation;Spray Insulation;preset;QuickDraw:qd-SprayInsulation;;;;
 tl-CompactedSoil;Compacted Soil;preset;QuickDraw:qd-CompactedSoil;;;;
 tl-Gravel;Gravel;preset;QuickDraw:qd-Gravel;;;;
 tl-MaterialAssign;Assign Material;command;Pst-MaterialAssign;;;;Gives a material to objects already drawn.
+tl-StudRow;Studs In A Row;component;cp-StudRow;;;;
+tl-JambStuds;Jamb Studs;component;cp-JambStuds;;;;
+tl-GravelFill;Gravel Fill;component;cp-GravelFill;;;;

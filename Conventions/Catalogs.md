@@ -76,6 +76,14 @@ of this topic is agreed, add it here, with the reason for it.
   size on each line (its name, the value of the column its sizes change, the
   other columns as `Column=value;...`), edited as a list of rows; a new
   component gets its id (`cp-` and its name in PascalCase) when it is saved.
+- A component says **how its pieces are placed** (`Layout`,
+  `Catalog.Layouts`): one at a time (empty), a `Row` along a line (a piece
+  every `Spacing`, else every length of a piece plus its `Joint`: columns of its
+  sizes, never of the preset, a number with its unit or in drawing units), at
+  the `Ends` of a line (Quick Shape both), or a `Surface` (Quick Draw, drawn
+  with Pick in its Surface view, put over its preset by `Catalog.Overrides`).
+  The pieces of a line are shown while its second point moves, never drawn
+  before it is clicked.
 - The content of AutoCAD Architecture (its palettes, its detail component
   database, its blocks) is **imported on the user's computer**, into the user's
   layer or an office catalog, never committed to AggioCad: it is under the

@@ -24,8 +24,8 @@
   named as the tiles (pst/tiles, see ComponentTab.Tiles): nam the name, grp the group (the groups
   of the materials), cpr the preset it draws (cpr/vals "QuickShape:qs-Stud2x4"), cmt the material
   put over the preset ("" that of the preset), cmf its MasterFormat number, ckw its keywords, cds
-  its description, szc the column of the preset its sizes change, csr the catalog it comes from
-  (read only). The sizes are a list of rows (szl, agl:Win.RowsIn="8": a size on each line of
+  its description, szc the column of the preset its sizes change, clo how its pieces are placed
+  (clo/vals: "" one at a time, Row, Ends, Surface), csr the catalog it comes from (read only). The sizes are a list of rows (szl, agl:Win.RowsIn="8": a size on each line of
   the column 8, its cells divided by tabs): szn the name of the size (unique), szv the value of
   the size column, szo the other columns it changes ("Width=89;Material=ma-Wood"). mpv is the
   preview of the component shown, at its first size (pst/spec, given by the Lisp). 8 shows the
@@ -153,6 +153,12 @@
             <DockPanel Style="{StaticResource Row}">
               <ComboBox x:Name="szc" DockPanel.Dock="Right" Width="190"/>
               <TextBlock Style="{DynamicResource Dyl.Label}" Text="Size changes"/>
+            </DockPanel>
+            <!-- One piece at a time, a row of them along a line (Spacing or Joint in its
+                 sizes), one at each end of a line, or zones picked and filled: -->
+            <DockPanel Style="{StaticResource Row}">
+              <ComboBox x:Name="clo" DockPanel.Dock="Right" Width="190"/>
+              <TextBlock Style="{DynamicResource Dyl.Label}" Text="Placed"/>
             </DockPanel>
           </StackPanel>
           <!-- The line between the two columns: -->

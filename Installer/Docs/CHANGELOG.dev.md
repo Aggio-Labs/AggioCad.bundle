@@ -20,6 +20,20 @@ commits.
 
 ## Next
 
+### Component layouts: Row, Ends, Surface
+
+- Core: `Layout` of a component (`Catalog.Layouts`, `LayoutOf`,
+  `LayoutValues`; Problems for a layout of another method), `Spacing` and
+  `Joint` size columns of a Row; Surface puts `Method` Pick and `View` Surface
+  over the preset (`Catalog.Overrides`); `Agl:CatalogRun` gives the layout
+  last; the Components tab edits it (column 10, list `clo`); 1 test
+- Lisp (`Agl-ToolPalette.lsp`): `Agl:ComponentLaidRun`, `Agl:ComponentLaid`,
+  the second point read by a `grread` loop that shows the pieces
+  (`Agl:ComponentEnd`, `Agl:ComponentShow`, `Agl:ComponentSnap`,
+  `Agl:ComponentOrtho`), `Agl:ComponentSpots`, `Agl:ComponentLength` (a length
+  with its unit)
+- Catalog of AggioCad: Studs In A Row, Jamb Studs, Gravel Fill
+
 ### The Components tab of the Manager
 
 - `Agl-Components` (`Apps/Draw/Agl-Components.lsp`, a row of `*agl:mgrtabs*`):

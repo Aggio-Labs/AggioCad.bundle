@@ -284,6 +284,45 @@ namespace AggioCad.Core.Tests
             Assert.Equal(new[] { "2x4", "2x6" }, Read(t).ComponentOf("cp-Stud").Sizes.Select(s => s.Name));
         }
 
+        // How the pieces of a component are placed: a Row spaced by the columns of its sizes, a
+        // Surface drawn with Pick in its Surface view, a layout of another method reported:
+        [Fact]
+        public void TheLayoutsOfTheComponents()
+        {
+            using var t = Sample();
+            t.Default(C("Components.csv"), Lines(
+                "Id;Group;Name;Method;Preset;Layout",
+                "cp-Row;Wood;Studs;QuickShape;qs-Stud2x4;row",
+                "cp-Fill;Site;Gravel;QuickDraw;qd-Gravel;Surface",
+                "cp-Bad;Site;Bad;QuickDraw;qd-Gravel;Ends",
+                "cp-Odd;Site;Odd;QuickShape;qs-Stud2x4;Zigzag"));
+            t.Default(C(Path.Combine("Sizes", "cp-Row.csv")), Lines("Name;Shape;Spacing;Joint", "16 in;Shapes|Stud-2x4;16 in;"));
+            t.Default(C(Path.Combine("Sizes", "cp-Fill.csv")), Lines("Name;Width", "Gravel;"));
+            t.Default(C("Tools.csv"), Lines("Id;Name;Kind;Target"));
+            t.Default(C("Palettes.csv"), Lines("Id;Group;Name;Order;Tools"));
+            var cat = Read(t);
+            var row = cat.ComponentOf("cp-Row");
+            Assert.Equal("Row", row.Layout);
+            Assert.Equal(new[] { ("Spacing", "16 in") }, Catalog.LayoutValues(row, row.SizeOf("")));
+            Assert.DoesNotContain(cat.Problems, x => x.Contains("Studs", StringComparison.Ordinal));
+            Assert.Contains(cat.Problems, x => x.Contains("Bad", StringComparison.Ordinal) && x.Contains("QuickShape", StringComparison.Ordinal));
+            Assert.Contains(cat.Problems, x => x.Contains("Zigzag", StringComparison.Ordinal));
+            var fill = cat.ComponentOf("cp-Fill");
+            var header = Presets.QuickDraw.Header;
+            var over = Catalog.Overrides(header, fill, fill.SizeOf(""));
+            Assert.Contains((Catalog.IndexOf(header, "Method"), "Pick"), over);
+            Assert.Contains((Catalog.IndexOf(header, "View"), "Surface"), over);
+            Assert.Empty(Catalog.LayoutValues(fill, fill.SizeOf("")));
+            // In the Components tab: its column, and a Row may space its sizes:
+            var r = ComponentTab.RowOf(row);
+            Assert.Equal("Row", r[ComponentTab.LayoutCol]);
+            using var t2 = Sample();
+            var tab = ComponentTab.Open(t2.Bundle, new Units(), null, null, "", "Name", null);
+            Assert.Null(tab.RowCheck(r));
+            Assert.NotNull(tab.RowCheck(Lisp.Subst(r, ComponentTab.LayoutCol, "")));
+            Assert.NotNull(tab.RowCheck(Lisp.Subst(r, ComponentTab.LayoutCol, "Surface")));
+        }
+
         // The Components tab: a component as a row of the window and back, its sizes in one cell:
         [Fact]
         public void AComponentIsARowOfTheComponentsTab()

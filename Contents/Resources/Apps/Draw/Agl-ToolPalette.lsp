@@ -146,7 +146,9 @@
 ;;;  Draw the tool id of the catalogs (sent by the palette when its tile is clicked), at the size
 ;;;  named size (nil: the size of its tile). A component: what it draws carries its id and its
 ;;;  size (qs:tags, see Agl:QuickShapePiece); each shape of Quick Shape is a piece of its own,
-;;;  what one run of Quick Draw draws one piece (the handle of its first object):
+;;;  what one run of Quick Draw draws one piece (the handle of its first object). A component
+;;;  laid out in a Row or at the Ends of a line is placed by Agl:ComponentLaidRun; a Surface is
+;;;  a preset of Quick Draw drawn with Pick, its method put over it by the catalogs:
 (defun Agl:ToolRun (id size / run rec mark made qs:tags)
   (setq run (if Agl:CatalogRun (Agl:CatalogRun *agl:contents id size)))
   (cond
@@ -163,7 +165,10 @@
      (princ (strcat "\n" (nth 4 run) (if (/= "" (nth 5 run)) (strcat " " (nth 5 run)) "")))
      (if (nth 6 run) (setq qs:tags (list (cons "Component" (nth 6 run)) (cons "Size" (nth 5 run)))))
      (if (= "QuickShape" (cadr run))
-       (Agl:QuickShapeRun rec)
+       (if (member (car (nth 7 run)) '("Row" "Ends"))
+         (Agl:ComponentLaidRun rec (nth 7 run))
+         (Agl:QuickShapeRun rec)
+       )
        (progn
          (setq mark (entlast))
          (Agl:QuickDrawRun rec)
@@ -304,6 +309,241 @@
     )
   )
   (princ)
+)
+
+;;-------------------------=={ Layouts }==------------------------;;
+
+;;  A component of Quick Shape whose Layout is Row or Ends (Catalog.Layouts of
+;;  AggioCad.Core.dll) is placed along a line picked: two points, its pieces shown while the
+;;  second one moves (grread, the object snaps of OSMODE and ORTHOMODE applied to the point
+;;  clicked, a length typed then Enter along the line shown):
+;;    Row    a piece at the start, then one each Spacing (else each length of the piece plus
+;;           its Joint), as many as fit before the end
+;;    Ends   a piece at each end, the second one turned back toward the first
+
+;;;  A length of the catalogs in drawing units: a number with its unit ("16 in", "406 mm",
+;;;  "0.4 m", "40 cm", "1.5 ft") converted, a number alone in drawing units; nil when it is
+;;;  not one:
+(defun Agl:ComponentLength (s / u v)
+  (setq s (vl-string-trim " " (strcase (cond (s) ("")) T))
+        u (cond
+            ((wcmatch s "*mm") '(2 0.001))
+            ((wcmatch s "*cm") '(2 0.01))
+            ((wcmatch s "*in") '(2 0.0254))
+            ((wcmatch s "*ft") '(2 0.3048))
+            ((wcmatch s "*m") '(1 1.0))
+          )
+  )
+  (if u
+    (if (setq v (distof (vl-string-trim " " (substr s 1 (- (strlen s) (car u)))) 2))
+      (/ (* v (cadr u)) (Remote>>Agl:MaterialUnitMetres))
+    )
+    (distof s)
+  )
+)
+
+;;;  The extents of the shape *qs:tmp* at the scale scl, its insertion point at the origin and
+;;;  no angle: (xmin ymin xmax ymax), nil when it has none:
+(defun Agl:ComponentExtents (scl / sp ref mn mx r)
+  (setq sp  (vla-get-ModelSpace (vla-get-ActiveDocument (vlax-get-acad-object)))
+        ref (vla-InsertBlock sp (vlax-3d-point '(0.0 0.0 0.0)) *qs:tmp* scl scl scl 0.0)
+        r   (vl-catch-all-apply 'vla-GetBoundingBox (list ref 'mn 'mx))
+  )
+  (vla-Delete ref)
+  (if (not (vl-catch-all-error-p r))
+    (progn
+      (setq mn (vlax-safearray->list mn)
+            mx (vlax-safearray->list mx)
+      )
+      (list (car mn) (cadr mn) (car mx) (cadr mx))
+    )
+  )
+)
+
+;;;  Where the pieces go between the points p1 and p2 (current UCS): ((point angle) ...), the
+;;;  layout lay ("Row" or "Ends"), len the length of a piece, step the distance from one piece
+;;;  to the next in a Row:
+(defun Agl:ComponentSpots (p1 p2 lay len step / d a n i res)
+  (setq d (distance p1 p2)
+        a (if (equal d 0.0 1e-9) 0.0 (angle p1 p2))
+  )
+  (if (= "Ends" lay)
+    (list (list p1 a) (list p2 (+ a pi)))
+    (progn
+      (setq n (if (or (< d len) (<= step 0.0)) 1 (1+ (fix (+ 1e-6 (/ (- d len) step)))))
+            i 0
+      )
+      (repeat (min n 2000)
+        (setq res (cons (list (polar p1 a (* i step)) a) res)
+              i   (1+ i)
+        )
+      )
+      (reverse res)
+    )
+  )
+)
+
+;;;  Show the pieces between p1 and p2 (their extents ext, see Agl:ComponentExtents) and the
+;;;  line between the two points, over the drawing until the next redraw:
+(defun Agl:ComponentShow (p1 p2 lay len step ext / l c)
+  (setq l (list 4 p1 p2))
+  (foreach sp (Agl:ComponentSpots p1 p2 lay len step)
+    (setq c (mapcar '(lambda (xy) (polar (polar (car sp) (cadr sp) (car xy)) (+ (cadr sp) (/ pi 2)) (cadr xy)))
+                    (list (list (nth 0 ext) (nth 1 ext))
+                          (list (nth 2 ext) (nth 1 ext))
+                          (list (nth 2 ext) (nth 3 ext))
+                          (list (nth 0 ext) (nth 3 ext))
+                    )
+            )
+          l (append l (list (nth 0 c) (nth 1 c) (nth 1 c) (nth 2 c) (nth 2 c) (nth 3 c) (nth 3 c) (nth 0 c)))
+    )
+  )
+  (grvecs l)
+)
+
+;;;  The point p snapped by the running object snaps (OSMODE, none while F3 turned them off):
+(defun Agl:ComponentSnap (p / m s r)
+  (setq m (getvar "OSMODE"))
+  (if (zerop (logand m 16384))
+    (foreach x '((1 "_end") (2 "_mid") (4 "_cen") (8 "_nod") (16 "_qua") (32 "_int") (64 "_ins") (128 "_per") (256 "_tan") (512 "_nea"))
+      (if (not (zerop (logand m (car x)))) (setq s (if s (strcat s "," (cadr x)) (cadr x))))
+    )
+  )
+  (cond ((and s (setq r (osnap p s))) r) (p))
+)
+
+;;;  The point p from p1 kept horizontal or vertical while ORTHOMODE is on:
+(defun Agl:ComponentOrtho (p1 p)
+  (cond
+    ((/= 1 (getvar "ORTHOMODE")) p)
+    ((>= (abs (- (car p) (car p1))) (abs (- (cadr p) (cadr p1)))) (list (car p) (cadr p1) (caddr p1)))
+    ((list (car p1) (cadr p) (caddr p1)))
+  )
+)
+
+;;;  The second point of a line from p1, the pieces shown while it moves (Agl:ComponentShow):
+;;;  clicked (snapped), or a length typed then Enter (along the line shown); nil on Enter
+;;;  with nothing typed:
+(defun Agl:ComponentEnd (p1 lay len step ext / g k v pt typed done res d)
+  (princ (if (= "Ends" lay) "\nOther end (or type its length): " "\nEnd of the row (or type its length): "))
+  (setq pt    p1
+        typed ""
+  )
+  (while (not done)
+    (setq g (grread T 15 0)
+          k (car g)
+          v (cadr g)
+    )
+    (cond
+      ((= 5 k)
+       (setq pt (Agl:ComponentOrtho p1 v))
+       (redraw)
+       (Agl:ComponentShow p1 pt lay len step ext)
+      )
+      ((= 3 k) (setq res (Agl:ComponentSnap (Agl:ComponentOrtho p1 v)) done T))
+      ((or (= 25 k) (and (= 2 k) (member v '(13 32))))
+       (if (and (/= "" typed) (setq d (distof typed)) (not (equal pt p1 1e-9)))
+         (setq res (polar p1 (angle p1 pt) d))
+       )
+       (setq done T)
+      )
+      ((and (= 2 k) (= 8 v) (/= "" typed))
+       (setq typed (substr typed 1 (1- (strlen typed))))
+       (princ (chr 8))
+       (princ " ")
+       (princ (chr 8))
+      )
+      ((and (= 2 k) (< 31 v 127))
+       (setq typed (strcat typed (chr v)))
+       (princ (chr v))
+      )
+    )
+  )
+  (redraw)
+  res
+)
+
+;;;  Place the shape of the preset rec, its material mat, along lines picked until Enter / Esc,
+;;;  as its layout lay says ((layout (column . value) ...), see Agl:CatalogRun): each piece
+;;;  exploded and hatched (Agl:QuickShapePiece), at the angle of its line:
+(defun Agl:ComponentLaid (rec mat lay / *error* doc lyr scl ext len step sp p1 p2 n ref lk:ask lk:asked)
+
+  ;;;  Escape or an error: what is shown cleared, the current layer given back, the shape
+  ;;;  purged, the undo mark closed, the message said unless the user cancelled.
+  (defun *error* (msg)
+    (redraw)
+    (if lyr (setvar "CLAYER" lyr))
+    (Agl:QuickShapePurge)
+    (vla-EndUndoMark doc)
+    (if (not (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*QUIT*,*EXIT*"))
+      (princ (strcat "\nError: " msg))
+    )
+    (princ)
+  )
+  (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
+  (vla-StartUndoMark doc)
+  (cond
+    ((not (Agl:QuickShapeDefine (nth 4 rec)))
+     (princ (strcat "\nThe shape " (nth 4 rec) " of the preset \"" (nth 2 rec) "\" was not found."))
+    )
+    ((not (setq scl (cond ((distof (nth 5 rec))) (1.0))
+                ext (Agl:ComponentExtents scl)
+          )
+     )
+     (princ (strcat "\nThe shape " (nth 4 rec) " is empty."))
+    )
+    (T
+     (setq lk:ask T)
+     (foreach k (list (nth 7 mat) (nth 8 mat)) (if (and k (/= "" k)) (Remote>>Agl:LayerKeyLayer k)))
+     (setq len  (- (nth 2 ext) (nth 0 ext))
+           step (cond
+                  ((Agl:ComponentLength (cdr (assoc "Spacing" (cdr lay)))))
+                  ((+ len (cond ((Agl:ComponentLength (cdr (assoc "Joint" (cdr lay))))) (0.0))))
+                )
+           sp   (if (= 1 (getvar "CVPORT")) (vla-get-PaperSpace doc) (vla-get-ModelSpace doc))
+           n    0
+           lyr  (getvar "CLAYER")
+     )
+     (vl-catch-all-apply 'setvar (list "CLAYER" (Remote>>Agl:LayerKeyLayer (nth 7 mat))))
+     (princ (strcat "\n" (nth 2 rec) (if (= "Ends" (car lay)) ", at each end" ", in a row") " (Enter or Esc to stop):"))
+     (while (and (setq p1 (getpoint (if (= "Ends" (car lay)) "\nFirst end: " "\nStart of the row: ")))
+                 (setq p2 (Agl:ComponentEnd p1 (car lay) len step ext))
+            )
+       (foreach x (Agl:ComponentSpots p1 p2 (car lay) len step)
+         (setq ref (vla-InsertBlock sp
+                                    (vlax-3d-point (trans (car x) 1 0))
+                                    *qs:tmp*
+                                    scl
+                                    scl
+                                    scl
+                                    (angle '(0.0 0.0 0.0) (trans (polar '(0.0 0.0 0.0) (cadr x) 1.0) 1 0 T))
+                   )
+         )
+         (Agl:QuickShapePiece (vlax-vla-object->ename ref) mat)
+         (setq n (1+ n))
+       )
+     )
+     (setvar "CLAYER" lyr)
+     (setq lyr nil)
+     (princ (strcat "\n" (itoa n) " piece(s) placed."))
+    )
+  )
+  (Agl:QuickShapePurge)
+  (vla-EndUndoMark doc)
+  (princ)
+)
+
+;;;  Draw the preset rec of Quick Shape laid out as lay says (Agl:ComponentLaid), with its
+;;;  material and the data of Quick Shape, as Agl:QuickShapeRun draws it:
+(defun Agl:ComponentLaidRun (rec lay / mat mt:tag)
+  (if (setq mat (Remote>>Agl:MaterialGetAs (nth 3 rec) (nth *qs:view* rec)))
+    (progn
+      (Agl:QuickShapeRecentAdd (car rec))
+      (setq mt:tag (list (cons "Tool" "QuickShape") (cons "Preset" (car rec))))
+      (Agl:ComponentLaid rec (Agl:QuickShapeMat mat rec) lay)
+    )
+    (princ (strcat "\nThe material of the preset \"" (nth 2 rec) "\" no longer exists (" (nth 3 rec) ")."))
+  )
 )
 
 ;;-------------------------=={ Commands }==------------------------;;

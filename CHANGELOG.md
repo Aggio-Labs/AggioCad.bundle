@@ -82,6 +82,14 @@ name, or pick a palette with the pills. Click Tool Palette in the Draw panel, or
 type TLP. A stud, a brick or a tube already drawn keeps its size: pick another
 one in the Properties palette and it is drawn again in place.
 
+### New: Studs in a row, at each end, and zones filled
+
+The tool palette now places a whole row of studs at their spacing: click the
+start of the wall and move, the studs show as you go, then click the end or type
+a length. Jamb Studs puts a stud at each side of an opening, and Gravel Fill
+fills the zones you click. A part of your own can be placed the same ways, in
+Components.
+
 ### New: Your own components and their sizes
 
 The parts of the tool palette, with their sizes, are now yours to change: a

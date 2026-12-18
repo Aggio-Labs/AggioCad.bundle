@@ -31,8 +31,10 @@
 //                    rows of the window, agl:Win.RowsIn): the name of the size, the value of
 //                    the column of 9, the other columns it changes ("Col=value;Col=value")
 //    9 SizeColumn    the column of the preset its sizes change (Shape, Width...)
-//   10 the preview of the component (its first size, given by the Lisp: ctx specs), read only
-//   11 the catalog it comes from (AggioCad, User), read only
+//   10 Layout        how its pieces are placed: "" one at a time, Row, Ends, Surface
+//                    (Catalog.Layouts)
+//   11 the preview of the component (its first size, given by the Lisp: ctx specs), read only
+//   12 the catalog it comes from (AggioCad, User), read only
 //
 // The defaults (Reset) are the components of the layers under the user's own: what the user
 // changed is written to the user's layer only (Catalog.PutRow, PutSizes), a component of a
@@ -48,7 +50,7 @@ namespace AggioCad.Core.Data
 {
     public sealed class ComponentTab : PresetTab
     {
-        public const int PresetCol = 3, MaterialCol = 4, SizesCol = 8, SizeColCol = 9, SpecCol = 10, SourceCol = 11;
+        public const int PresetCol = 3, MaterialCol = 4, SizesCol = 8, SizeColCol = 9, LayoutCol = 10, SpecCol = 11, SourceCol = 12;
 
         /// <summary>
         /// The columns of a component in the window (the file has Method and Preset apart, and
@@ -57,19 +59,24 @@ namespace AggioCad.Core.Data
         public static readonly PresetSpec Spec = new PresetSpec
         {
             Key = "Components", File = Catalog.ComponentFile, Default = "CP-*", Groups = "Material", Title = "Components",
-            Header = new[] { "Id", "Group", "Name", "Preset", "Material", "MasterFormat", "Keywords", "Description", "Sizes", "SizeColumn" },
+            Header = new[] { "Id", "Group", "Name", "Preset", "Material", "MasterFormat", "Keywords", "Description", "Sizes", "SizeColumn", "Layout" },
         };
 
         /// <summary>
         /// The controls of the window and their column.
         /// </summary>
-        public const string Tiles = "nam:2,grp:1,cpr:3,cmt:4,cmf:5,ckw:6,cds:7,szc:9,csr:11";
+        public const string Tiles = "nam:2,grp:1,cpr:3,cmt:4,cmf:5,ckw:6,cds:7,szc:9,clo:10,csr:12";
 
         /// <summary>
         /// The columns a size may change, offered in the Size column list (with those the
         /// components already change).
         /// </summary>
-        public static readonly string[] SizeColumns = { "Shape", "Scale", "Width", "Material" };
+        public static readonly string[] SizeColumns = { "Shape", "Scale", "Width", "Material", "Spacing", "Joint" };
+
+        /// <summary>
+        /// The layouts of the Layout list, and their labels.
+        /// </summary>
+        public static readonly string[] LayoutLabels = { "One at a time", "Row along a line", "One at each end", "Zones picked" };
 
         private readonly Dictionary<string, string> _specs;
         private Catalog _cat;
@@ -92,7 +99,7 @@ namespace AggioCad.Core.Data
         /// </summary>
         public string UserFolder => (_cat ?? Catalog.Read(B, Catalog.SourcesOf(B, Array.Empty<(string, string)>()))).Sources.First(s => s.User).Folder;
 
-        public override string[] NewRow => new[] { "", "", "New component", "QuickShape:qs-Stud2x4", "", "", "", "", "", "Shape" };
+        public override string[] NewRow => new[] { "", "", "New component", "QuickShape:qs-Stud2x4", "", "", "", "", "", "Shape", "" };
 
         protected override string GroupKind => "Material";
 
@@ -134,7 +141,7 @@ namespace AggioCad.Core.Data
             return new[]
             {
                 c.Id, c.Group, c.Name, c.Method + ":" + c.Preset, c.Material, c.MasterFormat, c.Keywords, c.Description,
-                string.Join("\n", lines), col,
+                string.Join("\n", lines), col, c.Layout,
             };
         }
 
@@ -256,6 +263,12 @@ namespace AggioCad.Core.Data
             var tg = TargetOf(r);
             if (tg == null) return "Pick the preset it draws.";
             var spec = Catalog.SpecOf(tg.Value.Method);
+            string layout = Catalog.LayoutOf(Lisp.Nth(r, LayoutCol));
+            var lay = Catalog.Layouts.FirstOrDefault(x => string.Equals(x.Layout, layout, StringComparison.OrdinalIgnoreCase));
+            if (lay.Layout == null) return "Pick how its pieces are placed.";
+            if (lay.Method != null && !string.Equals(lay.Method, tg.Value.Method, StringComparison.OrdinalIgnoreCase))
+                return "This layout draws a preset of " + Catalog.SpecOf(lay.Method).Title + ".";
+            bool row = string.Equals(layout, "Row", StringComparison.OrdinalIgnoreCase);
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var s in SizesOf(r))
             {
@@ -263,6 +276,7 @@ namespace AggioCad.Core.Data
                 if (!names.Add(s.Name)) return "Two sizes are named " + s.Name + ".";
                 foreach (var (col, _) in s.Values)
                 {
+                    if (row && Catalog.IndexOf(Catalog.LayoutColumns, col) >= 0) continue;
                     if (Catalog.IndexOf(spec.Header, col) < 0 || col.Equals("Id", StringComparison.OrdinalIgnoreCase)
                         || col.Equals("Group", StringComparison.OrdinalIgnoreCase) || col.Equals("Name", StringComparison.OrdinalIgnoreCase))
                         return "A size of a " + spec.Title + " preset cannot change " + col + ".";
@@ -311,7 +325,8 @@ namespace AggioCad.Core.Data
                     ["Id"] = r[0], ["Group"] = r[1], ["Name"] = r[2],
                     ["Method"] = tg?.Method ?? "", ["Preset"] = tg?.Preset ?? "",
                     ["Material"] = Lisp.Nth(r, MaterialCol) ?? "", ["MasterFormat"] = Lisp.Nth(r, 5) ?? "",
-                    ["Keywords"] = Lisp.Nth(r, 6) ?? "", ["Description"] = Lisp.Nth(r, 7) ?? "", ["Hidden"] = "",
+                    ["Keywords"] = Lisp.Nth(r, 6) ?? "", ["Description"] = Lisp.Nth(r, 7) ?? "",
+                    ["Layout"] = Catalog.LayoutOf(Lisp.Nth(r, LayoutCol)), ["Hidden"] = "",
                 };
                 ok &= Catalog.PutRow(B, folder, Catalog.ComponentFile, Catalog.ComponentHeader, cells);
                 ok &= Catalog.PutSizes(B, folder, r[0], SizesOf(r));
@@ -341,6 +356,8 @@ namespace AggioCad.Core.Data
             res.Add(WinVal.L("cmt/list", MatLabels));
             res.Add(WinVal.L("cmt/vals", MatIds));
             res.Add(WinVal.L("szc/list", SizeCols));
+            res.Add(WinVal.L("clo/list", LayoutLabels));
+            res.Add(WinVal.L("clo/vals", Catalog.Layouts.Select(x => x.Layout)));
             res.Add(WinVal.R("szl/new", new[] { new[] { "New size", "", "" } }));
         }
 

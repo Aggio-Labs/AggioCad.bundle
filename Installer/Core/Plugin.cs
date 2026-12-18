@@ -103,12 +103,14 @@
 //     How the Lisp draws the tool id of the catalogs, or the component id (a cp- id: a
 //     component drawn again at another size, Agl:ComponentSize); size: the name of a size of
 //     its component, else the size of the tool, else its first:
-//       ("component" method preset ((index value) ...) name size component): the preset of
-//         Quick Draw or Quick Shape (method "QuickDraw" or "QuickShape") whose row gets each
+//       ("component" method preset ((index value) ...) name size component layout): the preset
+//         of Quick Draw or Quick Shape (method "QuickDraw" or "QuickShape") whose row gets each
 //         value at its index (Catalog.Overrides: the material of the component, the columns
-//         of the size), the id of the component last;
-//       ("preset" method preset nil name "" nil): the preset as it is;
-//       ("command" command nil nil name "" nil), ("block" target ...), ("hatch" target ...).
+//         of the size), the id of the component, then how its pieces are placed: nil one at a
+//         time, else (layout (column . value) ...), ("Row" ("Spacing" . "400") ("Joint" .
+//         "10")), ("Ends"), ("Surface") (Catalog.Layouts, Catalog.LayoutValues);
+//       ("preset" method preset nil name "" nil nil): the preset as it is;
+//       ("command" command nil nil name "" nil nil), ("block" target ...), ("hatch" target ...).
 //     nil when the catalogs have no such tool, or its component or method is not found.
 //
 //   (Agl:CatalogComponents contents)
@@ -386,8 +388,9 @@ namespace AggioCad.Core
             var comp = t == null ? cat.ComponentOf(id) : null;
             if (comp != null) t = new Tool { Kind = "component", Target = comp.Id, Name = comp.Name };
             if (t == null) return null;
-            string kind = t.Kind.ToLowerInvariant(), method = null, preset = null, size = "", cid = null;
+            string kind = t.Kind.ToLowerInvariant(), method = null, preset = null, size = "", cid = null, layout = null;
             List<(int Index, string Value)> over = null;
+            List<(string Column, string Value)> lays = null;
             switch (kind)
             {
                 case "component":
@@ -401,6 +404,8 @@ namespace AggioCad.Core
                     size = s?.Name ?? "";
                     cid = c.Id;
                     over = Catalog.Overrides(spec.Header, c, s);
+                    layout = c.Layout.Length > 0 ? c.Layout : null;
+                    lays = Catalog.LayoutValues(c, s);
                     break;
                 case "preset":
                     var p = Catalog.PresetOf(t);
@@ -436,6 +441,20 @@ namespace AggioCad.Core
             Text(t.Name);
             Text(size);
             Text(cid);
+            if (layout == null) rb.Add(new TypedValue((int)LispDataType.Nil));
+            else
+            {
+                rb.Add(new TypedValue((int)LispDataType.ListBegin));
+                Text(layout);
+                foreach (var (col, v) in lays)
+                {
+                    rb.Add(new TypedValue((int)LispDataType.ListBegin));
+                    Text(col);
+                    Text(v);
+                    rb.Add(new TypedValue((int)LispDataType.DottedPair));
+                }
+                rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            }
             rb.Add(new TypedValue((int)LispDataType.ListEnd));
             return Result(rb);
         }

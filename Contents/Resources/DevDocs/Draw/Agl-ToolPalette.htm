@@ -45,6 +45,15 @@
 <li><span class="fixw">Agl:ComponentSize</span> takes each piece once (its <span class="fixw">Piece</span> and its point: a copy keeps the <span class="fixw">Piece</span>, at another point), in one undo. <span class="fixw">Agl:ComponentPieceSize</span> asks <span class="fixw">Agl:CatalogRun</span> for the component at that size, inserts the shape of the size at the point and angle of the piece now (<span class="fixw">Agl:ComponentPlace</span>, <span class="fixw">vla-InsertBlock</span> in the space of the object, at the scale of the preset), erases the objects of the piece (<span class="fixw">Agl:ComponentPieceEnts</span>: its <span class="fixw">Piece</span> at its point) and explodes and hatches the shape as Quick Shape does. The objects made are selected. A piece of Quick Draw, on a locked layer or with no point is said and left as it is.</li>
 </ol>
 </div>
+<h2>Layouts</h2>
+<div class="spacedbullets">
+<ol>
+<li>A component has a <span class="fixw">Layout</span> (<span class="fixw">Catalog.Layouts</span>), the last element of <span class="fixw">Agl:CatalogRun</span>: nil one piece at a time, <span class="fixw">("Row" ("Spacing" . v) ("Joint" . v))</span>, <span class="fixw">("Ends")</span>, <span class="fixw">("Surface")</span>.</li>
+<li><span class="fixw">Surface</span> needs no Lisp: <span class="fixw">Catalog.Overrides</span> puts <span class="fixw">Method</span> <span class="fixw">Pick</span> and <span class="fixw">View</span> <span class="fixw">Surface</span> over the preset of Quick Draw.</li>
+<li><span class="fixw">Row</span> and <span class="fixw">Ends</span> (Quick Shape) go to <span class="fixw">Agl:ComponentLaidRun</span>, then <span class="fixw">Agl:ComponentLaid</span>: the extents of the shape at the scale of the preset (<span class="fixw">Agl:ComponentExtents</span>, a reference inserted at the origin and deleted), then lines picked until Enter. The second point is read by <span class="fixw">Agl:ComponentEnd</span>, a <span class="fixw">grread</span> loop that draws the extents of every piece and the line (<span class="fixw">Agl:ComponentShow</span>, <span class="fixw">grvecs</span>), the point clicked snapped by <span class="fixw">OSMODE</span> (<span class="fixw">Agl:ComponentSnap</span>, <span class="fixw">osnap</span>) and kept square by <span class="fixw">ORTHOMODE</span>; a length typed then Enter is taken along the line shown.</li>
+<li><span class="fixw">Agl:ComponentSpots</span> gives each piece its point and angle: a Row one every <span class="fixw">Spacing</span> (else the length of the piece plus its <span class="fixw">Joint</span>; a length with its unit, <span class="fixw">Agl:ComponentLength</span>), as many as fit; Ends one at each point, the second turned by &pi;. Each piece is inserted, then exploded and hatched by <span class="fixw">Agl:QuickShapePiece</span>, its own <span class="fixw">Piece</span>.</li>
+</ol>
+</div>
 <h2>The Lisp Functions Of The Catalogs</h2>
 <div class="spacedbullets">
 <ul>
