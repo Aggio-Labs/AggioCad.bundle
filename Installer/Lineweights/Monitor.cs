@@ -53,12 +53,12 @@ namespace AggioCad.Lineweights
 {
     public static class Monitor
     {
-        static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
-        static readonly HashSet<Editor> Watched = new HashSet<Editor>();
-        static string _key;                 // the path, view and setting of the box shown
-        static Reading _reading;
-        static MethodInfo _shown;           // Explain.Shown of AggioCad.DisplayColors.dll, null when not loaded
-        static bool _looked;
+        private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+        private static readonly HashSet<Editor> Watched = new HashSet<Editor>();
+        private static string _key;                 // the path, view and setting of the box shown
+        private static Reading _reading;
+        private static MethodInfo _shown;           // Explain.Shown of AggioCad.DisplayColors.dll, null when not loaded
+        private static bool _looked;
         public static long Shown;           // the objects read, for (Agl:ScaledLineweights)
         public static volatile string LastError;
 
@@ -85,9 +85,9 @@ namespace AggioCad.Lineweights
         // later over the box: it is off while the monitor is on, then set back as it was. The
         // value it had waits in DynalispLineweightMonitorTips meanwhile, so a session that ends
         // with the monitor on (closed, crashed) gives it back at the next start (Restore).
-        const string TipsKey = "DynalispLineweightMonitorTips";
+        private const string TipsKey = "DynalispLineweightMonitorTips";
 
-        static void Tips(bool hide)
+        private static void Tips(bool hide)
         {
             try
             {
@@ -99,7 +99,10 @@ namespace AggioCad.Lineweights
                     Save(was.ToString(Inv));
                     AcApp.SetSystemVariable("ROLLOVERTIPS", (short)0);
                 }
-                else Restore();
+                else
+                {
+                    Restore();
+                }
             }
             catch (System.Exception ex) { LastError = ex.Message; }
         }
@@ -118,16 +121,16 @@ namespace AggioCad.Lineweights
             catch (System.Exception ex) { LastError = ex.Message; }
         }
 
-        static Microsoft.Win32.RegistryKey Profile(bool write) =>
+        private static Microsoft.Win32.RegistryKey Profile(bool write) =>
             Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
                 HostApplicationServices.Current.UserRegistryProductRootKey + @"\FixedProfile\General", write);
 
-        static string Saved()
+        private static string Saved()
         {
             using (var key = Profile(false)) return key?.GetValue(TipsKey) as string;
         }
 
-        static void Save(string value)
+        private static void Save(string value)
         {
             using (var key = Profile(true))
             {
@@ -160,7 +163,7 @@ namespace AggioCad.Lineweights
         public static void Changed() => _key = null;
 
         // Escape, in AutoCAD, turns the monitor off (and still does what it does there).
-        static void OnKey(object sender, PreTranslateMessageEventArgs e)
+        private static void OnKey(object sender, PreTranslateMessageEventArgs e)
         {
             const int WM_KEYDOWN = 0x100, VK_ESCAPE = 0x1B;
             if (e.Message.message != WM_KEYDOWN || e.Message.wParam.ToInt64() != VK_ESCAPE) return;
@@ -170,7 +173,7 @@ namespace AggioCad.Lineweights
 
         // The cursor moved: the box of the object under it follows it, at once; none while a
         // command runs or with no object under the cursor.
-        static void OnPoint(object sender, PointMonitorEventArgs e)
+        private static void OnPoint(object sender, PointMonitorEventArgs e)
         {
             if (!On || !(sender is Editor ed)) return;
             try
@@ -188,6 +191,7 @@ namespace AggioCad.Lineweights
                     _key = key;
                     Shown++;
                 }
+
                 if (_reading != null) Box.Show(_reading); else Box.Hide();
             }
             catch (System.Exception ex) { LastError = ex.Message; _key = null; Box.Hide(); }
@@ -208,7 +212,7 @@ namespace AggioCad.Lineweights
         }
 
         // What an object resolves to, level by level of the blocks it is in.
-        struct Level
+        private struct Level
         {
             public ObjectId Layer;
             public Color Color;
@@ -246,29 +250,32 @@ namespace AggioCad.Lineweights
                         outer = lv;
                         continue;
                     }
+
                     Head(r, e, blocks);
                     Rows(r, tr, e, nested, lv, outer);
                     Lineweights(r, e, s, host, view, props);
                     r.Swatch = Rgb(lv.Color);
                 }
             }
+
             string shown = Colour(ids, out int rgb);
             if (shown != null)
             {
                 r.Add("Shown in", shown);
                 if (rgb >= 0) r.Swatch = rgb;
             }
+
             return r;
         }
 
         // The first line: its kind and the blocks it is in.
-        static void Head(Reading r, Entity e, List<string> blocks)
+        private static void Head(Reading r, Entity e, List<string> blocks)
         {
             r.Title = e.GetRXClass().DxfName + (blocks.Count > 0 ? " in " + string.Join(" > ", blocks) : "");
         }
 
         // Each property as set on the object, then what it resolves to.
-        static void Rows(Reading r, Transaction tr, Entity e, bool nested, Level lv, Level? outer)
+        private static void Rows(Reading r, Transaction tr, Entity e, bool nested, Level lv, Level? outer)
         {
             bool floating = nested && e.LayerId == e.Database.LayerZero && outer != null;
             r.Add("Layer", Name(tr, e.LayerId) + (floating ? " > " + Name(tr, lv.Layer) + " (of its block)" : ""));
@@ -286,7 +293,7 @@ namespace AggioCad.Lineweights
         }
 
         // The lineweight that Scaled lineweights draws, its pen and the width shown.
-        static void Lineweights(Reading r, Entity e, State s, State host, State.View view, Wide.Props? outer)
+        private static void Lineweights(Reading r, Entity e, State s, State host, State.View view, Wide.Props? outer)
         {
             if (!Settings.On)
             {
@@ -294,33 +301,39 @@ namespace AggioCad.Lineweights
                     + Convert.ToString(AcApp.GetSystemVariable("LWDISPLAY"), Inv) + ")");
                 return;
             }
+
             string type = e.GetRXClass().DxfName;
             if (e is Dimension || e is MLeader || e is BlockReference)
             {
                 r.Add("Shown", "its lines wide, each with its own lineweight (ByBlock: this one)");
                 return;
             }
+
             if (!(e is Line || e is Arc || e is Circle || e is Polyline || e is Ellipse || e is Spline || e is Hatch))
             {
                 r.Add("Shown", "by AutoCAD (Scaled lineweights draws curves and hatch patterns only)");
                 return;
             }
+
             if (e is Hatch h && (h.IsSolidFill || h.IsGradient || h.PatternName == "SOLID"
-                                 || h.BackgroundColor != null && h.BackgroundColor.ColorMethod != ColorMethod.None))
+                                 || (h.BackgroundColor != null && h.BackgroundColor.ColorMethod != ColorMethod.None)))
             {
                 r.Add("Shown", "by AutoCAD (a fill)");
                 return;
             }
+
             if (!Wide.Resolve(e, s, outer, out var p))
             {
                 r.Add("Shown", "by AutoCAD (its block reference is not known)");
                 return;
             }
+
             if (Settings.PlotStyle && view.Table == null)
             {
                 r.Add("Shown", "in pixels by AutoCAD: this tab has no plot style table, or it is not found (Plot style shows it as Not set)");
                 return;
             }
+
             var style = Wide.Style(p, s, view.Table);
             double mm;
             if (Wide.Chosen(p, s) is double chosen)
@@ -337,18 +350,26 @@ namespace AggioCad.Lineweights
             {
                 mm = Widths.Millimetres(p.Lineweight) ?? Widths.Millimetres(s.LwDefault) ?? 0.25;
                 if (Settings.PlotStyle)
+                {
                     r.Add("Pen", (style != null ? style.Name + " says Use object lineweight" : "none in the table for it, its lineweight")
                         + " (" + N(mm) + " mm)");
+                }
             }
+
             double w = Widths.Of(mm, view.Scale, host.Metric);
             if (w <= 0) { r.Add("Shown", "by AutoCAD (0 mm, the thinnest line)"); return; }
             if (e is Curve c)
+            {
                 using (var pl = Wide.Shape(c, w))
+                {
                     if (pl == null)
                     {
                         r.Add("Shown", "by AutoCAD (" + (c is Polyline ? "a polyline with a width of its own)" : "not flat in its plane)"));
                         return;
                     }
+                }
+            }
+
             r.Add("Shown", N(w) + " units wide (" + N(mm) + " mm" + (host.Metric ? "" : " = " + N(mm / 25.4) + " in")
                 + " x scale " + N(view.Scale) + (e is Hatch ? ", each line of the pattern" : "") + ")");
         }
@@ -356,9 +377,9 @@ namespace AggioCad.Lineweights
         // AutoCAD's rules: in a block, layer 0 takes the layer of the block reference, ByBlock
         // its value; ByLayer the value of the layer taken. Top level, ByBlock is white,
         // Continuous, the default lineweight, opaque and the Normal plot style.
-        static Level Resolve(Transaction tr, Entity e, bool nested, Level? outer)
+        private static Level Resolve(Transaction tr, Entity e, bool nested, Level? outer)
         {
-            var lv = new Level();
+            var lv = default(Level);
             lv.Layer = nested && outer != null && e.LayerId == e.Database.LayerZero ? outer.Value.Layer : e.LayerId;
             var layer = Safe(() => tr.GetObject(lv.Layer, OpenMode.ForRead) as LayerTableRecord);
             var col = e.Color;
@@ -379,7 +400,7 @@ namespace AggioCad.Lineweights
 
         // The colour Display colors shows it in (rgb: 0xRRGGBB, -1 for its own), null when it
         // is off or not loaded.
-        static string Colour(ObjectId[] ids, out int rgb)
+        private static string Colour(ObjectId[] ids, out int rgb)
         {
             rgb = -1;
             if (!_looked)
@@ -388,6 +409,7 @@ namespace AggioCad.Lineweights
                 var a = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(x => x.GetName().Name == "AggioCad.DisplayColors");
                 _shown = a?.GetType("AggioCad.DisplayColors.Explain")?.GetMethod("Shown", BindingFlags.Public | BindingFlags.Static);
             }
+
             if (_shown == null) { _looked = false; return null; }
             try
             {
@@ -400,7 +422,7 @@ namespace AggioCad.Lineweights
         }
 
         // A colour resolved as 0xRRGGBB (an index by the palette of AutoCAD), -1 for none.
-        static int Rgb(Color c)
+        private static int Rgb(Color c)
         {
             if (c == null) return -1;
             if (c.IsByAci) return c.ColorIndex > 0 && c.ColorIndex < 256 ? EntityColor.LookUpRgb((byte)c.ColorIndex) & 0xFFFFFF : -1;
@@ -409,14 +431,14 @@ namespace AggioCad.Lineweights
         }
 
         // "block <name>" or "xref <name>" (a dynamic block by its own name).
-        static string BlockName(Transaction tr, BlockReference br)
+        private static string BlockName(Transaction tr, BlockReference br)
         {
             var btr = Safe(() => tr.GetObject(br.IsDynamicBlock ? br.DynamicBlockTableRecord : br.BlockTableRecord, OpenMode.ForRead) as BlockTableRecord);
             return (btr?.IsFromExternalReference == true ? "xref " : "block ") + (btr?.Name ?? "?");
         }
 
         // The name of a layer or a linetype.
-        static string Name(Transaction tr, ObjectId id)
+        private static string Name(Transaction tr, ObjectId id)
         {
             if (id.IsNull) return "?";
             var o = Safe(() => tr.GetObject(id, OpenMode.ForRead));
@@ -424,9 +446,9 @@ namespace AggioCad.Lineweights
         }
 
         // A colour as set, and as resolved.
-        static string AsSet(Color c) => c.IsByLayer ? "ByLayer" : c.IsByBlock ? "ByBlock" : Colour(c);
+        private static string AsSet(Color c) => c.IsByLayer ? "ByLayer" : c.IsByBlock ? "ByBlock" : Colour(c);
 
-        static string Colour(Color c)
+        private static string Colour(Color c)
         {
             if (c == null) return "?";
             if (c.IsByAci) return c.ColorIndex.ToString(Inv);
@@ -436,7 +458,7 @@ namespace AggioCad.Lineweights
         }
 
         // A lineweight in mm, ByLayer, ByBlock or Default (LWDEFAULT).
-        static string Lw(LineWeight lw)
+        private static string Lw(LineWeight lw)
         {
             if (lw == LineWeight.ByLayer) return "ByLayer";
             if (lw == LineWeight.ByBlock) return "ByBlock";
@@ -446,30 +468,31 @@ namespace AggioCad.Lineweights
                 try { d = Convert.ToInt32(AcApp.GetSystemVariable("LWDEFAULT"), Inv); } catch { }
                 return "Default (" + N(d / 100.0) + " mm)";
             }
+
             return Widths.Millimetres((int)lw) is double mm ? N(mm) + " mm" : ((int)lw).ToString(Inv);
         }
 
         // A transparency in percent (0 to 90), ByLayer or ByBlock.
-        static string Transp(Transparency t) =>
+        private static string Transp(Transparency t) =>
             t.IsByLayer ? "ByLayer" : t.IsByBlock ? "ByBlock" : t.IsByAlpha
                 ? ((int)Math.Round((255 - t.Alpha) * 100 / 255.0)).ToString(Inv) : "0";
 
         // Whether a value is taken from the layer or the block reference.
-        static bool IsBy(string v) =>
+        private static bool IsBy(string v) =>
             string.Equals(v, "ByLayer", StringComparison.OrdinalIgnoreCase) || string.Equals(v, "ByBlock", StringComparison.OrdinalIgnoreCase);
 
-        static bool IsBy(LineWeight lw) => lw == LineWeight.ByLayer || lw == LineWeight.ByBlock;
+        private static bool IsBy(LineWeight lw) => lw == LineWeight.ByLayer || lw == LineWeight.ByBlock;
 
         // " > value" after a value taken from the layer or the block reference.
-        static string Then(bool by, string value) => by ? " > " + value : "";
+        private static string Then(bool by, string value) => by ? " > " + value : "";
 
         // An object id as a key of the last reading.
-        static string Id(ObjectId id) => id.OldIdPtr.ToInt64().ToString(Inv);
+        private static string Id(ObjectId id) => id.OldIdPtr.ToInt64().ToString(Inv);
 
         // A number as the box writes it.
-        static string N(double v) => v.ToString(Math.Abs(v) >= 100 ? "0.#" : "0.####", Inv);
+        private static string N(double v) => v.ToString(Math.Abs(v) >= 100 ? "0.#" : "0.####", Inv);
 
         // A property that may throw (a proxy, an object being modified): default then.
-        static T Safe<T>(Func<T> f) { try { return f(); } catch { return default; } }
+        private static T Safe<T>(Func<T> f) { try { return f(); } catch { return default; } }
     }
 }

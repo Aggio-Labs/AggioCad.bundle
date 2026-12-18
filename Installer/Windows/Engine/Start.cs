@@ -878,7 +878,11 @@ namespace AggioCad.Windows
         /// </summary>
         public string MeasureShown
         {
-            get => _measure;
+            get
+            {
+                return _measure;
+            }
+
             set
             {
                 string m = Measures.FirstOrDefault(x => string.Equals(x, value, StringComparison.OrdinalIgnoreCase)) ?? "Working";
@@ -894,7 +898,11 @@ namespace AggioCad.Windows
         /// </summary>
         public Dictionary<string, double> SessionSaved
         {
-            get => _session;
+            get
+            {
+                return _session;
+            }
+
             set
             {
                 value = value ?? new Dictionary<string, double>();
@@ -1245,9 +1253,12 @@ namespace AggioCad.Windows
         /// <summary>
         /// a row: its numbers by field (1, 3 to 9), its drawing, group and colour:
         /// </summary>
-        private struct Row { public DateTime Day; public double[] V; public string Path;
+        private struct Row
+        {
+            public DateTime Day; public double[] V; public string Path;
 public string Group;
-public string Colour; }
+public string Colour;
+        }
     }
 
     // ---- the columns picked ----
@@ -1327,6 +1338,7 @@ public string Colour; }
         private readonly StackPanel _list = new StackPanel();
 
         private List<string[]> _rows;
+
         public TemplateList()
         {
             Focusable = false;
@@ -1383,6 +1395,7 @@ public string Colour; }
 
         private readonly TextBlock _empty = new TextBlock { TextWrapping = TextWrapping.Wrap };
         private List<string[]> _rows;
+
         public ProjectTasks()
         {
             Focusable = false;

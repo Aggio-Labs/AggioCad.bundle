@@ -155,10 +155,13 @@ namespace AggioCad.Ribbon
             private RibbonCombo _autoCombo;
 
             private RibbonCombo _phaseCombo;
-            private RibbonButton _autoOn, _autoOff;
-            private Host.Picks _autoPicks, _phasePicks;
+            private RibbonButton _autoOn;
+            private RibbonButton _autoOff;
+            private Host.Picks _autoPicks;
+            private Host.Picks _phasePicks;
             private List<KeyValuePair<string, string>> _shown;
             private bool _updating;
+
             public Combos() => ReadSettings();
 
             public override string ButtonId => "RBN_DYL_CMD_AGL_LAYERPHASE";

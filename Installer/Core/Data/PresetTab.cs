@@ -127,7 +127,13 @@ namespace AggioCad.Core.Data
         /// command) each; the names an alias cannot take, (NAME what-has-it) each, that only the
         /// Lisp knows (Remote&gt;&gt;Agl:PresetCmdsTaken); true when the aliases could not be written:
         /// </summary>
-        public List<string[]> Als, Als0;
+        public List<string[]> Als;
+        /// <summary>
+        /// A tool with commands (pst:als, pst:als0): the aliases being edited and as read, (alias
+        /// command) each; the names an alias cannot take, (NAME what-has-it) each, that only the
+        /// Lisp knows (Remote&gt;&gt;Agl:PresetCmdsTaken); true when the aliases could not be written:
+        /// </summary>
+        public List<string[]> Als0;
         public List<string[]> Taken = new List<string[]>();
         public bool AliasesFailed;
 
@@ -146,6 +152,7 @@ namespace AggioCad.Core.Data
         /// </summary>
         public abstract PresetSpec Tool { get; }
         public abstract string[] NewRow { get; }
+
         /// <summary>
         /// The columns of a preset in the file:
         /// </summary>

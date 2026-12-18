@@ -271,6 +271,7 @@ namespace AggioCad.Core.Data
         public List<Asm> Asms;
 
         public List<string[]> LispAsms;
+
         /// <summary>
         /// What Prep makes besides the groups: the materials joined to their Cut (pst:mats) and to
         /// their Surface (pst:smats), the groups of the material Group list (mgr), the layer keys
@@ -287,12 +288,15 @@ namespace AggioCad.Core.Data
 
         public List<string> MatGroups;
         public List<string> Keys;
+
         /// <summary>
         /// *qd:hatchnew*: the hatch of a preset of an older file, without it (columns 42 to 53):
         /// </summary>
         private static readonly string[] HatchNew = new[] { "" }.Concat(Materials.Extra.Take(10)).Concat(new[] { "0" }).ToArray();
 
-        private Dictionary<string, Asm> asmExact, asmUpper;
+        private Dictionary<string, Asm> asmExact;
+        private Dictionary<string, Asm> asmUpper;
+
         private QuickDrawTab(Bundle b, Units u, List<string> defined, Shows.PatUnits pats) : base(b, u, defined)
         {
             Pats = pats ?? (p => null);
@@ -791,7 +795,8 @@ namespace AggioCad.Core.Data
         /// </summary>
         public sealed class Asm
         {
-            public string Id, Name;
+            public string Id;
+            public string Name;
             public bool Bearing;
             public string[] Show;
         }

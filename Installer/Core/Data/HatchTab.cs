@@ -61,6 +61,7 @@ namespace AggioCad.Core.Data
         public static readonly string[] Types = { "Drafting", "Model" };
 
         public readonly Shows.PatUnits Pats;
+
         /// <summary>
         /// The patterns found on the support path (mt:found: the names of the .pat files, upper
         /// case, sorted), the units of a pattern (Remote&gt;&gt;Agl:MaterialPatUnits):

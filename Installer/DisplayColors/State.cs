@@ -45,23 +45,26 @@ namespace AggioCad.DisplayColors
             public bool NoPlot;        // its Plot off, or Defpoints (never plotted)
         }
 
-        readonly ConcurrentDictionary<ObjectId, Layer> _layers = new ConcurrentDictionary<ObjectId, Layer>();
+        private readonly ConcurrentDictionary<ObjectId, Layer> _layers = new ConcurrentDictionary<ObjectId, Layer>();
+
         // The layouts, replaced whole when they change (a draw reads the ones it finds).
-        ConcurrentDictionary<ObjectId, PlotStyleTable> _sheets = new ConcurrentDictionary<ObjectId, PlotStyleTable>();
-        ConcurrentDictionary<ObjectId, bool> _layouts = new ConcurrentDictionary<ObjectId, bool>();
+        private ConcurrentDictionary<ObjectId, PlotStyleTable> _sheets = new ConcurrentDictionary<ObjectId, PlotStyleTable>();
+        private ConcurrentDictionary<ObjectId, bool> _layouts = new ConcurrentDictionary<ObjectId, bool>();
         public ObjectId Layer0;
+
         // The drawing open an xref is drawn in, null for a drawing open: every object of an xref
         // is in a block (its insert), and plots with the table of the drawing open.
         public State Host;
+
         // The state of the drawing current, set by the plugin on the main thread: the table of
         // the objects of an xref.
         public static volatile State Active;
         public ObjectId ModelSpace;
         public PlotStyleTable Current;     // the table of the layout current (Model or a layout)
-        string _sheetsKey = "";            // the names of the tables, to see one changed
+        private string _sheetsKey = "";            // the names of the tables, to see one changed
 
-        static readonly Dictionary<Database, State> Kept = new Dictionary<Database, State>();
-        static readonly Dictionary<string, (DateTime Time, PlotStyleTable Table)> Tables =
+        private static readonly Dictionary<Database, State> Kept = new Dictionary<Database, State>();
+        private static readonly Dictionary<string, (DateTime Time, PlotStyleTable Table)> Tables =
             new Dictionary<string, (DateTime, PlotStyleTable)>(StringComparer.OrdinalIgnoreCase);
 
         // The folders of the plot styles (Options > Files), read on the main thread by the
@@ -99,6 +102,7 @@ namespace AggioCad.DisplayColors
         }
 
         public static void Drop(Database db) { if (db != null) lock (Kept) Kept.Remove(db); }
+
         public static void DropAll() { lock (Kept) Kept.Clear(); }
 
         // A layer, null when it is not known.
@@ -171,7 +175,7 @@ namespace AggioCad.DisplayColors
             return changed;
         }
 
-        static bool SameSheets(ConcurrentDictionary<ObjectId, PlotStyleTable> a, ConcurrentDictionary<ObjectId, PlotStyleTable> b)
+        private static bool SameSheets(ConcurrentDictionary<ObjectId, PlotStyleTable> a, ConcurrentDictionary<ObjectId, PlotStyleTable> b)
         {
             if (a.Count != b.Count) return false;
             foreach (var kv in a)
@@ -179,7 +183,7 @@ namespace AggioCad.DisplayColors
             return true;
         }
 
-        static Layer Of(LayerTableRecord l)
+        private static Layer Of(LayerTableRecord l)
         {
             var c = l.Color;
             string ps = null;
@@ -195,11 +199,11 @@ namespace AggioCad.DisplayColors
             };
         }
 
-        static bool Same(Paint a, Paint b) =>
+        private static bool Same(Paint a, Paint b) =>
             a == null ? b == null : b != null && a.Aci == b.Aci && a.R == b.R && a.G == b.G && a.B == b.B;
 
         // The block of the layout current and the name of the table of each layout.
-        static string SheetsKey(Database db)
+        private static string SheetsKey(Database db)
         {
             var parts = new List<string> { db.TileMode ? "Model" : "Paper" };
             using (var tr = db.TransactionManager.StartOpenCloseTransaction())
@@ -212,14 +216,16 @@ namespace AggioCad.DisplayColors
                     var lay = (Layout)tr.GetObject(e.Value, OpenMode.ForRead);
                     parts.Add(H(lay.BlockTableRecordId) + "=" + lay.CurrentStyleSheet);
                 }
+
                 tr.Commit();
             }
+
             return string.Join("|", parts);
         }
 
-        static string H(ObjectId id) => id.Handle.Value.ToString(CultureInfo.InvariantCulture);
+        private static string H(ObjectId id) => id.Handle.Value.ToString(CultureInfo.InvariantCulture);
 
-        static State Read(Database db)
+        private static State Read(Database db)
         {
             var s = new State { Layer0 = db.LayerZero };
             s._sheetsKey = SheetsKey(db);
@@ -231,6 +237,7 @@ namespace AggioCad.DisplayColors
                 ReadLayouts(db, tr, s);
                 tr.Commit();
             }
+
             ReadXrefs(db, s);
             return s;
         }
@@ -255,10 +262,11 @@ namespace AggioCad.DisplayColors
                 }
                 catch { }
             }
+
             return read;
         }
 
-        static List<Database> Xrefs(Database db)
+        private static List<Database> Xrefs(Database db)
         {
             var list = new List<Database>();
             try
@@ -273,6 +281,7 @@ namespace AggioCad.DisplayColors
                         var x = b.GetXrefDatabase(false);
                         if (x != null) list.Add(x);
                     }
+
                     tr.Commit();
                 }
             }
@@ -281,7 +290,7 @@ namespace AggioCad.DisplayColors
         }
 
         // The layouts of a drawing, and with Plot style the table each one plots with.
-        static void ReadLayouts(Database db, Transaction tr, State s)
+        private static void ReadLayouts(Database db, Transaction tr, State s)
         {
             var bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
             s.ModelSpace = bt[BlockTableRecord.ModelSpace];
@@ -301,19 +310,25 @@ namespace AggioCad.DisplayColors
 
         // The plot style table of a name (a .ctb or .stb of the plot styles folders), read
         // again only when its file changed; null when it is not found or not read.
-        static PlotStyleTable Table(string name)
+        private static PlotStyleTable Table(string name)
         {
             if (string.IsNullOrEmpty(name)) return null;
             string path = null;
             try
             {
-                if (Path.IsPathRooted(name) && File.Exists(name)) path = name;
+                if (Path.IsPathRooted(name) && File.Exists(name))
+                {
+                    path = name;
+                }
                 else
+                {
                     foreach (string d in Dirs)
                     {
                         string p = Path.Combine(d.Trim(), name);
                         if (File.Exists(p)) { path = p; break; }
                     }
+                }
+
                 if (path == null) { Missing = name; return null; }
                 var time = File.GetLastWriteTimeUtc(path);
                 lock (Tables)

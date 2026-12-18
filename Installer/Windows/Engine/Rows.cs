@@ -142,7 +142,11 @@ namespace AggioCad.Windows
         /// </summary>
         public string[] V
         {
-            get => _v;
+            get
+            {
+                return _v;
+            }
+
             internal set
             {
                 _v = value;
@@ -222,6 +226,7 @@ namespace AggioCad.Windows
         private readonly int _ncols;
         private readonly int _in = -1;             // the column of the preset shown holding the rows (RowsIn)
         private string _bad;                       // the key of a value not valid (not stored), null else
+
         public RowsEditor(View v, ListBox list, IList<FrameworkElement> all)
         {
             _v = v;

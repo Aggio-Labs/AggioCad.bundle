@@ -34,6 +34,7 @@ namespace AggioCad.Core.Data
 
         private readonly Dictionary<string, Entry> files = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
         private readonly object gate = new object();
+
         public Store(Encoding enc) { this.enc = enc; }
 
         /// <summary>
@@ -44,6 +45,7 @@ namespace AggioCad.Core.Data
         public int Hits { get; private set; }
         public double ReadMs { get; private set; }
         public int Files { get { lock (gate) return files.Count; } }
+
         /// <summary>
         /// The file at path, read again only when it changed; null when it does not exist or
         /// cannot be read:

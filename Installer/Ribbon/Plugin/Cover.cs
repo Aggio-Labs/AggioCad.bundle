@@ -108,9 +108,12 @@ namespace AggioCad.Ribbon
         private static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int cx, int cy, uint flags);
 
         [StructLayout(LayoutKind.Sequential)]
-        private struct Rect { public int Left;
+        private struct Rect
+        {
+            public int Left;
 public int Top;
 public int Right;
-public int Bottom; }
+public int Bottom;
+        }
     }
 }

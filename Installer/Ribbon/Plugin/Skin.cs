@@ -585,6 +585,7 @@ namespace AggioCad.Ribbon
         private const int CopyTries = 2;
         private readonly Func<object> _get;
         private readonly Action<object> _set;
+
         /// <summary>
         /// The theme changed in place: (object, property, value it had), to give them back.
         /// </summary>

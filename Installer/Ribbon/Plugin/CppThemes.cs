@@ -59,6 +59,7 @@ namespace AggioCad.Ribbon
         private const string NameRepaint = "?ForceFrameRepaint@AdApplicationFrame@@QEAAXPEAUHWND__@@@Z";
         private const string NameFrameHwnd = "?GetAppFrameHwnd@AdApplicationFrame@@QEAAPEAUHWND__@@XZ";
         private const int Every = 2000;
+
         /// <summary>
         /// ---- drawing again ----
         /// </summary>
@@ -118,6 +119,7 @@ namespace AggioCad.Ribbon
         private static nint _appFrame;
         private static RepaintFn _repaint;
         private static HwndFn _frameHwnd;
+
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate nint StaticFn();
 

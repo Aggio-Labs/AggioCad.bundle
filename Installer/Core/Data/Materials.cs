@@ -84,6 +84,7 @@ namespace AggioCad.Core.Data
         public static readonly string[] Laps = { "First", "Second" };
         public static readonly string[] Joints = { "Interrupted", "Uninterrupted" };
         public static readonly string[] HatchModes = { "Line", "Origin" };
+
         /// <summary>
         /// *mt:toggles*: the on/off columns:
         /// </summary>

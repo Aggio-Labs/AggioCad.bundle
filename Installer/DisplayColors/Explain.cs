@@ -64,6 +64,7 @@ namespace AggioCad.DisplayColors
                                  : p.Aci > 0 && p.Aci < 256 ? Autodesk.AutoCAD.Colors.EntityColor.LookUpRgb((byte)p.Aci) & 0xFFFFFF : -1;
                             return Text(p) + (rule != null ? ", " + rule : "") + by;
                         }
+
                         return (mode == Mode.PlotStyle ? "its own true color" : "its own, no color for its layer") + by;
                     }
                 }
@@ -73,11 +74,11 @@ namespace AggioCad.DisplayColors
         }
 
         // A mode as the Display window names it.
-        static string Name(Mode mode) =>
+        private static string Name(Mode mode) =>
             mode == Mode.PlotStyle ? "Plot style" : mode == Mode.MajorGroup ? "Major group" : mode.ToString();
 
         // A colour: its index, or r,g,b.
-        static string Text(Paint p) =>
+        private static string Text(Paint p) =>
             p.True ? string.Format(CultureInfo.InvariantCulture, "{0},{1},{2}", p.R, p.G, p.B)
                    : p.Aci.ToString(CultureInfo.InvariantCulture);
     }

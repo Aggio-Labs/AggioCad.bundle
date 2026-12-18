@@ -83,6 +83,7 @@ namespace AggioCad.Windows
         private static string _file;
         private static int _status;
         private static DispatcherTimer _timer;
+
         private enum State { None, Open, Pending, Taken }
 
         public static bool Shown => _view != null;
@@ -325,7 +326,11 @@ namespace AggioCad.Windows
 
         public UIElement Body
         {
-            get => _body;
+            get
+            {
+                return _body;
+            }
+
             set
             {
                 if (_body != null) Children.Remove(_body);

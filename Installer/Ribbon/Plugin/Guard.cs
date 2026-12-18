@@ -67,6 +67,7 @@ namespace AggioCad.Ribbon
         private static int _helped;
         private static int _posts;
         private static long _longest;
+
         public static void Start()
         {
             if (Work.IsOff("guard") || (_thread != null && _run)) return;

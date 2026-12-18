@@ -70,29 +70,38 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.Windows
 {
-    static class StartPage
+    internal static class StartPage
     {
-        const string Setting = "DynalispStartPage";
-        const string PageFile = "Agl-StartPage.xaml";
-        const string Docs = @"Core\Agl-StartPage.htm";
-        // The window that frames a picture chosen for a drawing (Previews.cs), and its docs:
-        const string PreviewFile = "Agl-StartPagePreview.xaml";
-        const string PreviewDocs = @"Core\Agl-StartPagePreview.htm";
+        private const string Setting = "DynalispStartPage";
+        private const string PageFile = "Agl-StartPage.xaml";
+        private const string Docs = @"Core\Agl-StartPage.htm";
 
-        static DispatcherTimer _timer;
-        static bool _on;
-        static int _nextSetting = Environment.TickCount, _nextFind = Environment.TickCount;
+        // The window that frames a picture chosen for a drawing (Previews.cs), and its docs:
+        private const string PreviewFile = "Agl-StartPagePreview.xaml";
+        private const string PreviewDocs = @"Core\Agl-StartPagePreview.htm";
+
+        private static DispatcherTimer _timer;
+        private static bool _on;
+        private static int _nextSetting = Environment.TickCount;
+        private static int _nextFind = Environment.TickCount;
+
         // The window of the Start tab, the window of its browser hidden under the page:
-        static IntPtr _frame, _host;
-        static HwndSource _src;
-        static Session _s;
-        static View _view;
-        static bool _dark, _shown, _reading;
-        static string _look;
-        static string _fail, _found;
-        static int _recentCount = -1;
-        static string _recentKey;
-        static bool _readAgain;
+        private static nint _frame;
+
+        // The window of the Start tab, the window of its browser hidden under the page:
+        private static nint _host;
+        private static HwndSource _src;
+        private static Session _s;
+        private static View _view;
+        private static bool _dark;
+        private static bool _shown;
+        private static bool _reading;
+        private static string _look;
+        private static string _fail;
+        private static string _found;
+        private static int _recentCount = -1;
+        private static string _recentKey;
+        private static bool _readAgain;
 
         public static void Init()
         {
@@ -109,10 +118,11 @@ namespace AggioCad.Windows
         internal static void Apply() => _nextSetting = Environment.TickCount;
 
         // The page is shown (the Start tab is the tab in front): no drawing is worked on.
-        internal static bool Showing() => _src != null && _frame != IntPtr.Zero && IsWindowVisible(_frame) && Front(_frame);
+        internal static bool Showing() => _src != null && _frame != nint.Zero && IsWindowVisible(_frame) && Front(_frame);
 
         // How the tab in front was last told, for (Agl:StartPage) and (Agl:Activity):
-        static string _front;
+        private static string _front;
+
         internal static string FrontHow => _front;
 
         // The window of the Start tab is the tab in front: visible is not enough, as AutoCAD
@@ -120,42 +130,46 @@ namespace AggioCad.Windows
         // of the current drawing (its child of the MDIClient) is looked for in the order of the
         // windows of the MDIClient, the first one shown on top: the Start tab is in front when
         // it comes first. No drawing, or its window not found: the Start tab, as it is visible.
-        static bool Front(IntPtr frame)
+        private static bool Front(nint frame)
         {
-            IntPtr mdi = GetParent(frame), dwg = IntPtr.Zero;
-            try { dwg = AcApp.DocumentManager.MdiActiveDocument?.Window?.Handle ?? IntPtr.Zero; } catch { }
-            if (dwg == IntPtr.Zero) { _front = "Start tab (no drawing)"; return true; }
-            IntPtr top = dwg;
-            while (top != IntPtr.Zero && GetParent(top) != mdi) top = GetParent(top);
-            if (top == IntPtr.Zero) { _front = "Start tab (the window of the drawing is not in the MDIClient)"; return true; }
+            nint mdi = GetParent(frame), dwg = nint.Zero;
+            try { dwg = AcApp.DocumentManager.MdiActiveDocument?.Window?.Handle ?? nint.Zero; } catch { }
+            if (dwg == nint.Zero) { _front = "Start tab (no drawing)"; return true; }
+            nint top = dwg;
+            while (top != nint.Zero && GetParent(top) != mdi) top = GetParent(top);
+            if (top == nint.Zero) { _front = "Start tab (the window of the drawing is not in the MDIClient)"; return true; }
             if (top == frame) { _front = "Start tab (the drawing is in the window of the Start tab)"; return true; }
-            for (IntPtr h = GetWindow(mdi, GW_CHILD); h != IntPtr.Zero; h = GetWindow(h, GW_HWNDNEXT))
+            for (nint h = GetWindow(mdi, GW_CHILD); h != nint.Zero; h = GetWindow(h, GW_HWNDNEXT))
             {
                 if (h == frame) { _front = "Start tab (above the drawing)"; return true; }
                 if (h == top && IsWindowVisible(top)) { _front = "drawing (above the Start tab)"; return false; }
             }
+
             _front = "Start tab (not found among the windows of the MDIClient)";
             return true;
         }
 
-        static void Tick()
+        private static void Tick()
         {
             try
             {
                 int now = Environment.TickCount;
                 if (now - _nextSetting >= 0) { _on = On(); _nextSetting = now + 1000; }
                 if (!_on) { Remove(); return; }
-                if (_frame != IntPtr.Zero && !IsWindow(_frame)) Forget();
-                if (_frame == IntPtr.Zero)
+                if (_frame != nint.Zero && !IsWindow(_frame)) Forget();
+                if (_frame == nint.Zero)
                 {
                     if (now - _nextFind < 0) return;
                     _nextFind = now + 1000;
-                    if (!Find(out _frame, out _host)) { _frame = _host = IntPtr.Zero; return; }
+                    if (!Find(out _frame, out _host)) { _frame = _host = nint.Zero; return; }
                     _shown = false;
                 }
+
                 bool vis = IsWindowVisible(_frame);
+
                 // (the tab in front: its window may stay visible under a drawing)
                 bool front = vis && Front(_frame);
+
                 // The theme of AutoCAD changed: the page made again in it.
                 if (_src != null && front && !_shown && (Dark() != _dark || Theme.Look() != _look)) Destroy();
                 if (_src == null)
@@ -165,11 +179,12 @@ namespace AggioCad.Windows
                     catch (System.Exception e) { _fail = "the page: " + e.Message; Forget(); _nextFind = now + 10000; return; }
                     if (_src == null) return;
                 }
+
                 // shown again (the time counted since it was last read too):
                 if (front && !_shown) Refresh();
                 _shown = front;
                 if (!vis) return;
-                if (_host != IntPtr.Zero && IsWindowVisible(_host)) ShowWindow(_host, SW_HIDE);
+                if (_host != nint.Zero && IsWindowVisible(_host)) ShowWindow(_host, SW_HIDE);
                 GetClientRect(_frame, out RECT fr);
                 GetWindowRect(_src.Handle, out RECT pr);
                 int w = fr.Right - fr.Left, h = fr.Bottom - fr.Top;
@@ -180,8 +195,7 @@ namespace AggioCad.Windows
         }
 
         // ---- the Start tab ----
-
-        static bool IsBrowser(IntPtr h)
+        private static bool IsBrowser(nint h)
         {
             string c = Class(h);
             return c.StartsWith("Chrome_WidgetWin", StringComparison.Ordinal) || c.IndexOf("Cef", StringComparison.OrdinalIgnoreCase) >= 0
@@ -190,27 +204,30 @@ namespace AggioCad.Windows
 
         // The MDIClient of AutoCAD, the child of it that holds a browser (the Start tab), and the
         // child of that one the browser is in (hidden under the page):
-        static bool Find(out IntPtr frame, out IntPtr host)
+        private static bool Find(out nint frame, out nint host)
         {
-            frame = host = IntPtr.Zero;
-            IntPtr main = Bridge.MainWindow();
-            if (main == IntPtr.Zero) { _found = "no main window"; return false; }
-            IntPtr mdi = Children(main).FirstOrDefault(h => Class(h) == "MDIClient");
-            if (mdi == IntPtr.Zero) { _found = "no MDIClient in the main window"; return false; }
+            frame = host = nint.Zero;
+            nint main = Bridge.MainWindow();
+            if (main == nint.Zero) { _found = "no main window"; return false; }
+            nint mdi = Children(main).FirstOrDefault(h => Class(h) == "MDIClient");
+            if (mdi == nint.Zero) { _found = "no MDIClient in the main window"; return false; }
             var all = Children(mdi);
             var browsers = all.Where(IsBrowser).ToList();
             if (browsers.Count == 0) { _found = "no browser in the MDIClient (Start tab not made yet, or STARTMODE 0)"; return false; }
+
             // The top of the chain of a browser below the MDIClient, and the child of that one:
-            IntPtr best = IntPtr.Zero, bestHost = IntPtr.Zero;
+            nint best = nint.Zero, bestHost = nint.Zero;
             foreach (var b in browsers)
             {
-                IntPtr below = b, top = b;
-                for (IntPtr p = GetParent(b); p != IntPtr.Zero && p != mdi; p = GetParent(p)) { below = top; top = p; }
+                nint below = b, top = b;
+                for (nint p = GetParent(b); p != nint.Zero && p != mdi; p = GetParent(p)) { below = top; top = p; }
                 if (GetParent(top) != mdi) continue;
-                IntPtr h = top == b ? b : below;
-                if (best == IntPtr.Zero || (IsWindowVisible(top) && !IsWindowVisible(best))) { best = top; bestHost = h; }
+                nint h = top == b ? b : below;
+                if (best == nint.Zero || (IsWindowVisible(top) && !IsWindowVisible(best))) { best = top; bestHost = h; }
             }
-            if (best == IntPtr.Zero) { _found = "no window of the MDIClient holds a browser"; return false; }
+
+            if (best == nint.Zero) { _found = "no window of the MDIClient holds a browser"; return false; }
+
             // A browser that is the window of the tab itself: the page over it, in its parent.
             if (bestHost == best) { _found = "the browser is the window of the tab: " + Class(best); return false; }
             frame = best;
@@ -219,7 +236,7 @@ namespace AggioCad.Windows
             return true;
         }
 
-        static void Build()
+        private static void Build()
         {
             string path = Path.Combine(Root(), "Contents", "Resources", "Res", PageFile);
             _dark = Dark();
@@ -246,7 +263,7 @@ namespace AggioCad.Windows
             _shown = false;
         }
 
-        static void Destroy()
+        private static void Destroy()
         {
             var src = _src;
             _src = null;
@@ -254,26 +271,25 @@ namespace AggioCad.Windows
             try { src?.Dispose(); } catch { }
         }
 
-        static void Forget()
+        private static void Forget()
         {
             Destroy();
-            _frame = _host = IntPtr.Zero;
+            _frame = _host = nint.Zero;
             _shown = false;
         }
 
         // Off: the page destroyed, the browser shown again.
-        static void Remove()
+        private static void Remove()
         {
-            if (_src == null && _host == IntPtr.Zero) return;
+            if (_src == null && _host == nint.Zero) return;
             Destroy();
-            if (_host != IntPtr.Zero && IsWindow(_host)) ShowWindow(_host, SW_SHOW);
-            _frame = _host = IntPtr.Zero;
+            if (_host != nint.Zero && IsWindow(_host)) ShowWindow(_host, SW_SHOW);
+            _frame = _host = nint.Zero;
             _shown = false;
         }
 
         // ---- the buttons ----
-
-        static void Wire()
+        private static void Wire()
         {
             if (_view.Find("new") is Button nw) nw.Click += (a, b) => Do(() => New(null));
             if (_view.Find("opn") is Button op) op.Click += (a, b) => Do(OpenAsk);
@@ -287,6 +303,7 @@ namespace AggioCad.Windows
                 tpl.New += f => Do(() => New(f));
                 tpl.Browse += () => Do(BrowseTemplates);
             }
+
             if (_view.Find("tsk") is ProjectTasks tsk)
             {
                 tsk.Added += (pj, t) => Do(() => { ProjectTasksFile.Add(pj, t); ReadRows(); });
@@ -294,6 +311,7 @@ namespace AggioCad.Windows
                 tsk.Removed += (pj, id) => Do(() => { ProjectTasksFile.Remove(pj, id); ReadRows(); });
                 tsk.Shared += (pj, on) => Do(() => { ProjectTasksFile.Share(pj, on); ReadRows(); });
             }
+
             if (_view.Find("pnb") is Button pb) pb.Click += (a, b) => Do(PinAsk);
             if (_view.Find("rec") is RecentDrawings rec)
             {
@@ -304,6 +322,7 @@ namespace AggioCad.Windows
                 rec.Preview += (f, how) => Do(() => Preview(f, how));
                 rec.HasPreview = Previews.Has;
             }
+
             if (_view.Find("pin") is PinnedItems pin)
             {
                 pin.Opened += (f, ro) => Do(() => Open(f, ro));
@@ -312,30 +331,35 @@ namespace AggioCad.Windows
                 pin.Preview += (f, how) => Do(() => Preview(f, how));
                 pin.HasPreview = Previews.Has;
             }
+
             if (_view.Find("act") is ActivityGraph act)
             {
                 act.Opened += (f, ro) => Do(() => Open(f, ro));
+
                 // the measure shown, kept for the next time (a view choice of the page, as the columns):
                 act.MeasureShown = Env(MeasureSetting);
                 act.MeasurePicked += m => Do(() => SetEnv(MeasureSetting, m));
             }
+
             // the columns picked for the pins and the recent drawings, kept for the next time:
             foreach (var (key, setting) in Columns)
                 if (_view.Find(key) is ColumnChoice cc)
+                {
                     cc.Picked += n => Do(() =>
                     {
                         string v = n.ToString(CultureInfo.InvariantCulture);
                         SetEnv(setting, v);
                         if (_s != null) _s.Values[key] = v;
                     });
+                }
         }
 
         // The measure of the active time, picked on the page or in Agl-Settings (SettingsMore.cs).
         // The columns of the cards (ColumnChoice), each kept in a user setting, unset (as many
         // as fit) until the user picks one: a view choice of the page, never in Agl-Settings.
-        const string MeasureSetting = "DynalispStartActivityMeasure";
+        private const string MeasureSetting = "DynalispStartActivityMeasure";
 
-        static readonly (string Key, string Setting)[] Columns =
+        private static readonly (string Key, string Setting)[] Columns =
         {
             ("pnc", "DynalispStartPinnedColumns"), ("rcc", "DynalispStartRecentColumns"),
         };
@@ -345,7 +369,7 @@ namespace AggioCad.Windows
         // A picture of the user's choice for a drawing (a sheet set, a project): an image file,
         // the area of the drawing (opened, its two corners picked at its command line), or its
         // own preview again:
-        static void Preview(string path, string how)
+        private static void Preview(string path, string how)
         {
             if (how == "Own") { Previews.Forget(path); ReadRows(); return; }
             if (how == "Picture")
@@ -360,9 +384,10 @@ namespace AggioCad.Windows
                 if (dlg.ShowDialog() != true) return;
                 var pic = StartUi.Picture(dlg.FileName);
                 if (pic == null) { Say("Not a picture: " + Path.GetFileName(dlg.FileName)); return; }
+
                 // of another shape than the frames of the page: the part to keep framed on it
                 string crop = null;
-                if (Math.Abs(pic.PixelWidth / (double)pic.PixelHeight / StartUi.PreviewAspect - 1) > 0.01)
+                if (Math.Abs((pic.PixelWidth / (double)pic.PixelHeight / StartUi.PreviewAspect) - 1) > 0.01)
                 {
                     var s = new Session { Dark = _dark, FitToScreen = true, Places = new Places(), ShowRoot = w => AcApp.ShowModalWindow(Bridge.MainWindow(), w, false) };
                     s.Values["frm"] = dlg.FileName;
@@ -370,10 +395,12 @@ namespace AggioCad.Windows
                     if (s.Show(Path.Combine(Root(), "Contents", "Resources", "Res", PreviewFile)) != 1) return;
                     if (!s.Values.TryGetValue("frm/crop", out crop) || string.IsNullOrEmpty(crop)) return;
                 }
+
                 Previews.Choose(path, dlg.FileName, crop);
                 ReadRows();
                 return;
             }
+
             if (!System.IO.File.Exists(path)) { Say("Not found: " + Path.GetFileName(path)); return; }
             var doc = OpenDoc(path);
             if (doc == null) return;
@@ -388,20 +415,19 @@ namespace AggioCad.Windows
         }
 
         // ---- the pins ----
-
-        static string Kind(string path)
+        private static string Kind(string path)
         {
             string ext = Path.GetExtension(path).ToLowerInvariant();
             return ext == ".dst" ? "Sheet set" : ext == ".apj" ? "Project" : "Drawing";
         }
 
-        static void Pin(string path, bool on)
+        private static void Pin(string path, bool on)
         {
             if (!Activity.Pin(path, on)) { Say(Activity.MaxPins + " are pinned already: unpin one first."); return; }
             ReadRows();
         }
 
-        static void PinAsk()
+        private static void PinAsk()
         {
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
@@ -413,7 +439,7 @@ namespace AggioCad.Windows
 
         // What a recent drawing can pin: itself, its sheet set, its project (the first .dst and
         // .apj from its folder up, as the colours of the file tabs find them):
-        static List<(string Label, string Path, bool Pinned)> PinChoices(string dwg)
+        private static List<(string Label, string Path, bool Pinned)> PinChoices(string dwg)
         {
             var r = new List<(string, string, bool)> { ("Pin", dwg, Activity.Pinned(dwg)) };
             string dst = Up(dwg, "*.dst"), apj = Up(dwg, "*.apj");
@@ -425,10 +451,10 @@ namespace AggioCad.Windows
         // The title of a sheet set (the name the Sheet Set Manager shows, not the name of its
         // file), kept with the date of the file: read again only once it changed. Its file name
         // when it cannot be read. On the thread of AutoCAD (the manager is a COM object of it).
-        static readonly Dictionary<string, (DateTime Stamp, string Title)> _titles =
+        private static readonly Dictionary<string, (DateTime Stamp, string Title)> _titles =
             new Dictionary<string, (DateTime, string)>(StringComparer.OrdinalIgnoreCase);
 
-        static string SheetTitle(string dst)
+        private static string SheetTitle(string dst)
         {
             DateTime t = DateTime.MinValue;
             try { if (System.IO.File.Exists(dst)) t = System.IO.File.GetLastWriteTimeUtc(dst); } catch { }
@@ -441,7 +467,7 @@ namespace AggioCad.Windows
         }
 
         // The name shown of a pin: the title of a sheet set, else the name of its file:
-        static string NameOf(string pin, Dictionary<string, string> titles) =>
+        private static string NameOf(string pin, Dictionary<string, string> titles) =>
             titles != null && titles.TryGetValue(pin, out var n) ? n : Path.GetFileNameWithoutExtension(pin);
 
         // ---- the sheet set or project of a drawing ----
@@ -450,7 +476,7 @@ namespace AggioCad.Windows
         // plugin): of the kind of File tabs in Agl-Settings (DynalispFileTabColors), else its
         // sheet set, else its project; "" none (a sheet set or a project itself: none). Each
         // folder looked up once in a read:
-        static string GroupOf(string file, string mode, Dictionary<string, string> folders)
+        private static string GroupOf(string file, string mode, Dictionary<string, string> folders)
         {
             string ext = Path.GetExtension(file).ToLowerInvariant();
             if (ext == ".dst" || ext == ".apj") return "";
@@ -466,7 +492,7 @@ namespace AggioCad.Windows
         // group in i until then): the title of a sheet set, the name of a project; the colour
         // its file tabs have this session, else the colour of its name in their palette.
         // On the thread of AutoCAD (the titles of the sheet sets).
-        static void Groups(List<string[]> rows, int i)
+        private static void Groups(List<string[]> rows, int i)
         {
             foreach (var r in rows)
             {
@@ -479,9 +505,9 @@ namespace AggioCad.Windows
         }
 
         // The palette of FileTabs.cs (AggioCad.Ribbon.dll), in its order: change them together.
-        static readonly string[] Palette = { "#F28C28", "#1FB5A8", "#3D8EF0", "#A066D3", "#E8C547", "#5CB85C", "#E25D8E", "#D9443A" };
+        private static readonly string[] Palette = { "#F28C28", "#1FB5A8", "#3D8EF0", "#A066D3", "#E8C547", "#5CB85C", "#E25D8E", "#D9443A" };
 
-        static string ColourOf(string group)
+        private static string ColourOf(string group)
         {
             try
             {
@@ -498,7 +524,7 @@ namespace AggioCad.Windows
             return Palette[h % (uint)Palette.Length];
         }
 
-        static string Up(string file, string pattern)
+        private static string Up(string file, string pattern)
         {
             try
             {
@@ -515,7 +541,7 @@ namespace AggioCad.Windows
 
         // A sheet set opened in the Sheet Set Manager, by OPENSHEETSET at the command line of a
         // drawing open (as Reopen sheet sets does, SheetSets.cs):
-        static void OpenSheetSet(string dst)
+        private static void OpenSheetSet(string dst)
         {
             var doc = Drawing() ?? New(null);
             if (doc == null) return;
@@ -529,14 +555,14 @@ namespace AggioCad.Windows
             doc.SendStringToExecute(lisp, true, false, false);
         }
 
-        static void Do(Action a)
+        private static void Do(Action a)
         {
             Say("");
             try { a(); }
             catch (System.Exception e) { Say(e.Message); }
         }
 
-        static void Say(string msg)
+        private static void Say(string msg)
         {
             if (_view?.Find("err") is TextBlock t)
             {
@@ -546,7 +572,7 @@ namespace AggioCad.Windows
         }
 
         // The template of QNEW, else that of the units of AutoCAD:
-        static Document New(string template)
+        private static Document New(string template)
         {
             string t = string.IsNullOrEmpty(template) ? QNew() : template;
             if (string.IsNullOrEmpty(t) || !System.IO.File.Exists(t))
@@ -555,20 +581,21 @@ namespace AggioCad.Windows
                 try { mi = Convert.ToInt32(AcApp.GetSystemVariable("MEASUREINIT"), CultureInfo.InvariantCulture); } catch { }
                 t = mi == 1 ? "acadiso.dwt" : "acad.dwt";
             }
+
             return AcApp.DocumentManager.Add(t);
         }
 
-        static string QNew()
+        private static string QNew()
         {
             try { dynamic prefs = AcApp.Preferences; return (string)prefs.Files.QNewTemplateFile; } catch { return ""; }
         }
 
-        static string TemplateFolder()
+        private static string TemplateFolder()
         {
             try { dynamic prefs = AcApp.Preferences; return (string)prefs.Files.TemplateDwgPath; } catch { return ""; }
         }
 
-        static void BrowseTemplates()
+        private static void BrowseTemplates()
         {
             var dlg = new Microsoft.Win32.OpenFileDialog { Title = "New", Filter = "Templates (*.dwt)|*.dwt|Drawings (*.dwg)|*.dwg" };
             string dir = TemplateFolder();
@@ -576,7 +603,7 @@ namespace AggioCad.Windows
             if (dlg.ShowDialog() == true) New(dlg.FileName);
         }
 
-        static void OpenSheetSetAsk()
+        private static void OpenSheetSetAsk()
         {
             var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Open sheet set", Filter = "Sheet sets (*.dst)|*.dst" };
             if (dlg.ShowDialog() == true) OpenSheetSet(dlg.FileName);
@@ -585,7 +612,7 @@ namespace AggioCad.Windows
         // Agl-Settings in the drawing open; while none is, the Settings window of .NET alone
         // (SettingsWindow.cs: the next drawing that opens applies what it saved), or in a new
         // drawing when it cannot be shown:
-        static void Settings()
+        private static void Settings()
         {
             var doc = Drawing();
             if (doc == null)
@@ -594,12 +621,13 @@ namespace AggioCad.Windows
                 catch (System.Exception e) { Say("Settings: " + Bridge.Message(e)); }
                 doc = New(null);
             }
+
             if (doc == null) return;
             AcApp.DocumentManager.MdiActiveDocument = doc;
             doc.SendStringToExecute("Agl-Settings\n", true, false, false);
         }
 
-        static void OpenAsk()
+        private static void OpenAsk()
         {
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
@@ -613,12 +641,13 @@ namespace AggioCad.Windows
                 string dir = Path.GetDirectoryName(first[0]);
                 if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir)) dlg.InitialDirectory = dir;
             }
+
             if (dlg.ShowDialog() != true) return;
             foreach (var f in dlg.FileNames) Open(f, dlg.ReadOnlyChecked);
         }
 
         // A drawing opened (made current when it is open already):
-        static void Open(string file, bool readOnly)
+        private static void Open(string file, bool readOnly)
         {
             if (!System.IO.File.Exists(file)) { Say("Not found: " + System.IO.Path.GetFileName(file)); return; }
             if (Kind(file) == "Sheet set") { OpenSheetSet(file); return; }
@@ -627,7 +656,7 @@ namespace AggioCad.Windows
         }
 
         // A drawing opened, or made current when it is open already:
-        static Document OpenDoc(string file, bool readOnly = false)
+        private static Document OpenDoc(string file, bool readOnly = false)
         {
             var dm = AcApp.DocumentManager;
             foreach (Document d in dm)
@@ -637,12 +666,16 @@ namespace AggioCad.Windows
                 if (!Path.IsPathRooted(n)) continue;
                 if (string.Equals(Path.GetFullPath(n), Path.GetFullPath(file), StringComparison.OrdinalIgnoreCase)) { dm.MdiActiveDocument = d; return d; }
             }
+
             return dm.Open(file, readOnly);
         }
 
-        static void ShowInFolder(string file)
+        private static void ShowInFolder(string file)
         {
-            if (System.IO.File.Exists(file)) Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + file + "\"") { UseShellExecute = true });
+            if (System.IO.File.Exists(file))
+            {
+                Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + file + "\"") { UseShellExecute = true });
+            }
             else
             {
                 string dir = Path.GetDirectoryName(file);
@@ -651,10 +684,10 @@ namespace AggioCad.Windows
             }
         }
 
-        static void Shell(string target) => Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+        private static void Shell(string target) => Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
 
         // A drawing to run a command of DynALisp in: the current one, else the first open:
-        static Document Drawing()
+        private static Document Drawing()
         {
             var dm = AcApp.DocumentManager;
             if (dm.MdiActiveDocument != null) return dm.MdiActiveDocument;
@@ -663,8 +696,7 @@ namespace AggioCad.Windows
         }
 
         // ---- the values of the page ----
-
-        static void Refresh()
+        private static void Refresh()
         {
             if (_s == null || _view == null) return;
             Values(_s);
@@ -675,16 +707,17 @@ namespace AggioCad.Windows
 
         // The buttons greyed out by Values, and those enabled again (the engine greys out a key
         // of Session.Off, but never enables it again: a window is filled once):
-        static void Enable()
+        private static void Enable()
         {
             foreach (var key in new[] { "set", "rep" })
                 if (_view?.Find(key) is Button b) b.IsEnabled = !_s.Off.Contains(key);
+
             // a note without text takes no room:
             foreach (var key in new[] { "actn", "err" })
                 if (_view?.Find(key) is TextBlock t) t.Visibility = string.IsNullOrEmpty(t.Text) ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
         }
 
-        static void Values(Session s)
+        private static void Values(Session s)
         {
             s.Values["ver"] = Foot();
             foreach (var (key, setting) in Columns) s.Values[key] = Env(setting) ?? "";
@@ -692,13 +725,13 @@ namespace AggioCad.Windows
             s.Values[Session.DocsKey(Docs)] = DocsHome();
         }
 
-        static void Off(Session s, string key, bool off)
+        private static void Off(Session s, string key, bool off)
         {
             if (off) s.Off.Add(key); else s.Off.Remove(key);
         }
 
         // The foot of the page: DynALisp, its version, the AutoCAD around it and its last startup:
-        static string Foot()
+        private static string Foot()
         {
             var info = StartPageLisp.Last ?? StartPageLisp.ReadLast();
             return "AggioCad " + Version() + "  \u00b7  " + Product()
@@ -706,7 +739,7 @@ namespace AggioCad.Windows
         }
 
         // The Report.txt of the last AggioCad Report <date> folder of %TEMP% (Agl-Diagnostics):
-        static string LastReport()
+        private static string LastReport()
         {
             try
             {
@@ -731,7 +764,7 @@ namespace AggioCad.Windows
         // slow to answer), then given to it: the drawings of the Recent File List of AutoCAD
         // (File1, File2... of the key of the product, then of the profile) with their dates and
         // pictures, the active time kept (with the time not written yet) and the pins:
-        static void ReadRows()
+        private static void ReadRows()
         {
             if (_reading) { _readAgain = true; return; }
             string root = HostApplicationServices.Current.UserRegistryProductRootKey;
@@ -741,6 +774,7 @@ namespace AggioCad.Windows
             var pins = Activity.Pins();
             string tdir = TemplateFolder(), qnew = QNew();
             var titles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
             // the titles of the sheet sets pinned or in the recent list (the list read here too,
             // the registry only: the titles are read on this thread):
             var recent = new List<string>();
@@ -761,10 +795,12 @@ namespace AggioCad.Windows
                 catch (System.Exception e) { err = "recent drawings: " + e.Message; }
                 try { act = Activity.Rows(pending); pin = PinRows(pins, titles); }
                 catch (System.Exception e) { err = "active time: " + e.Message; }
+
                 // the sheet set or project of each drawing (its file, named on this thread after):
                 var folders = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 try { if (rec != null) foreach (var r in rec) r[6] = GroupOf(r[0], mode, folders); } catch { }
                 try { if (pin != null) foreach (var r in pin) if (r[2] == "Drawing") r[7] = GroupOf(r[0], mode, folders); } catch { }
+
                 // (the active time too: its drawings listed under their sheet set or project)
                 try { if (act != null) for (int k = 0; k < act.Count; k++) { var r = act[k]; Array.Resize(ref r, 12); r[10] = GroupOf(r[2], mode, folders); act[k] = r; } } catch { }
                 disp.BeginInvoke(new Action(() =>
@@ -784,6 +820,7 @@ namespace AggioCad.Windows
                         if (_view.Find("act") is ActivityGraph g) g.SessionSaved = Activity.SessionSaved;
                         _view.Fill();
                     }
+
                     if (_readAgain) ReadRows();
                 }));
             });
@@ -791,22 +828,27 @@ namespace AggioCad.Windows
 
         // The templates of the template folder of AutoCAD (Files of Options), the one of QNEW
         // first (marked default, wherever it is), then the others by name, 12 at most:
-        static List<string[]> Templates(string dir, string qnew)
+        private static List<string[]> Templates(string dir, string qnew)
         {
             var rows = new List<string[]>();
             if (!string.IsNullOrEmpty(qnew) && System.IO.File.Exists(qnew))
                 rows.Add(new[] { qnew, Path.GetFileNameWithoutExtension(qnew), "1" });
             if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
+            {
                 foreach (var f in Directory.GetFiles(dir, "*.dwt").OrderBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase))
+                {
                     if (rows.Count < 12 && !string.Equals(f, qnew, StringComparison.OrdinalIgnoreCase))
                         rows.Add(new[] { f, Path.GetFileNameWithoutExtension(f), "" });
+                }
+            }
+
             return rows;
         }
 
         // The tasks of the projects and sheet sets pinned: project, name, kind, id, done, text,
         // error, shared ("1": kept with the project; a row without id for a project without a
         // task):
-        static List<string[]> TaskRows(List<string> pins, Dictionary<string, string> titles)
+        private static List<string[]> TaskRows(List<string> pins, Dictionary<string, string> titles)
         {
             var rows = new List<string[]>();
             foreach (var p in pins)
@@ -822,22 +864,22 @@ namespace AggioCad.Windows
                 if (items.Count == 0) rows.Add(new[] { p, name, kind, "", "", "", err, shared });
                 foreach (var t in items) rows.Add(new[] { p, name, kind, t.Id, t.Done ? "1" : "", t.Text, err, shared });
             }
+
             return rows;
         }
 
         // ---- report a problem ----
+        private const string IssueRepo = "Aggio-Labs/AggioCad.bundle";   // *agl:gitrepo* of AggioCad.mnl
+        private static string _issueText;
 
-        const string IssueRepo = "Aggio-Labs/AggioCad.bundle";   // *agl:gitrepo* of AggioCad.mnl
-        static string _issueText;
-
-        static void ReportPanel(bool show)
+        private static void ReportPanel(bool show)
         {
             if (_view?.Find("rpp") is FrameworkElement p) p.Visibility = show ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
             ReportSay("");
             if (show && _view?.Find("rtx") is TextBox t) t.Focus();
         }
 
-        static void ReportSay(string msg)
+        private static void ReportSay(string msg)
         {
             if (_view?.Find("rst") is TextBlock t) t.Text = msg ?? "";
         }
@@ -845,7 +887,7 @@ namespace AggioCad.Windows
         // What happened, kept; the report made in a drawing open, which gives it back by
         // (Agl:StartPageIssue report zip): the issue opened then. While no drawing is open, or
         // Agl-Diagnostics is turned off, the last report made.
-        static void ReportGo()
+        private static void ReportGo()
         {
             string text = (_view?.Find("rtx") as TextBox)?.Text?.Trim() ?? "";
             if (text.Length == 0) { ReportSay("Describe the problem first."); return; }
@@ -872,6 +914,7 @@ namespace AggioCad.Windows
                     zip = System.IO.File.Exists(z) ? z : null;
                 }
             }
+
             string text = _issueText ?? "";
             var lines = new List<string>();
             try { if (rep != null) lines = System.IO.File.ReadAllLines(rep, Encoding.UTF8).ToList(); } catch { }
@@ -886,6 +929,7 @@ namespace AggioCad.Windows
             foreach (var p in probs.Take(15)) probText.Append("- ").Append(p).Append('\n');
             if (probs.Count > 15) probText.Append("- ... (").Append(probs.Count - 15).Append(" more in the report)\n");
             string title = "Problem: " + (text.Split('\n')[0].Trim() is string t1 && t1.Length > 60 ? t1.Substring(0, 57) + "..." : text.Split('\n')[0].Trim());
+
             // as many lines of the report as the link holds (GitHub refuses a link much longer):
             int keep = lines.Count;
             string url;
@@ -898,10 +942,12 @@ namespace AggioCad.Windows
                     foreach (var l in lines.Take(keep)) body.Append(l).Append('\n');
                     body.Append("```\n</details>\n");
                 }
+
                 url = "https://github.com/" + IssueRepo + "/issues/new?title=" + Uri.EscapeDataString(title) + "&body=" + Uri.EscapeDataString(body.ToString());
                 if (url.Length <= 7500 || keep == 0) break;
                 keep = Math.Max(0, Math.Min(keep - 5, (int)(keep * 7500.0 / url.Length)));
             }
+
             if (zip != null)
                 try { System.Windows.Clipboard.SetFileDropList(new System.Collections.Specialized.StringCollection { zip }); } catch { }
             Shell(url);
@@ -912,7 +958,7 @@ namespace AggioCad.Windows
 
         // The cards of the pins: path, name, kind, folder, time (none: the time of a pin is shown
         // by the graph, its card clicked), thumbnail, missing:
-        static List<string[]> PinRows(List<string> pins, Dictionary<string, string> titles)
+        private static List<string[]> PinRows(List<string> pins, Dictionary<string, string> titles)
         {
             string cache = Path.Combine(Path.GetTempPath(), "AggioCad Start");
             var rows = new List<string[]>();
@@ -932,10 +978,11 @@ namespace AggioCad.Windows
                     p, NameOf(p, titles), kind, dir, "", thumb, there ? "" : "1", "", "",
                 });
             }
+
             return rows;
         }
 
-        static List<string> RecentFiles(string root, string profile)
+        private static List<string> RecentFiles(string root, string profile)
         {
             var files = new List<string>();
             foreach (var key in new[] { root + @"\Recent File List", root + @"\Profiles\" + profile + @"\Recent File List" })
@@ -953,10 +1000,11 @@ namespace AggioCad.Windows
                     if (files.Count > before && _recentKey == null) _recentKey = key;
                 }
             }
+
             return files;
         }
 
-        static List<string[]> Recent(string root, string profile, Dictionary<string, string> titles)
+        private static List<string[]> Recent(string root, string profile, Dictionary<string, string> titles)
         {
             var rows = new List<string[]>();
             var files = RecentFiles(root, profile).Take(48).ToList();
@@ -977,12 +1025,13 @@ namespace AggioCad.Windows
                     there ? When(t) : "", thumb, there ? "" : "1", "", "",
                 });
             }
+
             return rows;
         }
 
         // The picture a drawing keeps of itself (its preview, the PNG or the BMP of its header),
         // as a .png of the cache, made once for each date and size of the drawing:
-        static string Thumbnail(string dwg, DateTime t, long size, string cache)
+        private static string Thumbnail(string dwg, DateTime t, long size, string cache)
         {
             string ext = Path.GetExtension(dwg).ToLowerInvariant();
             if (ext != ".dwg" && ext != ".dwt" && ext != ".dws") return null;
@@ -1029,6 +1078,7 @@ namespace AggioCad.Windows
                     if (code == 2) { bmpAt = start; bmpSize = len; }
                     else if (code == 6) { pngAt = start; pngSize = len; }
                 }
+
                 const int Max = 8 << 20;
                 if (pngAt > 0 && pngSize > 8 && pngSize < Max && pngAt + pngSize <= fs.Length)
                 {
@@ -1036,23 +1086,25 @@ namespace AggioCad.Windows
                     var png = br.ReadBytes(pngSize);
                     if (png.Length > 4 && png[1] == 'P' && png[2] == 'N' && png[3] == 'G') return png;
                 }
+
                 if (bmpAt > 0 && bmpSize > 40 && bmpSize < Max && bmpAt + bmpSize <= fs.Length)
                 {
                     fs.Position = bmpAt;
                     return BmpToPng(br.ReadBytes(bmpSize));
                 }
+
                 return null;
             }
         }
 
-        static byte[] BmpToPng(byte[] dib)
+        private static byte[] BmpToPng(byte[] dib)
         {
             int hdr = BitConverter.ToInt32(dib, 0);
             if (hdr < 12 || hdr > dib.Length) return null;
             int bits = hdr >= 16 ? BitConverter.ToInt16(dib, 14) : 24;
             int used = hdr >= 36 ? BitConverter.ToInt32(dib, 32) : 0;
             int colors = used > 0 ? used : bits <= 8 ? 1 << bits : 0;
-            int offset = 14 + hdr + colors * 4;
+            int offset = 14 + hdr + (colors * 4);
             var file = new byte[14 + dib.Length];
             file[0] = (byte)'B'; file[1] = (byte)'M';
             BitConverter.GetBytes(file.Length).CopyTo(file, 2);
@@ -1072,7 +1124,8 @@ namespace AggioCad.Windows
 
         // The folder of DynALisp.bundle: up from this DLL (Contents\Resources, or its Net10) to
         // the folder of PackageContents.xml:
-        static string _root;
+        private static string _root;
+
         internal static string Root()
         {
             if (_root != null) return _root;
@@ -1082,7 +1135,7 @@ namespace AggioCad.Windows
         }
 
         // The AppVersion of PackageContents.xml:
-        static string Version()
+        private static string Version()
         {
             try
             {
@@ -1092,7 +1145,7 @@ namespace AggioCad.Windows
             catch { return "?"; }
         }
 
-        static string Product()
+        private static string Product()
         {
             string name = null;
             try
@@ -1104,10 +1157,10 @@ namespace AggioCad.Windows
             return string.IsNullOrEmpty(name) ? "AutoCAD " + AcApp.Version.ToString(2) : name;
         }
 
-        const string DocsWeb = "https://aggio-labs.github.io/AggioCad.docs/";
+        private const string DocsWeb = "https://aggio-labs.github.io/AggioCad.docs/";
 
         // The language of DynALisp is French (DynalispLanguage, else that of AutoCAD):
-        static bool French()
+        private static bool French()
         {
             string lang = Env("DynalispLanguage");
             return string.IsNullOrEmpty(lang)
@@ -1116,11 +1169,11 @@ namespace AggioCad.Windows
         }
 
         // The home page of the User Guide on the docs website, in French when DynALisp is:
-        static string DocsHome() => DocsWeb + (French() ? "index.fr.html" : "");
+        private static string DocsHome() => DocsWeb + (French() ? "index.fr.html" : "");
 
         // A page of the docs website (its path without .htm, then its anchor), in French when
         // DynALisp is:
-        static string DocsPage(string page, string anchor) => DocsWeb + page + (French() ? ".fr.htm" : ".htm") + anchor;
+        private static string DocsPage(string page, string anchor) => DocsWeb + page + (French() ? ".fr.htm" : ".htm") + anchor;
 
         // A user setting (getenv: the FixedProfile\General key of the profile):
         internal static string Env(string name)
@@ -1134,7 +1187,7 @@ namespace AggioCad.Windows
         }
 
         // (setenv name value): the same key:
-        static void SetEnv(string name, string value)
+        private static void SetEnv(string name, string value)
         {
             try
             {
@@ -1144,16 +1197,15 @@ namespace AggioCad.Windows
             catch { }
         }
 
-        static bool On() => Env(Setting) == "1";
+        private static bool On() => Env(Setting) == "1";
 
-        static bool Dark()
+        private static bool Dark()
         {
             try { return Convert.ToInt32(AcApp.GetSystemVariable("COLORTHEME"), CultureInfo.InvariantCulture) == 0; }
             catch { return false; }
         }
 
         // ---- what was found, for (Agl:StartPage) ----
-
         internal static List<string> Report()
         {
             var r = new List<string>
@@ -1162,7 +1214,7 @@ namespace AggioCad.Windows
                 "found: " + (_found ?? "not looked for yet"),
                 "page: " + (_src != null ? (IsWindowVisible(_frame) ? "shown" : "made, the Start tab hidden") : "not made"),
             };
-            if (_src != null && _frame != IntPtr.Zero && IsWindowVisible(_frame)) { Front(_frame); r.Add("in front: " + _front); }
+            if (_src != null && _frame != nint.Zero && IsWindowVisible(_frame)) { Front(_frame); r.Add("in front: " + _front); }
             try { r.Add("STARTMODE: " + AcApp.GetSystemVariable("STARTMODE")); } catch { }
             if (_recentCount >= 0) r.Add("recent drawings: " + _recentCount + (_recentKey != null ? " (" + _recentKey + ")" : ""));
             if (_fail != null) r.Add("error: " + _fail);
@@ -1174,17 +1226,18 @@ namespace AggioCad.Windows
         internal static string Tree()
         {
             var lines = new List<string>();
-            IntPtr main = Bridge.MainWindow();
+            nint main = Bridge.MainWindow();
             lines.Add("main " + Describe(main));
-            IntPtr mdi = Children(main).FirstOrDefault(h => Class(h) == "MDIClient");
-            if (mdi == IntPtr.Zero) lines.Add("no MDIClient");
+            nint mdi = Children(main).FirstOrDefault(h => Class(h) == "MDIClient");
+            if (mdi == nint.Zero) lines.Add("no MDIClient");
             else Walk(mdi, 0, lines);
             foreach (var b in Children(main).Where(IsBrowser))
             {
                 var chain = new List<string>();
-                for (IntPtr p = b; p != IntPtr.Zero && chain.Count < 12; p = GetParent(p)) chain.Add(Class(p));
+                for (nint p = b; p != nint.Zero && chain.Count < 12; p = GetParent(p)) chain.Add(Class(p));
                 lines.Add("browser " + Describe(b) + ": " + string.Join(" < ", chain));
             }
+
             string dir = Path.Combine(Path.GetTempPath(), "AggioCad Diagnostics");
             Directory.CreateDirectory(dir);
             string file = Path.Combine(dir, "Start page.txt");
@@ -1192,14 +1245,14 @@ namespace AggioCad.Windows
             return file + " (" + lines.Count + " lines)";
         }
 
-        static void Walk(IntPtr h, int depth, List<string> lines)
+        private static void Walk(nint h, int depth, List<string> lines)
         {
             lines.Add(new string(' ', depth * 2) + Describe(h));
             if (depth >= 6 || lines.Count > 400) return;
             foreach (var c in Children(h).Where(c => GetParent(c) == h)) Walk(c, depth + 1, lines);
         }
 
-        static string Describe(IntPtr h)
+        private static string Describe(nint h)
         {
             GetWindowRect(h, out RECT r);
             return Class(h) + " " + (IsWindowVisible(h) ? "shown" : "hidden") + " " + (r.Right - r.Left) + "x" + (r.Bottom - r.Top)
@@ -1207,34 +1260,68 @@ namespace AggioCad.Windows
         }
 
         // ---- Win32 ----
+        private const int WS_CHILD = 0x40000000;
 
-        const int WS_CHILD = 0x40000000, WS_VISIBLE = 0x10000000, WS_CLIPCHILDREN = 0x02000000, WS_CLIPSIBLINGS = 0x04000000;
-        const int SW_HIDE = 0, SW_SHOW = 5, GW_CHILD = 5, GW_HWNDNEXT = 2;
-        const uint SWP_NOACTIVATE = 0x0010, SWP_SHOWWINDOW = 0x0040;
-        static readonly IntPtr HWND_TOP = IntPtr.Zero;
+        // ---- Win32 ----
+        private const int WS_VISIBLE = 0x10000000;
 
-        [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
-        delegate bool EnumProc(IntPtr hwnd, IntPtr lParam);
-        [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr parent, EnumProc proc, IntPtr lParam);
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr hwnd, StringBuilder name, int max);
-        [DllImport("user32.dll")] static extern IntPtr GetParent(IntPtr hwnd);
-        [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr hwnd, int cmd);
-        [DllImport("user32.dll")] static extern bool IsWindow(IntPtr hwnd);
-        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
-        [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr hwnd, int cmd);
-        [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr hwnd, out RECT r);
-        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out RECT r);
-        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int w, int h, uint flags);
+        // ---- Win32 ----
+        private const int WS_CLIPCHILDREN = 0x02000000;
 
-        static List<IntPtr> Children(IntPtr parent)
+        // ---- Win32 ----
+        private const int WS_CLIPSIBLINGS = 0x04000000;
+        private const int SW_HIDE = 0, SW_SHOW = 5, GW_CHILD = 5, GW_HWNDNEXT = 2;
+        private const uint SWP_NOACTIVATE = 0x0010;
+        private const uint SWP_SHOWWINDOW = 0x0040;
+        private static readonly nint HWND_TOP = nint.Zero;
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT { public int Left;
+public int Top;
+public int Right;
+public int Bottom; }
+
+        private delegate bool EnumProc(nint hwnd, nint lParam);
+
+        [DllImport("user32.dll")]
+        private static extern bool EnumChildWindows(nint parent, EnumProc proc, nint lParam);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern int GetClassName(nint hwnd, StringBuilder name, int max);
+
+        [DllImport("user32.dll")]
+        private static extern nint GetParent(nint hwnd);
+
+        [DllImport("user32.dll")]
+        private static extern nint GetWindow(nint hwnd, int cmd);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsWindow(nint hwnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsWindowVisible(nint hwnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool ShowWindow(nint hwnd, int cmd);
+
+        [DllImport("user32.dll")]
+        private static extern bool GetClientRect(nint hwnd, out RECT r);
+
+        [DllImport("user32.dll")]
+        private static extern bool GetWindowRect(nint hwnd, out RECT r);
+
+        [DllImport("user32.dll")]
+        private static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int w, int h, uint flags);
+
+        private static List<nint> Children(nint parent)
         {
-            var all = new List<IntPtr>();
-            if (parent == IntPtr.Zero) return all;
-            EnumChildWindows(parent, (h, _) => { all.Add(h); return true; }, IntPtr.Zero);
+            var all = new List<nint>();
+            if (parent == nint.Zero) return all;
+            EnumChildWindows(parent, (h, _) => { all.Add(h); return true; }, nint.Zero);
             return all;
         }
 
-        static string Class(IntPtr h)
+        private static string Class(nint h)
         {
             var sb = new StringBuilder(256);
             return GetClassName(h, sb, sb.Capacity) > 0 ? sb.ToString() : "";
@@ -1242,13 +1329,16 @@ namespace AggioCad.Windows
     }
 
     // The startup of DynALisp in the last drawing opened, given by the Lisp:
-    sealed class StartupInfo
+    internal sealed class StartupInfo
     {
-        public int Ms, Commands, Aliases;
+        public int Ms;
+        public int Commands;
+        public int Aliases;
         public string Drawing = "";
         public DateTime Time;
         public bool Earlier;
-        public readonly List<string> Warnings = new List<string>(), Errors = new List<string>();
+        public readonly List<string> Warnings = new List<string>();
+        public readonly List<string> Errors = new List<string>();
         public readonly List<KeyValuePair<string, int>> Steps = new List<KeyValuePair<string, int>>();
     }
 
@@ -1256,7 +1346,7 @@ namespace AggioCad.Windows
     {
         internal static StartupInfo Last;
 
-        static string LastFile => Path.Combine(Path.GetTempPath(), "AggioCad Diagnostics", "Last startup.txt");
+        private static string LastFile => Path.Combine(Path.GetTempPath(), "AggioCad Diagnostics", "Last startup.txt");
 
         // (Agl:StartPage): what the Start page found, a line each (Agl-Diagnostics, Interface);
         // (Agl:StartPage "Tree"): the windows around the browsers written to a file, its name
@@ -1323,7 +1413,7 @@ namespace AggioCad.Windows
             catch (System.Exception e) { return "error: " + e.Message; }
         }
 
-        static void Write(StartupInfo i)
+        private static void Write(StartupInfo i)
         {
             try
             {
@@ -1369,6 +1459,7 @@ namespace AggioCad.Windows
                             break;
                     }
                 }
+
                 return i;
             }
             catch { return null; }

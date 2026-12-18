@@ -137,8 +137,10 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
         private static PtrFn _name;
         private static PtrFn _url;
         private static BoolFn _done;
-        private static VoidFn _nextWin, _iterEnd;
-        private static FindFn _find, _findUrl;
+        private static VoidFn _nextWin;
+        private static VoidFn _iterEnd;
+        private static FindFn _find;
+        private static FindFn _findUrl;
         private static ExecFn _exec;
         private static int _nextList = Environment.TickCount;
 

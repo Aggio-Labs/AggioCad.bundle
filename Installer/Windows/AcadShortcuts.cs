@@ -36,10 +36,10 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.Windows
 {
-    static class AcadShortcuts
+    internal static class AcadShortcuts
     {
         // The keys AutoCAD handles itself (not in a CUIx), as the box writes them:
-        static readonly (string Key, string Use)[] Fixed =
+        private static readonly (string Key, string Use)[] Fixed =
         {
             ("F1", "Help"), ("F2", "Text window"), ("F3", "Object snap"), ("F4", "3D object snap"),
             ("F5", "Isoplane"), ("F6", "Dynamic UCS"), ("F7", "Grid"), ("F8", "Ortho"), ("F9", "Snap"),
@@ -52,7 +52,7 @@ namespace AggioCad.Windows
             ("Shift+Mouse Middle", "3D orbit (dragged)"),
         };
 
-        static Task<Dictionary<string, string>> _all;
+        private static Task<Dictionary<string, string>> _all;
 
         // The use AutoCAD has for a shortcut ("Ctrl+W", as the box writes it), null: none. Called
         // on the thread of AutoCAD (it lists the menu groups); answered once the files are read.
@@ -65,6 +65,7 @@ namespace AggioCad.Windows
                 var files = Files();
                 _all = Task.Run(() => Read(files));
             }
+
             return _all.ContinueWith(t => t.Status == TaskStatus.RanToCompletion && t.Result.TryGetValue(k, out var use) ? use : null,
                                      TaskScheduler.Default);
         }
@@ -83,12 +84,13 @@ namespace AggioCad.Windows
                 else if (part == "ALT") alt = true;
                 else key = part == "NEXT" ? "PAGEDOWN" : part == "PRIOR" ? "PAGEUP" : part;
             }
+
             if (key == null) return null;
             return (ctrl ? "CTRL+" : "") + (shift ? "SHIFT+" : "") + (alt ? "ALT+" : "") + key;
         }
 
         // The CUIx files of the menu groups loaded (the COM of AutoCAD, read on its thread):
-        static List<string> Files()
+        private static List<string> Files()
         {
             var res = new List<string>();
             try
@@ -112,12 +114,12 @@ namespace AggioCad.Windows
                       .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         }
 
-        static object Get(object o, string name) =>
+        private static object Get(object o, string name) =>
             o.GetType().InvokeMember(name, BindingFlags.GetProperty, null, o, null, CultureInfo.InvariantCulture);
 
         // Each shortcut (Norm) and its use: "Selection Cycling (ACA.cuix)", the uses of a key in
         // more than one file together:
-        static Dictionary<string, string> Read(List<string> files)
+        private static Dictionary<string, string> Read(List<string> files)
         {
             var macros = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var keys = new List<(string Key, string Macro, string File)>();
@@ -130,16 +132,22 @@ namespace AggioCad.Windows
                     {
                         var menu = zip.GetEntry("MenuGroup.cui");
                         if (menu != null)
+                        {
                             using (var st = menu.Open())
+                            {
                                 foreach (var m in XDocument.Load(st).Descendants().Where(e => e.Name.LocalName == "MenuMacro"))
                                 {
                                     string uid = (string)m.Attribute("UID");
                                     string name = m.Descendants().FirstOrDefault(e => e.Name.LocalName == "Name")?.Value;
                                     if (!string.IsNullOrEmpty(uid) && !string.IsNullOrWhiteSpace(name) && !macros.ContainsKey(uid)) macros[uid] = name.Trim();
                                 }
+                            }
+                        }
+
                         var acc = zip.GetEntry("AcceleratorRoot.cui");
                         if (acc == null) continue;
                         using (var st = acc.Open())
+                        {
                             foreach (var a in XDocument.Load(st).Descendants().Where(e => e.Name.LocalName == "MenuAccelerator"))
                             {
                                 string key = a.Descendants().FirstOrDefault(e => e.Name.LocalName == "AcceleratorShortcutKey")?.Value
@@ -149,10 +157,12 @@ namespace AggioCad.Windows
                                                ?? (string)a.Attribute("UID");
                                 if (!string.IsNullOrWhiteSpace(key)) keys.Add((key, macro, Path.GetFileName(file)));
                             }
+                        }
                     }
                 }
                 catch { }
             }
+
             var res = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var g in keys.GroupBy(k => Norm(k.Key)).Where(g => g.Key != null))
                 res[g.Key] = string.Join(" / ", g.Select(k => NameOf(k.Macro, macros) + " (" + k.File + ")").Distinct(StringComparer.OrdinalIgnoreCase));
@@ -161,10 +171,11 @@ namespace AggioCad.Windows
                 string k = Norm(key);
                 if (!res.ContainsKey(k)) res[k] = use + " (AutoCAD)";
             }
+
             return res;
         }
 
-        static string NameOf(string macro, Dictionary<string, string> macros)
+        private static string NameOf(string macro, Dictionary<string, string> macros)
         {
             if (string.IsNullOrEmpty(macro)) return "a command";
             if (macros.TryGetValue(macro, out var n)) return n;

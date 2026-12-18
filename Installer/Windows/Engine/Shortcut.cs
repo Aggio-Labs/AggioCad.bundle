@@ -39,7 +39,7 @@ using System.Windows.Input;
 
 namespace AggioCad.Windows
 {
-    static class ShortcutBox
+    internal static class ShortcutBox
     {
         // The use AutoCAD has for a shortcut, null: none (set by the plugin, AcadShortcuts.Of):
         public static Func<string, Task<string>> Clash;
@@ -53,6 +53,7 @@ namespace AggioCad.Windows
                 x.TextChanged += (s, e) => Check(x, note());
                 x.Loaded += (s, e) => Check(x, note());
             }
+
             x.IsReadOnly = true;
             x.IsReadOnlyCaretVisible = false;
             x.Cursor = Cursors.Hand;
@@ -70,6 +71,7 @@ namespace AggioCad.Windows
                     error("A key that types needs Ctrl or Alt: " + Text(mods, Name(key)) + " would be caught in place of typing.");
                     return;
                 }
+
                 Set(x, Text(mods, Name(key)), error);
             };
             x.PreviewMouseDown += (s, e) =>
@@ -86,12 +88,13 @@ namespace AggioCad.Windows
                     error("The middle button needs Ctrl, Shift or Alt: alone, it pans the drawing.");
                     return;
                 }
+
                 Set(x, Text(mods, b), error);
             };
         }
 
         // The note under the box: the use AutoCAD has for its shortcut, once it is known:
-        static void Check(TextBox x, TextBlock note)
+        private static void Check(TextBox x, TextBlock note)
         {
             if (note == null) return;
             Show(note, null);
@@ -110,30 +113,30 @@ namespace AggioCad.Windows
             }, TaskScheduler.Default);
         }
 
-        static void Show(TextBlock note, string text)
+        private static void Show(TextBlock note, string text)
         {
             note.Text = text ?? "";
             note.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
         }
 
-        static void Set(TextBox x, string text, Action<string> error)
+        private static void Set(TextBox x, string text, Action<string> error)
         {
             error(null);
             x.Text = text;
         }
 
-        static string Text(ModifierKeys mods, string name) =>
+        private static string Text(ModifierKeys mods, string name) =>
             ((mods & ModifierKeys.Control) != 0 ? "Ctrl+" : "") + ((mods & ModifierKeys.Shift) != 0 ? "Shift+" : "")
             + ((mods & ModifierKeys.Alt) != 0 ? "Alt+" : "") + name;
 
-        static string Name(Key k) => k >= Key.D0 && k <= Key.D9 ? ((int)(k - Key.D0)).ToString(System.Globalization.CultureInfo.InvariantCulture) : k.ToString();
+        private static string Name(Key k) => k >= Key.D0 && k <= Key.D9 ? ((int)(k - Key.D0)).ToString(System.Globalization.CultureInfo.InvariantCulture) : k.ToString();
 
-        static bool IsModifier(Key k) =>
+        private static bool IsModifier(Key k) =>
             k == Key.LeftCtrl || k == Key.RightCtrl || k == Key.LeftShift || k == Key.RightShift
             || k == Key.LeftAlt || k == Key.RightAlt || k == Key.LWin || k == Key.RWin || k == Key.System;
 
         // A key that types a character in the command line of AutoCAD:
-        static bool Types(Key k) =>
+        private static bool Types(Key k) =>
             (k >= Key.A && k <= Key.Z) || (k >= Key.D0 && k <= Key.D9) || (k >= Key.NumPad0 && k <= Key.Divide)
             || (k >= Key.Oem1 && k <= Key.OemBackslash) || k == Key.Space || k == Key.Back || k == Key.Delete;
     }

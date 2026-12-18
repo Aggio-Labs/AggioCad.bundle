@@ -56,16 +56,21 @@ namespace AggioCad.DisplayColors
     public class Paints : DrawableOverrule
     {
         public static volatile bool Plotting;
-        public static long Painted, Parted;
+        public static long Painted;
+        public static long Parted;
         public static volatile string LastError;
 
         // The colour codes of an Mtext: \C<index>; and \c<true colour>; (not after a \\).
         internal static readonly Regex ColorCodes = new Regex(@"(?<!\\)((?:\\\\)*)\\[Cc]\d+;", RegexOptions.CultureInvariant);
 
         // The steps timed for DIAG-RECORD (Steps.cs):
-        internal static readonly int Given = Steps.Name("display colors: colours given"),
-            Redrawn = Steps.Name("display colors: texts drawn in parts"),
-            Read = Steps.Name("display colors: blocks and dimensions read");
+        internal static readonly int Given = Steps.Name("display colors: colours given");
+
+        // The steps timed for DIAG-RECORD (Steps.cs):
+        internal static readonly int Redrawn = Steps.Name("display colors: texts drawn in parts");
+
+        // The steps timed for DIAG-RECORD (Steps.cs):
+        internal static readonly int Read = Steps.Name("display colors: blocks and dimensions read");
 
         public override int SetAttributes(Drawable d, DrawableTraits traits)
         {
@@ -85,8 +90,15 @@ namespace AggioCad.DisplayColors
                     traits.Color = 0;
                     traits.TrueColor = new EntityColor(ColorMethod.ByBlock, 0);
                 }
-                else if (p != null) Set(traits, p);
-                else return flags;
+                else if (p != null)
+                {
+                    Set(traits, p);
+                }
+                else
+                {
+                    return flags;
+                }
+
                 Interlocked.Increment(ref Painted);
             }
             catch (System.Exception ex) { LastError = ex.Message; }
@@ -113,8 +125,10 @@ namespace AggioCad.DisplayColors
                     c.Color = ColorOf(p);
                     wd.Geometry.Draw(c);
                 }
+
                 return true;
             }
+
             if (e is DBText t)
             {
                 using (var c = TextOf(t))
@@ -124,8 +138,10 @@ namespace AggioCad.DisplayColors
                     c.Color = ColorOf(p);
                     wd.Geometry.Draw(c);
                 }
+
                 return true;
             }
+
             // A multileader, a leader or a table in a block or an xref is left to AutoCAD: its parts
             // were drawn out of place through a viewport.
             if (!s.InLayout(e.BlockId)) return false;
@@ -152,7 +168,7 @@ namespace AggioCad.DisplayColors
         // attribute as a new text of the same properties (a clone of an attribute stays tied to
         // its block reference), its Mtext for a multiline one; null for an attribute not shown
         // and for an attribute definition (left to AutoCAD).
-        static Entity TextOf(DBText t)
+        private static Entity TextOf(DBText t)
         {
             if (t is AttributeDefinition) return null;
             if (!(t is AttributeReference a)) return t.GetType() == typeof(DBText) ? (Entity)t.Clone() : null;
@@ -186,11 +202,13 @@ namespace AggioCad.DisplayColors
         public struct Frame
         {
             public Paint LayerPaint;   // the colour of the mode of its layer, null: its own
-            public int LayerAci, LayerRgb;
+            public int LayerAci;
+            public int LayerRgb;
             public string LayerPlotStyle;
             public bool NoPlot;        // its layer does not plot
             public bool Zero;          // its layer is layer 0 (in a block: the one it takes)
-            public int Aci, Rgb;       // its colour: Aci 1 to 255 or -1, Rgb 0xRRGGBB
+            public int Aci;
+            public int Rgb;       // its colour: Aci 1 to 255 or -1, Rgb 0xRRGGBB
             public string PlotStyle;
         }
 
@@ -223,6 +241,7 @@ namespace AggioCad.DisplayColors
                 f.NoPlot = l?.NoPlot ?? false;
                 f.Zero = e.LayerId == s.Layer0;
             }
+
             if (col.IsByLayer) { f.Aci = f.LayerAci; f.Rgb = f.LayerRgb; }
             else if (col.IsByBlock) { f.Aci = outer?.Aci ?? 7; f.Rgb = outer?.Rgb ?? 0xFFFFFF; }
             else if (col.IsByAci) { f.Aci = col.ColorIndex; f.Rgb = Rgb(col.ColorIndex); }
@@ -263,6 +282,7 @@ namespace AggioCad.DisplayColors
                 byBlock = true;
                 return null;
             }
+
             return PaintOf(f, s, s.TableOf(e.BlockId), mode);
         }
 
@@ -274,14 +294,16 @@ namespace AggioCad.DisplayColors
             try { return e.Annotative == AnnotativeStates.True; } catch { return true; }
         }
 
-        static int Rgb(int aci) => EntityColor.LookUpRgb((byte)aci) & 0xFFFFFF;
+        private static int Rgb(int aci) => EntityColor.LookUpRgb((byte)aci) & 0xFFFFFF;
 
-        static AcColor ColorOf(Paint p) => p.True ? AcColor.FromRgb(p.R, p.G, p.B) : AcColor.FromColorIndex(ColorMethod.ByAci, (short)p.Aci);
+        private static AcColor ColorOf(Paint p) => p.True ? AcColor.FromRgb(p.R, p.G, p.B) : AcColor.FromColorIndex(ColorMethod.ByAci, (short)p.Aci);
 
-        static void Set(DrawableTraits traits, Paint p)
+        private static void Set(DrawableTraits traits, Paint p)
         {
             if (p.True)
+            {
                 traits.TrueColor = new EntityColor(p.R, p.G, p.B);
+            }
             else
             {
                 traits.Color = (short)p.Aci;
@@ -300,8 +322,8 @@ namespace AggioCad.DisplayColors
             if (Paints.Plotting || wd.Context.IsPlotGeneration || Settings.Mode == Mode.ByLayer
                 || !(d is Entity e) || e.Database == null || Paints.Annotative(e)
                 || !(e is MLeader || e is Leader || e is Table
-                     || e is DBText && Settings.Texts == 2
-                     || e is MText mt && (Settings.Texts >= 1 || Paints.ColorCodes.IsMatch(mt.Contents ?? ""))))
+                     || (e is DBText && Settings.Texts == 2)
+                     || (e is MText mt && (Settings.Texts >= 1 || Paints.ColorCodes.IsMatch(mt.Contents ?? "")))))
                 return base.WorldDraw(d, wd);
             long t0 = Steps.Begin();
             try
@@ -319,7 +341,8 @@ namespace AggioCad.DisplayColors
     // of the mode (not the one AutoCAD gives ByBlock, its colour in the drawing).
     public class Context : DrawableOverrule
     {
-        [ThreadStatic] static List<Paints.Frame?> _stack;
+        [ThreadStatic]
+        private static List<Paints.Frame?> _stack;
 
         public static Paints.Frame? Top => _stack != null && _stack.Count > 0 ? _stack[_stack.Count - 1] : null;
 
@@ -337,7 +360,7 @@ namespace AggioCad.DisplayColors
             finally { Pop(); }
         }
 
-        static void Push(Entity e)
+        private static void Push(Entity e)
         {
             _stack ??= new List<Paints.Frame?>();
             Paints.Frame? f = null;
@@ -352,7 +375,7 @@ namespace AggioCad.DisplayColors
             _stack.Add(f);
         }
 
-        static void Pop()
+        private static void Pop()
         {
             if (_stack != null && _stack.Count > 0) _stack.RemoveAt(_stack.Count - 1);
         }

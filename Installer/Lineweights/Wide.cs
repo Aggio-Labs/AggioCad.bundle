@@ -38,14 +38,19 @@ namespace AggioCad.Lineweights
 {
     public class Wide : DrawableOverrule
     {
-        [ThreadStatic] static bool _native;
-        public static long Drawn, Native, Unknown;
+        [ThreadStatic]
+        private static bool _native;
+        public static long Drawn;
+        public static long Native;
+        public static long Unknown;
         public static long Ticks;      // the time spent drawing wide (Stopwatch ticks)
         public static volatile string LastError;
 
         // The steps timed for DIAG-RECORD (Steps.cs):
-        internal static readonly int Widened = Steps.Name("scaled lineweights: lines drawn wide"),
-            Read = Steps.Name("scaled lineweights: blocks and dimensions read");
+        internal static readonly int Widened = Steps.Name("scaled lineweights: lines drawn wide");
+
+        // The steps timed for DIAG-RECORD (Steps.cs):
+        internal static readonly int Read = Steps.Name("scaled lineweights: blocks and dimensions read");
 
         // The curves and the hatches drawn wide, of a drawing only (not the copies a command
         // drags).
@@ -78,15 +83,17 @@ namespace AggioCad.Lineweights
 
         // The width of an object in the viewport drawn (in the units it is drawn in), 0 when it
         // is left to AutoCAD; style: the plot style it plots with, null for none.
-        static double Width(Entity e, Vector3d normal, ViewportDraw vd, out PlotStyle style)
+        private static double Width(Entity e, Vector3d normal, ViewportDraw vd, out PlotStyle style)
         {
             style = null;
             var s = State.Of(e.Database);
+
             // The view of the viewport, from the drawing it belongs to (an object of an xref
             // is of the drawing of the xref, the viewport of the drawing open):
             var vid = vd.ViewportObjectId;
             var host = !vid.IsNull && vid.Database != null && vid.Database != e.Database ? State.Of(vid.Database) : s;
             var view = host.ViewOf(vid);
+
             // Plot style, but the tab has no plot style table, or it is not found: shown as Not
             // set, by AutoCAD (Samuel, 2026-12-17; PlotStyleCheck.cs of AggioCad.Windows says so):
             if (Settings.PlotStyle && view.Table == null) return 0;
@@ -97,6 +104,7 @@ namespace AggioCad.Lineweights
                       : Widths.Millimetres(p.Lineweight) ?? Widths.Millimetres(s.LwDefault) ?? 0.25);
             double w = Widths.Of(mm, view.Scale, host.Metric);
             if (w <= 0) return 0;
+
             // In a block inserted at a scale (a symbol, a tag, an annotative block), the object
             // is drawn in the coordinates of the block: its width is divided by that scale.
             double k = BlockScale(vd.Geometry.ModelToWorldTransform, normal);
@@ -104,7 +112,7 @@ namespace AggioCad.Lineweights
             return w > 0 && !double.IsNaN(w) && !double.IsInfinity(w) ? w : 0;
         }
 
-        static bool Draw(Curve c, ViewportDraw vd)
+        private static bool Draw(Curve c, ViewportDraw vd)
         {
             Vector3d normal;
             try { normal = c is Line ? Vector3d.ZAxis : c.GetPlane().Normal; } catch { normal = Vector3d.ZAxis; }
@@ -117,6 +125,7 @@ namespace AggioCad.Lineweights
                 if (pl == null || pl.NumberOfVertices < 2) return false;
                 int n = pl.NumberOfVertices;
                 vd.Geometry.Polyline(pl, 0, pl.Closed ? n : n - 1);
+
                 // The round ends of a lineweight plotted (butt and square left square):
                 bool round = style == null || style.EndStyle >= 2;
                 if (round && !pl.Closed)
@@ -128,15 +137,16 @@ namespace AggioCad.Lineweights
                     traits.FillType = fill;
                 }
             }
+
             return true;
         }
 
         // The lines of the pattern of a hatch, each a band of its width, butt-ended (a dot of
         // the pattern a round dot). A solid fill, a gradient or a hatch with a background colour
         // is left to AutoCAD, which draws its fill.
-        static bool DrawHatch(Hatch h, ViewportDraw vd)
+        private static bool DrawHatch(Hatch h, ViewportDraw vd)
         {
-            if (h.IsSolidFill || h.IsGradient || h.PatternType == HatchPatternType.PreDefined && h.PatternName == "SOLID") return false;
+            if (h.IsSolidFill || h.IsGradient || (h.PatternType == HatchPatternType.PreDefined && h.PatternName == "SOLID")) return false;
             try { if (h.BackgroundColor != null && h.BackgroundColor.ColorMethod != Autodesk.AutoCAD.Colors.ColorMethod.None) return false; }
             catch { }
             var normal = h.Normal;
@@ -164,11 +174,13 @@ namespace AggioCad.Lineweights
                         traits.FillType = fill;
                         continue;
                     }
+
                     pl.SetPointAt(0, a);
                     pl.SetPointAt(1, b);
                     vd.Geometry.Polyline(pl, 0, 1);
                 }
             }
+
             return true;
         }
 
@@ -193,13 +205,15 @@ namespace AggioCad.Lineweights
             public int Aci;            // 1 to 255, -1 for a true colour
             public int Lineweight;     // hundredths of mm, or -3 (Default)
             public string PlotStyle;
+
             // The scale the transform of the draw lacks (0: none). A multileader draws the
             // block of its content itself: ContentBlock is that block, Outer the scale of the
             // transform the multileader is drawn in, Content the scale of its block (its block
             // scale times its overall scale), counted only when the transform does not hold it.
             public double Lack;
             public ObjectId ContentBlock;
-            public double Outer, Content;
+            public double Outer;
+            public double Content;
         }
 
         // The scale the transform lacks for an object of the block owner, drawn in a transform
@@ -232,6 +246,7 @@ namespace AggioCad.Lineweights
                 Interlocked.Increment(ref Unknown);
                 return false;
             }
+
             p.Layer = floating && outer != null ? outer.Value.Layer : e.LayerId;
             s.Layers.TryGetValue(p.Layer, out var layer);
             p.Aci = col.IsByLayer ? layer?.Aci ?? 7
@@ -246,7 +261,7 @@ namespace AggioCad.Lineweights
             return true;
         }
 
-        static string Safe(Entity e) { try { return e.PlotStyleName; } catch { return null; } }
+        private static string Safe(Entity e) { try { return e.PlotStyleName; } catch { return null; } }
 
         // The lineweight chosen for what an object plots with, in mm, whatever its own or its
         // pen: on layer 0 (the layer it takes, in a block) or on a layer that does not plot
@@ -281,6 +296,7 @@ namespace AggioCad.Lineweights
                     pl.AddVertexAt(1, new Point2d(l.EndPoint.X, l.EndPoint.Y), 0, w, w);
                     return pl;
                 }
+
                 case Arc a:
                 {
                     var m = Matrix3d.WorldToPlane(a.Normal);
@@ -291,6 +307,7 @@ namespace AggioCad.Lineweights
                     pl.AddVertexAt(1, new Point2d(p1.X, p1.Y), 0, w, w);
                     return pl;
                 }
+
                 case Circle ci:
                 {
                     var m = Matrix3d.WorldToPlane(ci.Normal);
@@ -301,6 +318,7 @@ namespace AggioCad.Lineweights
                     pl.Closed = true;
                     return pl;
                 }
+
                 case Polyline p:
                 {
                     // A polyline that has a width of its own plots at that width: AutoCAD
@@ -315,6 +333,7 @@ namespace AggioCad.Lineweights
                     pl.Closed = p.Closed;
                     return pl;
                 }
+
                 case Ellipse _:
                 case Spline _:
                 {
@@ -328,18 +347,20 @@ namespace AggioCad.Lineweights
                     Polyline pl = null;
                     for (int i = 0; i <= last; i++)
                     {
-                        var q = c.GetPointAtParameter(t0 + (t1 - t0) * i / count).TransformBy(m);
+                        var q = c.GetPointAtParameter(t0 + ((t1 - t0) * i / count)).TransformBy(m);
                         pl ??= New(normal, q.Z);
                         pl.AddVertexAt(i, new Point2d(q.X, q.Y), 0, w, w);
                     }
+
                     if (pl != null) pl.Closed = closed;
                     return pl;
                 }
             }
+
             return null;
         }
 
-        static Polyline New(Vector3d normal, double elevation) =>
+        private static Polyline New(Vector3d normal, double elevation) =>
             new Polyline { Normal = normal, Elevation = elevation, Plinegen = true };
     }
 }

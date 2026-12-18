@@ -61,10 +61,10 @@ using System.Windows.Threading;
 
 namespace AggioCad.Windows
 {
-    static class Program
+    internal static class Program
     {
         [STAThread]
-        static int Main(string[] args)
+        private static int Main(string[] args)
         {
             string root = Root();
             if (root == null) { Console.Error.WriteLine("PackageContents.xml not found above " + Environment.CurrentDirectory); return 2; }
@@ -78,7 +78,9 @@ namespace AggioCad.Windows
                 else if (args[i] == "-fit") fit = true;
                 else only.Add(args[i]);
             }
+
             if (fit && only.Contains("-trace")) { only.Remove("-trace"); Fit.Trace = Console.WriteLine; }
+
             // The dark pictures in AggioCad Dark (the neutral greys of Theme):
             Theme.LookOf = () => "AggioCad Dark";
             if (fit) Console.WriteLine("Work area " + Sz(SystemParameters.WorkArea.Size) + ", screen " + SystemParameters.PrimaryScreenWidth + "x" + SystemParameters.PrimaryScreenHeight);
@@ -99,9 +101,11 @@ namespace AggioCad.Windows
                     catch (Exception e) { Console.Error.WriteLine("--> " + f[0] + ": " + e); errors++; }
                     continue;
                 }
+
                 try
                 {
                     Shot(xaml, sample, png, true, section, rows);
+
                     // and in the light theme, for the light mode of the website:
                     Shot(xaml, sample, Light(png), false, section, rows);
                     Console.WriteLine("Drawn " + f[2]);
@@ -113,21 +117,24 @@ namespace AggioCad.Windows
                     errors++;
                 }
             }
+
             Console.WriteLine(done + " pictures drawn" + (errors > 0 ? ", " + errors + " failed" : "") + ".");
             return errors > 0 ? 1 : 0;
         }
 
         // ---- -fit: the windows as AutoCAD shows them (Engine\Fit.cs) ----
-
-        sealed class MemPlaces : IPlaces
+        private sealed class MemPlaces : IPlaces
         {
-            readonly Dictionary<string, string> _d = new Dictionary<string, string>();
+            private readonly Dictionary<string, string> _d = new Dictionary<string, string>();
+
             public string Get(string name) => _d.TryGetValue(name, out string v) ? v : null;
+
             public void Set(string name, string value) => _d[name] = value;
+
             public string First => _d.Keys.FirstOrDefault();
         }
 
-        static void FitCheck(string xaml, string sample)
+        private static void FitCheck(string xaml, string sample)
         {
             Console.WriteLine(Path.GetFileName(xaml) + ":");
             var places = new MemPlaces();
@@ -145,10 +152,12 @@ namespace AggioCad.Windows
                     w.WindowState = WindowState.Maximized; Pump(300); Report("maximized", w);
                     w.WindowState = WindowState.Normal; Pump(300);
                 }
+
                 w.Close();
                 return true;
             };
             s.Show(xaml);
+
             // (by the name of its file, or the place of its tabs: Agl-Manager)
             string kept = places.First;
             Console.WriteLine("    place kept: " + (kept != null ? kept + " " + places.Get(kept) : "none"));
@@ -157,9 +166,9 @@ namespace AggioCad.Windows
             s.Show(xaml);
         }
 
-        static string Sz(Size z) => Math.Round(z.Width) + "x" + Math.Round(z.Height);
+        private static string Sz(Size z) => Math.Round(z.Width) + "x" + Math.Round(z.Height);
 
-        static void Report(string label, Window w)
+        private static void Report(string label, Window w)
         {
             var sv = w.Content as ScrollViewer;
             var sb = new System.Text.StringBuilder();
@@ -171,6 +180,7 @@ namespace AggioCad.Windows
                 if (sv.ExtentHeight > sv.ViewportHeight + 1) sb.Append(" SCROLLS-V");
                 if (sv.ExtentWidth > sv.ViewportWidth + 1) sb.Append(" SCROLLS-H");
             }
+
             var lists = new List<string>();
             void Walk(DependencyObject o)
             {
@@ -178,12 +188,13 @@ namespace AggioCad.Windows
                     lists.Add(fe.Name + " " + Sz(new Size(fe.ActualWidth, fe.ActualHeight)));
                 foreach (var c in LogicalTreeHelper.GetChildren(o)) if (c is DependencyObject d) Walk(d);
             }
+
             Walk(w);
             if (lists.Count > 0) sb.Append("; " + string.Join(", ", lists));
             Console.WriteLine(sb.ToString());
         }
 
-        static void Pump(int ms)
+        private static void Pump(int ms)
         {
             var frame = new DispatcherFrame();
             var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
@@ -193,7 +204,7 @@ namespace AggioCad.Windows
         }
 
         // The folder of PackageContents.xml, from the current folder up:
-        static string Root()
+        private static string Root()
         {
             for (var d = new DirectoryInfo(Environment.CurrentDirectory); d != null; d = d.Parent)
                 if (File.Exists(Path.Combine(d.FullName, "PackageContents.xml"))) return d.FullName;
@@ -202,11 +213,11 @@ namespace AggioCad.Windows
 
         // The items of a list, divided by |; \| is a | inside an item (a shape of Quick Shape,
         // Library|Block):
-        static List<string> Items(string value) =>
+        private static List<string> Items(string value) =>
             value.Replace("\\|", "\u0001", StringComparison.Ordinal).Split('|').Select(x => x.Replace("\u0001", "|", StringComparison.Ordinal)).ToList();
 
         // The values of a sample file, as the Lisp gives them:
-        static void Read(Session s, string sample)
+        private static void Read(Session s, string sample)
         {
             if (!File.Exists(sample)) throw new FileNotFoundException("Sample values not found: " + sample);
             foreach (var raw in File.ReadAllLines(sample))
@@ -216,12 +227,19 @@ namespace AggioCad.Windows
                 int eq = line.IndexOf('=', StringComparison.Ordinal);
                 if (eq < 1) continue;
                 string key = line.Substring(0, eq).Trim(), value = line.Substring(eq + 1).Trim();
+
                 // {samples}: the folder of the sample (its .pat files); \t: a tab:
                 // (\T: a tab inside a field of a row, as the rows of a column that holds rows:
                 // Win.RowsIn)
                 value = value.Replace("\\n", "\n", StringComparison.Ordinal).Replace("{samples}", Path.GetDirectoryName(Path.GetFullPath(sample)), StringComparison.Ordinal).Replace("\\t", "\t", StringComparison.Ordinal);
-                if (key.EndsWith("/list", StringComparison.Ordinal)) s.Lists[key.Substring(0, key.Length - 5)] = Items(value);
-                else if (key.EndsWith("/vals", StringComparison.Ordinal)) s.Lists[key] = Items(value);
+                if (key.EndsWith("/list", StringComparison.Ordinal))
+                {
+                    s.Lists[key.Substring(0, key.Length - 5)] = Items(value);
+                }
+                else if (key.EndsWith("/vals", StringComparison.Ordinal))
+                {
+                    s.Lists[key] = Items(value);
+                }
                 else if (key.StartsWith("+", StringComparison.Ordinal))
                 {
                     string table = key.Substring(1);
@@ -229,12 +247,15 @@ namespace AggioCad.Windows
                     rows.Add(value.Split('\t').Select(f => f.Replace("\\T", "\t", StringComparison.Ordinal)).ToArray());
                 }
                 else if (key.EndsWith("/off", StringComparison.Ordinal)) { if (value == "1") s.Off.Add(key.Substring(0, key.Length - 4)); }
-                else s.Values[key] = value;
+                else
+                {
+                    s.Values[key] = value;
+                }
             }
         }
 
         // The part of a window a Section names (see the top of this file):
-        static FrameworkElement Part(DependencyObject root, string spec)
+        private static FrameworkElement Part(DependencyObject root, string spec)
         {
             int colon = spec.IndexOf(':', StringComparison.Ordinal);
             string type = colon > 0 ? spec.Substring(0, colon) : null, name = colon > 0 ? spec.Substring(colon + 1) : spec;
@@ -247,9 +268,11 @@ namespace AggioCad.Windows
                     if (o is FrameworkElement fe && match(fe)) { found = fe; return; }
                     foreach (var c in LogicalTreeHelper.GetChildren(o)) if (c is DependencyObject d) Walk(d);
                 }
+
                 Walk(root);
                 return found;
             }
+
             // A header first, then a name:
             var el = (type == null ? First(fe => fe is GroupBox gb && HeaderText(gb) == name) : null)
                      ?? First(fe => fe.Name == name);
@@ -261,13 +284,13 @@ namespace AggioCad.Windows
 
         // The title of a section: its header, or the text of a header that holds a switch (a
         // section of a window of pages, Pages.cs):
-        static string HeaderText(GroupBox gb) =>
+        private static string HeaderText(GroupBox gb) =>
             gb.Header is string h ? h
             : gb.Header is Panel p ? p.Children.OfType<TextBlock>().Where(t => t.Visibility == Visibility.Visible).Select(t => t.Text).FirstOrDefault()
             : null;
 
         // Every element of a type below root, in the visual tree:
-        static IEnumerable<T> Logical<T>(DependencyObject root) where T : DependencyObject
+        private static IEnumerable<T> Logical<T>(DependencyObject root) where T : DependencyObject
         {
             foreach (var c in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
             {
@@ -276,7 +299,7 @@ namespace AggioCad.Windows
             }
         }
 
-        static IEnumerable<T> Below<T>(DependencyObject root) where T : DependencyObject
+        private static IEnumerable<T> Below<T>(DependencyObject root) where T : DependencyObject
         {
             for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
             {
@@ -287,12 +310,12 @@ namespace AggioCad.Windows
         }
 
         // The picture of the light theme beside the one of AggioCad Dark: <Page>-window-light.png.
-        static string Light(string png) => Path.Combine(Path.GetDirectoryName(png), Path.GetFileNameWithoutExtension(png) + "-light" + Path.GetExtension(png));
+        private static string Light(string png) => Path.Combine(Path.GetDirectoryName(png), Path.GetFileNameWithoutExtension(png) + "-light" + Path.GetExtension(png));
 
         // The margin of the window kept around a section:
-        const double SectionPad = 12;
+        private const double SectionPad = 12;
 
-        static void Shot(string xaml, string sample, string png, bool dark, string section, int rows = 0)
+        private static void Shot(string xaml, string sample, string png, bool dark, string section, int rows = 0)
         {
             var s = new Session { Dark = dark };
             Read(s, sample);
@@ -300,14 +323,18 @@ namespace AggioCad.Windows
             var w = view.Window;
             s.Values[Session.DocsKey(Win.GetDocs(w))] = "https://aggio-labs.github.io/AggioCad.docs/";
             view.Fill();
+
             // a section of a window of pages (Pages.cs) drawn on its page:
             if (section != "" && view.Pages != null && Part(w, section.Split('+')[0].Trim()) is FrameworkElement onPage)
                 view.Pages.ShowOf(onPage);
+
             // a section of a window of pages drawn whole: the page that scrolls (agl:Win.Grow) as high as what it holds,
             // so a section lower than the height of the window is not cut:
             if (section != "" && view.Pages != null)
+            {
                 foreach (var sv in Logical<ScrollViewer>(w).Where(v => Win.GetGrow(v) == "1"))
                     sv.Height = double.NaN;
+            }
 
             // The content of the window, without its title bar nor a frame, with the resources and
             // the text settings of the window (its styles, its theme):
@@ -329,6 +356,7 @@ namespace AggioCad.Windows
             frame.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             frame.Arrange(new Rect(frame.DesiredSize));
             frame.UpdateLayout();
+
             // the bindings and the templates done:
             Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
             frame.UpdateLayout();
@@ -344,11 +372,13 @@ namespace AggioCad.Windows
                         var first = list.ItemContainerGenerator.ContainerFromIndex(0) as FrameworkElement;
                         if (first == null || first.ActualHeight <= 0) continue;
                         double top = first.TransformToAncestor(list).Transform(new Point(0, 0)).Y;
-                        var height = top + rows * first.ActualHeight + Math.Max(top, 2);
+                        var height = top + (rows * first.ActualHeight) + Math.Max(top, 2);
                         if (height < list.ActualHeight) list.Height = height;
                     }
+
                     part.VerticalAlignment = VerticalAlignment.Top;
                 }
+
                 frame.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                 frame.Arrange(new Rect(frame.DesiredSize));
                 frame.UpdateLayout();
@@ -371,6 +401,7 @@ namespace AggioCad.Windows
                     var b = part.TransformToAncestor(frame).TransformBounds(new Rect(part.RenderSize));
                     r = r == null ? b : Rect.Union(r.Value, b);
                 }
+
                 // the section alone, set on the background of the window: a margin taken from the
                 // window would show the edges of the sections beside it.
                 var cut = r.Value;
@@ -382,13 +413,15 @@ namespace AggioCad.Windows
                 var dv = new DrawingVisual();
                 using (var dc = dv.RenderOpen())
                 {
-                    dc.DrawRectangle(frame.Background, null, new Rect(0, 0, (cw + 2 * pad) / scale, (ch + 2 * pad) / scale));
+                    dc.DrawRectangle(frame.Background, null, new Rect(0, 0, (cw + (2 * pad)) / scale, (ch + (2 * pad)) / scale));
                     dc.DrawImage(crop, new Rect(pad / scale, pad / scale, cw / scale, ch / scale));
                 }
-                var shot = new RenderTargetBitmap(cw + 2 * pad, ch + 2 * pad, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+
+                var shot = new RenderTargetBitmap(cw + (2 * pad), ch + (2 * pad), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
                 shot.Render(dv);
                 picture = shot;
             }
+
             Directory.CreateDirectory(Path.GetDirectoryName(png));
             var enc = new PngBitmapEncoder();
             enc.Frames.Add(BitmapFrame.Create(picture));

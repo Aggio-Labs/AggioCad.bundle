@@ -50,7 +50,10 @@ namespace AggioCad.DisplayColors.Core
     public sealed class Paint
     {
         public int Aci;
-        public byte R, G, B;
+        public byte R;
+        public byte G;
+        public byte B;
+
         public bool True => Aci == 0;
 
         public static readonly Paint White = new Paint { Aci = 7 };
@@ -72,6 +75,7 @@ namespace AggioCad.DisplayColors.Core
                     if (!int.TryParse(f[i].Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out c[i]) || c[i] > 255) return null;
                 return new Paint { R = (byte)c[0], G = (byte)c[1], B = (byte)c[2] };
             }
+
             if (int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int aci) && aci >= 1 && aci <= 255)
                 return new Paint { Aci = aci };
             return null;
@@ -122,7 +126,8 @@ namespace AggioCad.DisplayColors.Core
             return string.Equals(bar >= 0 ? layer.Substring(bar + 1) : layer, "Defpoints", StringComparison.OrdinalIgnoreCase);
         }
 
-        public const string Other = "*", Unphased = "-";
+        public const string Other = "*";
+        public const string Unphased = "-";
 
         // The mode of a value of DynalispDisplayColors, ByLayer for an empty or unknown one.
         public static Mode Parse(string s)
@@ -149,9 +154,9 @@ namespace AggioCad.DisplayColors.Core
             return (dd.ToUpperInvariant(), mj, st.ToUpperInvariant());
         }
 
-        static bool IsLetters(string s)
+        private static bool IsLetters(string s)
         {
-            foreach (char c in s) if (!(c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z')) return false;
+            foreach (char c in s) if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'))) return false;
             return true;
         }
 
@@ -163,6 +168,7 @@ namespace AggioCad.DisplayColors.Core
                 case Mode.ByLayer:
                 case Mode.PlotStyle: return null;     // by object, not by layer (Plotted)
             }
+
             var rows = table?.Of(mode);
             if (rows == null) return null;
             var f = Fields(layer);
@@ -182,6 +188,7 @@ namespace AggioCad.DisplayColors.Core
                     if (rows.TryGetValue(st.Length == 0 ? Unphased : st, out p)) return p;
                     break;
             }
+
             return rows.TryGetValue(Other, out p) ? p : null;
         }
 
@@ -194,14 +201,15 @@ namespace AggioCad.DisplayColors.Core
         {
             int c = pen ?? (aci7 ? 0 : rgb);
             int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
-            if (grayscale) r = g = b = (int)Math.Round(0.299 * r + 0.587 * g + 0.114 * b);
+            if (grayscale) r = g = b = (int)Math.Round((0.299 * r) + (0.587 * g) + (0.114 * b));
             if (screen < 100)
             {
                 int k = Math.Max(0, screen);
-                r = 255 - (255 - r) * k / 100;
-                g = 255 - (255 - g) * k / 100;
-                b = 255 - (255 - b) * k / 100;
+                r = 255 - ((255 - r) * k / 100);
+                g = 255 - ((255 - g) * k / 100);
+                b = 255 - ((255 - b) * k / 100);
             }
+
             if (r == 0 && g == 0 && b == 0) return Paint.White;
             return new Paint { R = (byte)r, G = (byte)g, B = (byte)b };
         }
@@ -210,7 +218,7 @@ namespace AggioCad.DisplayColors.Core
     // The colours of each mode, the rows of DisplayColors.csv (Mode,Code,Color).
     public sealed class ColorTable
     {
-        readonly Dictionary<Mode, Dictionary<string, Paint>> _rows = new Dictionary<Mode, Dictionary<string, Paint>>();
+        private readonly Dictionary<Mode, Dictionary<string, Paint>> _rows = new Dictionary<Mode, Dictionary<string, Paint>>();
 
         public Dictionary<string, Paint> Of(Mode m) => _rows.TryGetValue(m, out var r) ? r : null;
 
@@ -242,6 +250,7 @@ namespace AggioCad.DisplayColors.Core
                     t._rows[mode] = rows = new Dictionary<string, Paint>(StringComparer.OrdinalIgnoreCase);
                 if (!rows.ContainsKey(code)) rows[code] = Paint.Parse(Cell(row, cl));
             }
+
             return t;
         }
 
@@ -261,20 +270,27 @@ namespace AggioCad.DisplayColors.Core
             catch (UnauthorizedAccessException) { return new ColorTable(); }
         }
 
-        static string Cell(List<string> row, int i) => i < row.Count ? row[i].Trim().Trim('"').Trim() : "";
+        private static string Cell(List<string> row, int i) => i < row.Count ? row[i].Trim().Trim('"').Trim() : "";
 
         // A line of CSV divided by sep, the quotes of a cell kept out ("a,b" is one cell).
-        static List<string> Split(string line, char sep)
+        private static List<string> Split(string line, char sep)
         {
             var res = new List<string>();
             var cur = new StringBuilder();
             bool q = false;
             foreach (char c in line)
             {
-                if (c == '"') q = !q;
+                if (c == '"')
+                {
+                    q = !q;
+                }
                 else if (c == sep && !q) { res.Add(cur.ToString()); cur.Clear(); }
-                else cur.Append(c);
+                else
+                {
+                    cur.Append(c);
+                }
             }
+
             res.Add(cur.ToString());
             return res;
         }

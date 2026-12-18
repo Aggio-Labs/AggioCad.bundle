@@ -108,6 +108,7 @@ namespace AggioCad.Ribbon
         private static int _ms;
         private static string _fail;
         private static int _tabFixed;
+
         /// <summary>
         /// The colour themes of AutoCAD in C++, read only, for (Agl:RibbonSkin "Hosted" "Colors"):
         /// CAcColorTheme of AdUi (from which the native themes and their controls take their
@@ -547,7 +548,7 @@ namespace AggioCad.Ribbon
             TabShapes.Clear();
             TabMapped.Clear();
             _tabFixed = 0;
-            foreach (var ic in Lists)((INotifyCollectionChanged)ic.Items).CollectionChanged -= OnList;
+            foreach (var ic in Lists) ((INotifyCollectionChanged)ic.Items).CollectionChanged -= OnList;
             Lists.Clear();
         }
 
@@ -775,10 +776,13 @@ namespace AggioCad.Ribbon
         /// ---- the windows on the screen ----
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
-        private struct RECT { public int Left;
+        private struct RECT
+        {
+            public int Left;
 public int Top;
 public int Right;
-public int Bottom; }
+public int Bottom;
+        }
 
         [StructLayout(LayoutKind.Sequential)]
         private struct BITMAPINFO

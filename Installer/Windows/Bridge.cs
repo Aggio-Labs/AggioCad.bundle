@@ -95,6 +95,7 @@ namespace AggioCad.Windows
 
             // The reactors of AggioCad (Auto layer keys, Auto-phase, Auto draw order, Settings sync) (Reactors.cs):
             Reactors.Init();
+
             // The Display wheel and its shortcut, while it is on (Wheel.cs):
             Wheel.Init();
             PlotStyleCheck.Init();
