@@ -245,18 +245,58 @@
   )
 )
 
-;;; Get AutoCAD ready for the tests: the Resources folder of the bundle on the support path
-;;; (AggioCad.mnl finds itself from AGLB.txt there), AggioCad.Core.dll loaded when
-;;; *bench:core* says so, and INFO lines on what the tests run in.
-;;; Returns nil. Effects: the support path of the isolated profile, AutoCAD (NETLOAD),
-;;; *bench:com*, the file *bench:out*.
-(defun Bench:Setup (/ res acad)
-  (setq *bench:com* (Bench:ComOn-p)
-        res         (Bench:Path "Contents\\Resources")
-        acad        (cond ((getenv "ACAD")) (""))
+;;; The folders of a support path, in their order.
+;;; str - the support path, folders divided by ";"
+;;; Returns the folders, the empty ones left out.
+(defun Bench:Split (str / pos lst)
+  (while (setq pos (vl-string-search ";" str))
+    (setq lst (cons (substr str 1 pos) lst)
+          str (substr str (+ 2 pos))
+    )
   )
-  (if (not (vl-string-search (strcase res) (strcase acad)))
-    (setenv "ACAD" (strcat acad (if (= "" acad) "" ";") res))
+  (vl-remove "" (reverse (cons str lst)))
+)
+
+;;; T when the folder dir of the support path belongs to another AggioCad than the bundle
+;;; tested: the one installed in ApplicationPlugins, which the autoloader of AutoCAD may add
+;;; to the support path of the Core Console too, or any folder that has its own AGLB.txt.
+;;; dir - the folder
+;;; Returns T or nil.
+(defun Bench:Foreign-p (dir / up)
+  (setq up (strcase dir))
+  (and (not (vl-string-search (strcase *bench:root*) up))
+       (or (vl-string-search "\\AGGIOCAD.BUNDLE" up)
+           (vl-string-search "\\DYNALISP.BUNDLE" up)
+           (findfile (strcat dir "\\AGLB.txt"))
+       )
+  )
+)
+
+;;; Get AutoCAD ready for the tests: the Resources folder of the bundle first on the support
+;;; path (AggioCad.mnl finds itself from AGLB.txt there), without the folders of another
+;;; AggioCad (Bench:Foreign-p), AggioCad.Core.dll loaded when *bench:core* says so, and INFO
+;;; lines on what the tests run in. When AGLB.txt is still found elsewhere, *bench:stop*
+;;; says so: the startup would use, and write in, that other AggioCad.
+;;; Returns nil. Effects: the support path of the isolated profile, AutoCAD (NETLOAD),
+;;; *bench:com*, *bench:stop*, the file *bench:out*.
+(defun Bench:Setup (/ res dirs gone beacon)
+  (setq *bench:com*  (Bench:ComOn-p)
+        *bench:stop* nil
+        res          (Bench:Path "Contents\\Resources")
+        dirs         (Bench:Split (cond ((getenv "ACAD")) ("")))
+        gone         (vl-remove-if-not 'Bench:Foreign-p dirs)
+        dirs         (vl-remove-if '(lambda (d) (or (member d gone) (= (strcase d) (strcase res)))) dirs)
+  )
+  (setenv "ACAD" (apply 'strcat (cons res (mapcar '(lambda (d) (strcat ";" d)) dirs))))
+  (foreach d gone
+    (Bench:Info "Support path, left out" d)
+  )
+  (setq beacon (findfile "AGLB.txt"))
+  (if (/= (strcase (cond (beacon) (""))) (strcase (strcat res "\\AGLB.txt")))
+    (setq *bench:stop* (strcat "AGLB.txt found at " (cond (beacon) ("no place"))
+                               ", not in the bundle tested: the tests are not run"
+                       )
+    )
   )
   (Bench:Info "AutoCAD" (strcat (getvar "ACADVER") " " (getvar "PRODUCT") " (" (getvar "PROGRAM") ")"))
   (Bench:Info "Bundle" *bench:root*)
@@ -298,11 +338,13 @@
 ;;; Returns nothing (princ). Effects: those of the tests, the file *bench:out*.
 (defun Bench:Main (/ res pat)
   ;;  A setup that stops is noted, and the tests still run (those that need what it did not
-  ;;  do fail or skip themselves):
+  ;;  do fail or skip themselves), but never with another AggioCad found first (*bench:stop*):
   (if (vl-catch-all-error-p (setq res (vl-catch-all-apply 'Bench:Setup nil)))
     (Bench:Write (list "ERROR" "Bench" "Setup" 0 (vl-catch-all-error-message res)))
   )
-  (setq res (vl-catch-all-apply
+  (setq res (if *bench:stop*
+              (Bench:Write (list "ERROR" "Bench" "Setup" 0 *bench:stop*))
+              (vl-catch-all-apply
               '(lambda ()
                  (Bench:LoadTests)
                  (setq pat (strcase (cond (*bench:filter*) ("*"))))
@@ -313,6 +355,7 @@
                  )
                )
               nil
+              )
             )
   )
   (if (vl-catch-all-error-p res)

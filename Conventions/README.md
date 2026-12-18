@@ -844,7 +844,9 @@ seeing it first.*
   `Bench:Test` and checking with `Bench:Equal` and `Bench:True`
   (`Installer\Console\Bench.lsp` says how). A test writes only in the folder of
   the run (`*bench:work*`, in `%TEMP%\AggioCad\Bench`), never in `User` or the
-  bundle.
+  bundle. The AggioCad installed in `ApplicationPlugins` is left out of the
+  support path (the autoloader adds it to the Core Console too); when its
+  `AGLB.txt` is still found first, no test runs.
 - The Core Console has no window and **no ActiveX** (`vla-`, `vlax-`:
   `vlax-get-acad-object` gives nil there): a test stopped by ActiveX is
   skipped there, and the startup sets nothing of ActiveX but goes on

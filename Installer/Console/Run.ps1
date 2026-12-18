@@ -164,7 +164,10 @@ Set-Content -LiteralPath $results -Value '' -NoNewline
 
 # The script: no blank line (Enter would repeat the last command); the drawing is changed
 # last, so that QUIT always asks to discard it and _Y answers. SECURELOAD is 0 in the
-# isolated profile only: the bundle is not one of its trusted locations.
+# isolated profile only: the bundle is not one of its trusted locations. APPAUTOLOAD 0, kept
+# by the isolated profile, stops the autoloader from adding the AggioCad installed in
+# ApplicationPlugins in the next runs (Bench.lsp also leaves its folders out of the support
+# path, and runs no test when its AGLB.txt is still found first).
 $core = if ($NoCore) { 'nil' } else { 'T' }
 $values = @(
     (ConvertTo-LispString $bundle)
@@ -178,6 +181,7 @@ $lines = @(
     '(setvar "CMDECHO" 0)'
     '(setvar "FILEDIA" 0)'
     '(setvar "SECURELOAD" 0)'
+    '(setvar "APPAUTOLOAD" 0)'
     $globals
     ('(load {0})' -f (ConvertTo-LispString (Join-Path $PSScriptRoot 'Bench.lsp')))
     '(Bench:Main)'
@@ -194,8 +198,9 @@ Write-Host "AggioCad test bench: $exe"
 Write-Host "Bundle: $bundle"
 $started = Get-Date
 # One string: Windows PowerShell and PowerShell 7 join an array of arguments differently.
+# In the folder of the run: AutoCAD writes its ErrorReports folder in the current folder.
 $process = Start-Process -FilePath $exe -ArgumentList ($arguments -join ' ') -NoNewWindow -PassThru `
-    -RedirectStandardOutput $log -RedirectStandardError $errLog -RedirectStandardInput $empty
+    -WorkingDirectory $work -RedirectStandardOutput $log -RedirectStandardError $errLog -RedirectStandardInput $empty
 $null = $process.Handle
 $timedOut = -not $process.WaitForExit($TimeoutSec * 1000)
 if ($timedOut) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue }
