@@ -20,6 +20,10 @@ commits.
 
 ## Next
 
+### #133 Name Agl-Settings in the startup message
+
+- The startup line said `Dyl-Settings`, the former name of `Agl-Settings`
+
 ### #131 Fix the startup when the aliases have a user copy
 
 - `Agl:AliasRead` called `rassoc`, not in AutoLISP: with a user copy of

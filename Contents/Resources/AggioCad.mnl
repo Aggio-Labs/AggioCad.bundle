@@ -4948,7 +4948,7 @@
                    (itoa (cond (*agl:cmdcount*) (0)))
                    " commands/"
                    (itoa (cond (*agl:aliascount*) (0)))
-                   " aliases)\nDyl-Settings to change the settings, Agl-Info for help."
+                   " aliases)\nAgl-Settings to change the settings, Agl-Info for help."
            )
     )
     (foreach n (reverse *agl:note*) (princ (strcat "\n" n)))
