@@ -58,8 +58,8 @@
 ;;;   - As in GROUPALL, grouping never changes the entities themselves.
 ;;;-----------------------------------------------------------------------
 
-;; Union-find "find" with path compression. parent is a vlax-vbLong
-;; safearray where parent[i] initially = i.
+;;; Union-find "find" with path compression. parent is a vlax-vbLong
+;;; safearray where parent[i] initially = i.
 (defun GC:Find (parent i / p r)
   (setq p (vlax-safearray-get-element parent i))
   (if (= p i)
@@ -72,18 +72,18 @@
   )
 )
 
-;; Union-find "union" by simply attaching one root under the other.
+;;; Union-find "union" by simply attaching one root under the other.
 (defun GC:Union (parent a b / ra rb)
   (setq ra (GC:Find parent a))
   (setq rb (GC:Find parent b))
   (if (/= ra rb) (vlax-safearray-put-element parent ra rb))
 )
 
-;; GetBoundingBox sometimes hands back the min/max points as a raw
-;; safearray and sometimes as a variant wrapping a safearray, depending
-;; on entity type/CAD version. vlax-variant-p isn't available on all
-;; platforms, so just try the direct conversion first and only unwrap
-;; via vlax-variant-value if that fails.
+;;; GetBoundingBox sometimes hands back the min/max points as a raw
+;;; safearray and sometimes as a variant wrapping a safearray, depending
+;;; on entity type/CAD version. vlax-variant-p isn't available on all
+;;; platforms, so just try the direct conversion first and only unwrap
+;;; via vlax-variant-value if that fails.
 (defun GC:SafearrayToList (v / lst)
   (setq lst (vl-catch-all-apply 'vlax-safearray->list (list v)))
   (if (vl-catch-all-error-p lst)
@@ -92,9 +92,9 @@
   )
 )
 
-;; Edge-to-edge gap (>= 0) between the bounding boxes of entities i and
-;; j, both packed into the bbx safearray as 4 doubles each:
-;; [minx miny maxx maxy].
+;;; Edge-to-edge gap (>= 0) between the bounding boxes of entities i and
+;;; j, both packed into the bbx safearray as 4 doubles each:
+;;; [minx miny maxx maxy].
 (defun GC:BBoxGap (bbx i j / i0 j0 minxi minyi maxxi maxyi minxj minyj maxxj maxyj dx dy)
   (setq i0 (* i 4)
         j0 (* j 4)
@@ -112,9 +112,8 @@
   (sqrt (+ (* dx dx) (* dy dy)))
 )
 
-;; Group Cluster
-;; Splits the objects of a window or selection into several groups based on their proximity.
-
+;;; Group Cluster
+;;; Splits the objects of a window or selection into several groups based on their proximity.
 (defun c:Dyl-GroupCluster (/ doc groups p1 p2 ss n objarr bbx parent skipped i j ent obj bb minpt maxpt minlst maxlst thresh
                        clusters root pair arr gcount memberobjs newgrp res cl singles
                       )

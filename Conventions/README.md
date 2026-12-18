@@ -639,6 +639,14 @@ plugin.
   `ruff check` and `ruff format --check` with `.github\linters\ruff.toml`;
   name `.vscode\lmsnippets.py` on the command line, since Ruff skips a hidden
   folder. Each script describes itself in its docstring, which `--help` shows.
+- The AutoLISP of the host and of the Dynalisp module passes
+  `Installer\Check\Lisp.py`: the `;;` header of each file, a `;;;` block right
+  above each `defun` (a helper defined inside a function too), the parentheses,
+  the commands called by their international name, and no variable set without
+  being declared but those of `Installer\Check\Lisp.txt` (a local of a caller,
+  set on purpose; the names with a prefix are listed apart, not reviewed yet).
+  A function that is not a command is named `Prefix:Name` (`Agl:LayTransfer`),
+  so a name with a dash is always a command.
 - VS Code (`.vscode`) recommends the extensions of these conventions, sets the
   formatter of AutoLISP as the AutoLISP convention says, and points Ruff,
   Stylelint and PSScriptAnalyzer to `.github\linters`.

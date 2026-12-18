@@ -21,11 +21,12 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Shrinkwrap
-;; Draws closed polylines around the outside of the selected objects (replaces AECLINEWORKSHRINKWRAP).
-
+;;; Shrinkwrap
+;;; Draws closed polylines around the outside of the selected objects (replaces AECLINEWORKSHRINKWRAP).
 (defun c:Agl-Shrinkwrap (/ *error* doc ss out gap g)
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
+
+  ;;;  Escape or an error: the undo mark closed, the message said unless the user cancelled.
   (defun *error* (msg)
     (vla-EndUndoMark doc)
     (if (not (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*QUIT*,*EXIT*"))

@@ -28,9 +28,8 @@
 ;; Resources\Remote\Agl-FilePrefs.lsp, its paths are in Res\FilePrefs.csv.
 
 
-;; Set File Preferences
-;; Prompts for the file preferences and sets the AggioCad profile from them.
-
+;;; Set File Preferences
+;;; Prompts for the file preferences and sets the AggioCad profile from them.
 (defun c:Agl-SetFilePrefs (/ kws cur res)
   (foreach p *fp:prefs*
     (setq kws (mapcar 'car (caddr p))

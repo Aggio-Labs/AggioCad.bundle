@@ -23,16 +23,15 @@
 ;; Usage: Load the file, then type EXPORTLAYERS at the command prompt
 ;; ============================================================
 
-;; Export Layers To CSV
-;; Exports every layer of the drawing with its properties to a CSV file in the Downloads folder.
-
+;;; Export Layers To CSV
+;;; Exports every layer of the drawing with its properties to a CSV file in the Downloads folder.
 (defun C:Dyl-LayerExportToCsv (/ *error* doc layers layer-obj i layer-name layer-color layer-lw layer-lt layer-plot
                            layer-trans layer-desc layer-on layer-freeze layer-vpfreeze layer-list row csv-path
                            file-handle lw-val lw-str color-val color-str trans-val trans-str plot-val plot-str on-val
                            on-str freeze-val freeze-str vpfreeze-val vpfreeze-str username downloads-path
                           )
 
-  ;; ---- Error handler ----
+  ;;; Error handler
   (defun *error* (msg)
     (if file-handle (close file-handle))
     (if (and msg (not (wcmatch (strcase msg) "*CANCEL*,*EXIT*")))
@@ -41,7 +40,7 @@
     (princ)
   )
 
-  ;; ---- Helper: convert AutoCAD lineweight integer to readable string ----
+  ;;; Helper: convert AutoCAD lineweight integer to readable string
   (defun lw->string (lw)
     (cond
       ((= lw -3) "Default")
@@ -75,7 +74,7 @@
     )
   )
 
-  ;; ---- Helper: convert ACI color index to readable string ----
+  ;;; Helper: convert ACI color index to readable string
   (defun color->string (col)
     (cond
       ((= col 0) "ByBlock")
@@ -91,7 +90,7 @@
     )
   )
 
-  ;; ---- Helper: escape a string for CSV (wrap in quotes if needed) ----
+  ;;; Helper: escape a string for CSV (wrap in quotes if needed)
   (defun csv-escape (s)
     (if
       (or (vl-string-search "," s)

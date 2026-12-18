@@ -14,9 +14,8 @@
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-;; Line To Polyline
-;; Converts each selected line into a polyline, optionally joining the touching ones.
-
+;;; Line To Polyline
+;;; Converts each selected line into a polyline, optionally joining the touching ones.
 (defun c:Dyl-LineToPolyline (/ ss i e join pl)
   (initget "Yes No")
   (setq join (getkword "\nJoin touching polylines? [Yes/No] <No>: "))

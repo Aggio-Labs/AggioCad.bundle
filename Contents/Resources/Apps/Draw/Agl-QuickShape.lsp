@@ -45,14 +45,14 @@
    )
 )
 
-;;  Item nam of a collection, nil when missing:
+;;;  Item nam of a collection, nil when missing:
 (defun Agl:QuickShapeItem (coll nam / x)
   (if (not (vl-catch-all-error-p (setq x (vl-catch-all-apply 'vla-item (list coll nam))))) x)
 )
 
-;;  Database of the drawing path: (document nil) when it is open in AutoCAD, else
-;;  (ObjectDBX-document T) to release once used (nil if it cannot be read). Without path:
-;;  a new empty ObjectDBX document:
+;;;  Database of the drawing path: (document nil) when it is open in AutoCAD, else
+;;;  (ObjectDBX-document T) to release once used (nil if it cannot be read). Without path:
+;;;  a new empty ObjectDBX document:
 (defun Agl:QuickShapeDb (path / acad doc)
   (setq acad (vlax-get-acad-object))
   (if path
@@ -78,20 +78,20 @@
   )
 )
 
-;;  Release a database of Agl:QuickShapeDb:
+;;;  Release a database of Agl:QuickShapeDb:
 (defun Agl:QuickShapeRelease (db)
   (if (cadr db) (vlax-release-object (car db)))
 )
 
-;;  Folder of the libraries to read: the user copy when there is one, else the default
-;;  folder (see Agl:UserDir in AggioCad.mnl):
+;;;  Folder of the libraries to read: the user copy when there is one, else the default
+;;;  folder (see Agl:UserDir in AggioCad.mnl):
 (defun Agl:QuickShapeDir () (Agl:UserDir *qs:folder*))
 
-;;  Folder where the libraries are saved: the user copy, made from the default libraries
-;;  the first time:
+;;;  Folder where the libraries are saved: the user copy, made from the default libraries
+;;;  the first time:
 (defun Agl:QuickShapeDirW () (Agl:UserDirW *qs:folder*))
 
-;;  Make the starter library Shapes.dwg (see *qs:starter*):
+;;;  Make the starter library Shapes.dwg (see *qs:starter*):
 (defun Agl:QuickShapeStarter (/ db blk dir)
   (setq dir (Agl:QuickShapeDirW))
   (if (setq db (Agl:QuickShapeDb nil))
@@ -107,7 +107,7 @@
   )
 )
 
-;;  Library drawings (full paths). The starter library is made when there is none:
+;;;  Library drawings (full paths). The starter library is made when there is none:
 (defun Agl:QuickShapeLibs (/ lst)
   (if (not (setq lst (vl-directory-files (Agl:QuickShapeDir) "*.dwg" 1)))
     (progn
@@ -118,8 +118,8 @@
   (mapcar '(lambda (f) (strcat (Agl:QuickShapeDir) "\\" f)) (acad_strlsort lst))
 )
 
-;;  Blocks of the library path, sorted. The blocks of a library read with ObjectDBX are kept
-;;  in *qs:cache* until the file changes, so the libraries are only read again when edited:
+;;;  Blocks of the library path, sorted. The blocks of a library read with ObjectDBX are kept
+;;;  in *qs:cache* until the file changes, so the libraries are only read again when edited:
 (defun Agl:QuickShapeBlocks (path / time hit db lst)
   (setq time (vl-file-systime path)
         hit  (assoc (strcase path) *qs:cache*)
@@ -151,8 +151,8 @@
   )
 )
 
-;;  The points of the segment p -> q of a polyline (2D), its end left out: p alone when it is
-;;  straight, else 8 points of its arc of bulge b (the tangent of a quarter of its angle):
+;;;  The points of the segment p -> q of a polyline (2D), its end left out: p alone when it is
+;;;  straight, else 8 points of its arc of bulge b (the tangent of a quarter of its angle):
 (defun Agl:QuickShapeArcPts (p q b / th r c a0 k res)
   (if (< (abs b) 1e-9)
     (list p)
@@ -173,9 +173,9 @@
   )
 )
 
-;;  The closed outline of the object o of a block (a polyline, a circle, an ellipse or a
-;;  spline that is closed) as a list of 2D points, for the preview of its shape; nil for
-;;  another object (a line, an open polyline: linework, not hatched):
+;;;  The closed outline of the object o of a block (a polyline, a circle, an ellipse or a
+;;;  spline that is closed) as a list of 2D points, for the preview of its shape; nil for
+;;;  another object (a line, an open polyline: linework, not hatched):
 (defun Agl:QuickShapeLoop (o / typ c n i res cen rad s e)
   (setq typ (vla-get-ObjectName o))
   (cond
@@ -238,10 +238,10 @@
   )
 )
 
-;;  The closed outlines of the blocks of the library path, for the previews of the Gallery:
-;;  ((BLOCK loop ...) ...), a loop a list of 2D points of the block (see Agl:QuickShapeLoop).
-;;  Kept in *qs:outlines* until the file changes, as the blocks in *qs:cache* (a library open
-;;  in AutoCAD is read each time):
+;;;  The closed outlines of the blocks of the library path, for the previews of the Gallery:
+;;;  ((BLOCK loop ...) ...), a loop a list of 2D points of the block (see Agl:QuickShapeLoop).
+;;;  Kept in *qs:outlines* until the file changes, as the blocks in *qs:cache* (a library open
+;;;  in AutoCAD is read each time):
 (defun Agl:QuickShapeLibOutlines (path / time hit db lst loops l)
   (setq time (vl-file-systime path)
         hit  (assoc (strcase path) *qs:outlines*)
@@ -279,10 +279,10 @@
   )
 )
 
-;;  The closed outlines of the shape ref ("<Library>|<Block>") as the part of the spec of a
-;;  tile that draws them (G, see Installer\Windows\Engine\Hatch.cs: its points x,y divided
-;;  by spaces, its loops by ";", then "*"), "" when it has none (the tile then shows the hatch
-;;  alone):
+;;;  The closed outlines of the shape ref ("<Library>|<Block>") as the part of the spec of a
+;;;  tile that draws them (G, see Installer\Windows\Engine\Hatch.cs: its points x,y divided
+;;;  by spaces, its loops by ";", then "*"), "" when it has none (the tile then shows the hatch
+;;;  alone):
 (defun Agl:QuickShapeGeomSpec (ref / sp loops)
   (setq sp    (Agl:QuickShapeSplit ref)
         loops (cdr (assoc (strcase (cadr sp)) (Agl:QuickShapeLibOutlines (car sp))))
@@ -303,7 +303,7 @@
   )
 )
 
-;;  Every shape of the libraries: ("<Library>|<Block>" ...):
+;;;  Every shape of the libraries: ("<Library>|<Block>" ...):
 (defun Agl:QuickShapeList (/ lst)
   (foreach lib (Agl:QuickShapeLibs)
     (foreach b (Agl:QuickShapeBlocks lib)
@@ -313,7 +313,7 @@
   (reverse lst)
 )
 
-;;  Shape "<Library>|<Block>" -> (library-path block):
+;;;  Shape "<Library>|<Block>" -> (library-path block):
 (defun Agl:QuickShapeSplit (ref / i)
   (if (setq i (vl-string-search "|" ref))
     (list (strcat (Agl:QuickShapeDir) "\\" (substr ref 1 i) ".dwg") (substr ref (+ 2 i)))
@@ -321,16 +321,16 @@
   )
 )
 
-;;  Delete the temporary block of the shape from the current drawing (when it is not used):
+;;;  Delete the temporary block of the shape from the current drawing (when it is not used):
 (defun Agl:QuickShapePurge (/ blk)
   (if (setq blk (Agl:QuickShapeItem (vla-get-Blocks (vla-get-ActiveDocument (vlax-get-acad-object))) *qs:tmp*))
     (vl-catch-all-apply 'vla-Delete (list blk))
   )
 )
 
-;;  Copy the shape ref into the current drawing as the temporary block *qs:tmp* (its
-;;  definition is renamed in an empty ObjectDBX document on the way, so the library is never
-;;  changed and a block of the drawing with the same name is never used). Returns T on success:
+;;;  Copy the shape ref into the current drawing as the temporary block *qs:tmp* (its
+;;;  definition is renamed in an empty ObjectDBX document on the way, so the library is never
+;;;  changed and a block of the drawing with the same name is never used). Returns T on success:
 (defun Agl:QuickShapeDefine (ref / pr src tmp def ok)
   (setq pr (Agl:QuickShapeSplit ref))
   (Agl:QuickShapePurge)
@@ -358,7 +358,7 @@
   ok
 )
 
-;;  Ask the name of a new shape: a valid block name (Enter: nil):
+;;;  Ask the name of a new shape: a valid block name (Enter: nil):
 (defun Agl:QuickShapeAskName (/ nam)
   (while
     (and (/= "" (setq nam (vl-string-trim " " (getstring t "\nName of the shape <cancel>: "))))
@@ -369,10 +369,10 @@
   (if (/= "" nam) nam)
 )
 
-;;  Add the objects selected as a new shape (block) of the library path, with a base point and a
-;;  name asked on the command line. A shape of the same name is replaced after confirmation.
-;;  The library is saved (with ObjectDBX, or as an open drawing) in the user copy of the
-;;  libraries folder, made the first time. Returns the new shape ref:
+;;;  Add the objects selected as a new shape (block) of the library path, with a base point and a
+;;;  name asked on the command line. A shape of the same name is replaced after confirmation.
+;;;  The library is saved (with ObjectDBX, or as an open drawing) in the user copy of the
+;;;  libraries folder, made the first time. Returns the new shape ref:
 (defun Agl:QuickShapeAdd (path / ss bp nam db blk objs old i res)
   (setq path (strcat (Agl:QuickShapeDirW) "\\" (vl-filename-base path) ".dwg"))
   (princ (strcat "\nAdd a shape to " (vl-filename-base path) ".dwg - select its objects:"))
@@ -417,7 +417,7 @@
   res
 )
 
-;;  Open the library path in AutoCAD (or switch to it when it is open), to edit its shapes:
+;;;  Open the library path in AutoCAD (or switch to it when it is open), to edit its shapes:
 (defun Agl:QuickShapeOpen (path / db)
   (if (setq db (Agl:QuickShapeDb path))
     (if (cadr db)
@@ -435,7 +435,7 @@
 
 ;;-------------------------=={ Draw }==------------------------;;
 
-;;  T when the entity e is a reference of the temporary block of the shape:
+;;;  T when the entity e is a reference of the temporary block of the shape:
 (defun Agl:QuickShapeRef-p (e)
   (and e
        (= "INSERT" (cdr (assoc 0 (entget e))))
@@ -443,11 +443,13 @@
   )
 )
 
-;;  Insert the shape of the preset rec until Enter / Esc: each one is dragged into place (point,
-;;  then rotation), exploded, and its objects are hatched with the material mat (see
-;;  Remote>>Agl:MaterialHatch: the closed curves are hatched, the other objects are linework):
+;;;  Insert the shape of the preset rec until Enter / Esc: each one is dragged into place (point,
+;;;  then rotation), exploded, and its objects are hatched with the material mat (see
+;;;  Remote>>Agl:MaterialHatch: the closed curves are hatched, the other objects are linework):
 (defun Agl:QuickShape (rec mat / *error* doc lyr scl prev ref obj n lk:ask lk:asked)
 
+  ;;;  Escape or an error: the current layer given back, the shape purged, the undo mark closed,
+  ;;;  the message said unless the user cancelled.
   (defun *error* (msg)
     (if lyr (setvar "CLAYER" lyr))
     (Agl:QuickShapePurge)
@@ -499,10 +501,10 @@
   (princ)
 )
 
-;;  Draw a preset: its material gives the hatch (the hatch preset of its view, Cut or
-;;  Surface), the preset its border (put in the border columns of the material, always a
-;;  border). Its hatches carry their material, the tool and the preset (mt:tag, see
-;;  Remote>>Agl:MaterialTagSet):
+;;;  Draw a preset: its material gives the hatch (the hatch preset of its view, Cut or
+;;;  Surface), the preset its border (put in the border columns of the material, always a
+;;;  border). Its hatches carry their material, the tool and the preset (mt:tag, see
+;;;  Remote>>Agl:MaterialTagSet):
 (defun Agl:QuickShapeRun (rec / mat mt:tag)
   (if (setq mat (Remote>>Agl:MaterialGetAs (nth 3 rec) (nth *qs:view* rec)))
     (progn
@@ -520,13 +522,14 @@
   )
 )
 
-;;  The ids of the presets drawn last in this session, the last one first (12 at most), for
-;;  the Recent group and order of the Gallery (Agl-Gallery): kept on the blackboard,
-;;  so every drawing of the session shares them, never saved (as *qd:recent* of Quick Draw):
+;;;  The ids of the presets drawn last in this session, the last one first (12 at most), for
+;;;  the Recent group and order of the Gallery (Agl-Gallery): kept on the blackboard,
+;;;  so every drawing of the session shares them, never saved (as *qd:recent* of Quick Draw):
 (defun Agl:QuickShapeRecent ()
   (vl-bb-ref '*qs:recent*)
 )
 
+;;;  Put the shape id first in the recent shapes (*qs:recent*, on the blackboard), twelve at most.
 (defun Agl:QuickShapeRecentAdd (id / l u res)
   (setq u (strcase id)
         l (cons id (vl-remove-if '(lambda (x) (= u (strcase x))) (Agl:QuickShapeRecent)))
@@ -559,17 +562,17 @@
 ;;  The view of a preset (see Remote>>Agl:MaterialView):
 (setq *qs:view* 17)
 
-;;  The material mat with the border of the preset r (always a border):
+;;;  The material mat with the border of the preset r (always a border):
 (defun Agl:QuickShapeMat (mat r)
   (Remote>>Agl:MaterialBorderPut mat r *qs:border* nil)
 )
 
-;;  Values of a row of the presets file (its 18 columns): scale "1" when it is not a number
-;;  greater than 0, the border checked as that of a material (see Remote>>Agl:MaterialFix).
-;;  A row of a file without the border columns (no outline key) gets the border of its
-;;  material. Its group as in the groups (any case; a group not listed there is kept, see
-;;  Remote>>Agl:GroupCase). Its view Cut or Surface (an older file: Surface in the Elevation
-;;  group), its material and view after *mt:moved*:
+;;;  Values of a row of the presets file (its 18 columns): scale "1" when it is not a number
+;;;  greater than 0, the border checked as that of a material (see Remote>>Agl:MaterialFix).
+;;;  A row of a file without the border columns (no outline key) gets the border of its
+;;;  material. Its group as in the groups (any case; a group not listed there is kept, see
+;;;  Remote>>Agl:GroupCase). Its view Cut or Surface (an older file: Surface in the Elevation
+;;;  group), its material and view after *mt:moved*:
 (defun Agl:QuickShapeFix (row / m)
   (while (< (length row) 18) (setq row (append row (list ""))))
   (setq row (Remote>>Agl:ListSubst row 1 (Remote>>Agl:GroupCase (nth 1 row))))
@@ -586,8 +589,8 @@
   (Remote>>Agl:MaterialBorderOf row (Remote>>Agl:MaterialFix (Agl:QuickShapeMat *mt:new* row)) *qs:border* nil)
 )
 
-;;  A default preset (id group name material shape scale): the border of its default
-;;  material (its hatch preset in Res\HatchPresets.csv as shipped, see Remote>>Agl:MaterialDefs):
+;;;  A default preset (id group name material shape scale): the border of its default
+;;;  material (its hatch preset in Res\HatchPresets.csv as shipped, see Remote>>Agl:MaterialDefs):
 (defun Agl:QuickShapeDefault (row)
   (while (< (length row) 18) (setq row (append row (list ""))))
   (Agl:QuickShapeFix
@@ -608,32 +611,32 @@
 )
 (setq *qs:defaults* (mapcar 'Agl:QuickShapeDefault *qs:defrows*))
 
-;;  Read the presets file. Default presets missing from the file are added with their default values:
+;;;  Read the presets file. Default presets missing from the file are added with their default values:
 (defun Agl:QuickShapeRead ()
   (Remote>>Agl:PresetRead "QuickShape" *qs:defaults* 'Agl:QuickShapeFix)
 )
 
-;;  Return the preset id, with the values edited by the user:
+;;;  Return the preset id, with the values edited by the user:
 (defun Agl:QuickShapeGet (id)
   (Remote>>Agl:PresetGet "QuickShape" *qs:defaults* 'Agl:QuickShapeFix id)
 )
 
 ;;-------------------------=={ Window }==------------------------;;
 
-;;  Show the Quick Shape window (Res\Agl-QuickShape.xaml, a tab of the Manager). Shown by
-;;  AggioCad.Windows.dll, its presets made into rows, read back, checked and saved with the
-;;  aliases by AggioCad.Core.dll with no Lisp in between (Agl:ShapeWindow:
-;;  Installer\Windows\PresetTabs.cs, Installer\Core\Data\ShapeTab.cs, the same values as the
-;;  preset engine gave, checked by the witness files, section qstab). The Lisp gives it what
-;;  only the Lisp has (Agl:QuickShapeTabCtx): the layer keys, then, asked once when the window
-;;  opens (status -3, so a click of the Manager is answered at once), the units of the
-;;  patterns of the previews, the names an alias cannot take and the shapes of the libraries
-;;  (Agl:QuickShapeTabOnce); it tells which new aliases are commands of AutoCAD (status -4:
-;;  getcname, their names given) and runs the buttons that need it (Agl:QuickShapeTabCode), the
-;;  window then shown again on the presets being edited. Code 4 (Open library): the presets
-;;  saved, the library of the shape shown is opened. A materials file of DynALisp 1.1 is
-;;  split first (the Core reads the files written). Draw and Save write the presets file and
-;;  the aliases; returns the preset to draw on Draw (its row), nil on Save and Cancel:
+;;;  Show the Quick Shape window (Res\Agl-QuickShape.xaml, a tab of the Manager). Shown by
+;;;  AggioCad.Windows.dll, its presets made into rows, read back, checked and saved with the
+;;;  aliases by AggioCad.Core.dll with no Lisp in between (Agl:ShapeWindow:
+;;;  Installer\Windows\PresetTabs.cs, Installer\Core\Data\ShapeTab.cs, the same values as the
+;;;  preset engine gave, checked by the witness files, section qstab). The Lisp gives it what
+;;;  only the Lisp has (Agl:QuickShapeTabCtx): the layer keys, then, asked once when the window
+;;;  opens (status -3, so a click of the Manager is answered at once), the units of the
+;;;  patterns of the previews, the names an alias cannot take and the shapes of the libraries
+;;;  (Agl:QuickShapeTabOnce); it tells which new aliases are commands of AutoCAD (status -4:
+;;;  getcname, their names given) and runs the buttons that need it (Agl:QuickShapeTabCode), the
+;;;  window then shown again on the presets being edited. Code 4 (Open library): the presets
+;;;  saved, the library of the shape shown is opened. A materials file of DynALisp 1.1 is
+;;;  split first (the Core reads the files written). Draw and Save write the presets file and
+;;;  the aliases; returns the preset to draw on Draw (its row), nil on Save and Cancel:
 (defun Agl:QuickShapeDialog (/ file path tabs more res sta add once)
   (setq file "Agl-QuickShape.xaml"
         path (Agl:WinFile file)
@@ -687,11 +690,11 @@
   )
 )
 
-;;  What the Quick Shape window gets from the Lisp at each call (see
-;;  Installer\Windows\PresetTabs.cs), on the window file path, with the tabs of the Manager
-;;  (tabs T), and more (what Agl:QuickShapeTabOnce gives, what a button gives the window shown
-;;  again): the system variables, the default Show group, the layer keys, the tabs and the
-;;  Open Docs buttons:
+;;;  What the Quick Shape window gets from the Lisp at each call (see
+;;;  Installer\Windows\PresetTabs.cs), on the window file path, with the tabs of the Manager
+;;;  (tabs T), and more (what Agl:QuickShapeTabOnce gives, what a button gives the window shown
+;;;  again): the system variables, the default Show group, the layer keys, the tabs and the
+;;;  Open Docs buttons:
 (defun Agl:QuickShapeTabCtx (path tabs more)
   (append
     (list (cons "contents" *agl:contents)
@@ -716,9 +719,9 @@
   )
 )
 
-;;  What the window asks for when it opens (status -3): the units of the patterns of the
-;;  materials (their previews, Remote>>Agl:MaterialTabUnits), the names an alias cannot take
-;;  (Remote>>Agl:PresetCmdsTaken) and the shapes of the libraries (Agl:QuickShapeList):
+;;;  What the window asks for when it opens (status -3): the units of the patterns of the
+;;;  materials (their previews, Remote>>Agl:MaterialTabUnits), the names an alias cannot take
+;;;  (Remote>>Agl:PresetCmdsTaken) and the shapes of the libraries (Agl:QuickShapeList):
 (defun Agl:QuickShapeTabOnce ()
   (list (cons "pats" (mapcar 'Remote>>Agl:MaterialTabUnits (Agl:PresetTabPats *agl:contents (getvar "DIMZIN") "QuickShape")))
         (cons "taken" (Remote>>Agl:PresetCmdsTaken))
@@ -726,15 +729,15 @@
   )
 )
 
-;;  The codes of the buttons that need the Lisp (sta, the window answer res: its preset shown
-;;  r), run here; what the window shown again is given ((key . value) ...: the groups renamed,
-;;  the values given to the presets selected, the shapes read again):
-;;  8 the Preset Groups window; 9 the Materials window on the material of r, the material
-;;  selected on OK given to column 3; 3 Add shape from selection, the new shape added to the
-;;  library of the shape of r and given to column 4; *mt:borderkeypick* the Layer Keys window
-;;  on the layer key of the border, the key double-clicked there given to it; *mt:colorpick*
-;;  the color window of AutoCAD on the color of the border, the color picked given, its
-;;  checkbox checked:
+;;;  The codes of the buttons that need the Lisp (sta, the window answer res: its preset shown
+;;;  r), run here; what the window shown again is given ((key . value) ...: the groups renamed,
+;;;  the values given to the presets selected, the shapes read again):
+;;;  8 the Preset Groups window; 9 the Materials window on the material of r, the material
+;;;  selected on OK given to column 3; 3 Add shape from selection, the new shape added to the
+;;;  library of the shape of r and given to column 4; *mt:borderkeypick* the Layer Keys window
+;;;  on the layer key of the border, the key double-clicked there given to it; *mt:colorpick*
+;;;  the color window of AutoCAD on the color of the border, the color picked given, its
+;;;  checkbox checked:
 (defun Agl:QuickShapeTabCode (sta res / r ren v)
   (setq r (cdr (assoc "shown" (cdr res))))
   (cond
@@ -764,40 +767,33 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Quick Shape
-;; Opens a dialog to edit, create and draw the quick shape presets.
-
+;;; Quick Shape
+;;; Opens a dialog to edit, create and draw the quick shape presets.
 (defun c:Agl-QuickShape ()
   (Remote>>Agl:Manager "QuickShape")
   (princ)
 )
 
-;; Quick Shape Stud 2x4
-;; Inserts 2x4 studs in section, filled with the wood frame hatch.
-
+;;; Quick Shape Stud 2x4
+;;; Inserts 2x4 studs in section, filled with the wood frame hatch.
 (defun c:Pst-QuickShapeStud2x4 () (Agl:QuickShapeRun (Agl:QuickShapeGet "qs-Stud2x4")))
 
-;; Quick Shape Stud 2x6
-;; Inserts 2x6 studs in section, filled with the wood frame hatch.
-
+;;; Quick Shape Stud 2x6
+;;; Inserts 2x6 studs in section, filled with the wood frame hatch.
 (defun c:Pst-QuickShapeStud2x6 () (Agl:QuickShapeRun (Agl:QuickShapeGet "qs-Stud2x6")))
 
-;; Quick Shape Stud 2x8
-;; Inserts 2x8 studs in section, filled with the wood frame hatch.
-
+;;; Quick Shape Stud 2x8
+;;; Inserts 2x8 studs in section, filled with the wood frame hatch.
 (defun c:Pst-QuickShapeStud2x8 () (Agl:QuickShapeRun (Agl:QuickShapeGet "qs-Stud2x8")))
 
-;; Quick Shape Brick Modular
-;; Inserts modular bricks in section, filled with the brick hatch.
-
+;;; Quick Shape Brick Modular
+;;; Inserts modular bricks in section, filled with the brick hatch.
 (defun c:Pst-QuickShapeBrickModular () (Agl:QuickShapeRun (Agl:QuickShapeGet "qs-BrickModular")))
 
-;; Quick Shape CMU 8 in
-;; Inserts 8 in concrete masonry units in plan section (with their cores), filled with the CMU hatch.
-
+;;; Quick Shape CMU 8 in
+;;; Inserts 8 in concrete masonry units in plan section (with their cores), filled with the CMU hatch.
 (defun c:Pst-QuickShapeCMU8 () (Agl:QuickShapeRun (Agl:QuickShapeGet "qs-CMU8")))
 
-;; Quick Shape HSS 4x4
-;; Inserts 4x4x1/4 steel tubes in section, filled with the steel hatch.
-
+;;; Quick Shape HSS 4x4
+;;; Inserts 4x4x1/4 steel tubes in section, filled with the steel hatch.
 (defun c:Pst-QuickShapeHSS4x4 () (Agl:QuickShapeRun (Agl:QuickShapeGet "qs-HSS4x4")))

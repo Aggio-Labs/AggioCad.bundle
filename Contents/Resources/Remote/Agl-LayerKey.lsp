@@ -203,7 +203,7 @@
 ;;  material that has one (see Remote>>Agl:MaterialFix):
 (setq *lk:nomaterial* "G-DS-ANNO-STD-*")
 
-;;  T when the key can be given to a material (see *lk:nomaterial*):
+;;;  T when the key can be given to a material (see *lk:nomaterial*):
 (defun Remote>>Agl:LayerKeyMaterial-p (key)
   (not (wcmatch (strcase key) *lk:nomaterial*))
 )
@@ -216,7 +216,7 @@
 
 ;;-------------------------=={ Keys }==------------------------;;
 
-;;  Lineweight cell -> item of *lk:weights* ("Default" when it is not a valid lineweight):
+;;;  Lineweight cell -> item of *lk:weights* ("Default" when it is not a valid lineweight):
 (defun Remote>>Agl:LayerKeyWeight (str / mm)
   (cond
     ((not (setq mm (distof str 2))) "Default")
@@ -225,8 +225,8 @@
   )
 )
 
-;;  Clean a row read from LayerKeys.csv, returns nil when the key or the layer is not valid,
-;;  or when the key is no longer used (*lk:removed*):
+;;;  Clean a row read from LayerKeys.csv, returns nil when the key or the layer is not valid,
+;;;  or when the key is no longer used (*lk:removed*):
 (defun Remote>>Agl:LayerKeyFix (row / aci)
   (setq aci (atoi (nth 2 row)))
   (if (and (/= "" (car row))
@@ -248,10 +248,10 @@
   )
 )
 
-;;  Read LayerKeys.csv. Default keys missing from the file are added with their default values.
-;;  The keys read are kept (*lk:readcache*: (stamp . keys)) and given again while the file has
-;;  the same date and size: every App, the reactors of the objects added at the end of each
-;;  command and Remote>>Agl:LayerKeyGet (one key) read the whole file each time:
+;;;  Read LayerKeys.csv. Default keys missing from the file are added with their default values.
+;;;  The keys read are kept (*lk:readcache*: (stamp . keys)) and given again while the file has
+;;;  the same date and size: every App, the reactors of the objects added at the end of each
+;;;  command and Remote>>Agl:LayerKeyGet (one key) read the whole file each time:
 (defun Remote>>Agl:LayerKeyRead (/ fle stm row lst miss)
   (setq fle (Agl:UserFile *lk:file*)
         stm (list fle (vl-file-systime fle) (vl-file-size fle))
@@ -279,23 +279,23 @@
 ;;  The keys read (Remote>>Agl:LayerKeyRead), read again when DynALisp loads:
 (setq *lk:readcache* nil)
 
-;;  Write LayerKeys.csv (its user copy), returns T on success (nil if the file is open in Excel).
-;;  The keys kept are dropped, even when the date of the file did not change:
+;;;  Write LayerKeys.csv (its user copy), returns T on success (nil if the file is open in Excel).
+;;;  The keys kept are dropped, even when the date of the file did not change:
 (defun Remote>>Agl:LayerKeyWrite (lst)
   (setq *lk:readcache* nil)
   (Agl:CsvWrite (cons *lk:header* lst) (Agl:UserFileW *lk:file*))
 )
 
-;;  T when the key rec is an AEC layer override (see above):
+;;;  T when the key rec is an AEC layer override (see above):
 (defun Remote>>Agl:LayerKeyAec-p (rec)
   (= "1" (nth 7 rec))
 )
 
-;;  Layer the layer key style of the drawing gives the AEC key key, with AutoCAD Architecture
-;;  (command AECREMAPLAYERS: a temporary point remapped to the key, its layer read, then
-;;  erased; the command creates the layer when the drawing does not have it). nil without
-;;  AutoCAD Architecture, while a command or a dialog is active (no command can run then),
-;;  or when the style has no such key (the point stays on layer 0):
+;;;  Layer the layer key style of the drawing gives the AEC key key, with AutoCAD Architecture
+;;;  (command AECREMAPLAYERS: a temporary point remapped to the key, its layer read, then
+;;;  erased; the command creates the layer when the drawing does not have it). nil without
+;;;  AutoCAD Architecture, while a command or a dialog is active (no command can run then),
+;;;  or when the style has no such key (the point stays on layer 0):
 (defun Remote>>Agl:LayerKeyAecLayer (key / e lay cmd)
   ;;  Not while *lk:noask* is set (no command can run then):
   (if (and (not *lk:noask*)
@@ -317,19 +317,19 @@
   )
 )
 
-;;  Return the definition of a key, or nil when it is not defined:
+;;;  Return the definition of a key, or nil when it is not defined:
 (defun Remote>>Agl:LayerKeyGet (key)
   (assoc (strcase key) (Remote>>Agl:LayerKeyRead))
 )
 
-;;  Lineweight of a key (rec) as AutoCAD stores it: hundredths of mm, -3 for Default:
+;;;  Lineweight of a key (rec) as AutoCAD stores it: hundredths of mm, -3 for Default:
 (defun Remote>>Agl:LayerKeyLw (rec)
   (if (= "Default" (nth 4 rec)) -3 (fix (+ 0.5 (* 100 (distof (nth 4 rec) 2)))))
 )
 
-;;  Give the layer lay (a vla object) the color, linetype, lineweight and plot of the key
-;;  definition rec (the linetype is loaded from acad.lin / acadiso.lin when needed, the
-;;  linetype of the layer is kept when it cannot be loaded):
+;;;  Give the layer lay (a vla object) the color, linetype, lineweight and plot of the key
+;;;  definition rec (the linetype is loaded from acad.lin / acadiso.lin when needed, the
+;;;  linetype of the layer is kept when it cannot be loaded):
 (defun Remote>>Agl:LayerKeyProps (lay rec / doc lin)
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object))
         lin (findfile (if (= 1 (getvar "MEASUREMENT")) "acadiso.lin" "acad.lin"))
@@ -343,8 +343,8 @@
   (vla-put-Plottable lay (if (= "1" (nth 5 rec)) :vlax-true :vlax-false))
 )
 
-;;  Create the layer of a key definition with its properties (see Remote>>Agl:LayerKeyProps)
-;;  and its description:
+;;;  Create the layer of a key definition with its properties (see Remote>>Agl:LayerKeyProps)
+;;;  and its description:
 (defun Remote>>Agl:LayerKeyMake (rec / lay)
   (if
     (not
@@ -376,7 +376,7 @@
 ;;  DynalispLayerKeyUpdate "1", updated without asking; DynalispLayerKeyKeep "1", kept
 ;;  without asking (one of them at most, both off on a new installation: asked).
 
-;;  The remembered answer: "Update", "Keep", nil (asked):
+;;;  The remembered answer: "Update", "Keep", nil (asked):
 (defun Remote>>Agl:LayerKeyMatch ()
   (cond
     ((= "1" (getenv "DynalispLayerKeyUpdate")) "Update")
@@ -384,13 +384,13 @@
   )
 )
 
-;;  Remember the answer m ("Update", "Keep"; nil: ask again):
+;;;  Remember the answer m ("Update", "Keep"; nil: ask again):
 (defun Remote>>Agl:LayerKeyMatchSet (m)
   (setenv "DynalispLayerKeyUpdate" (if (= "Update" m) "1" "0"))
   (setenv "DynalispLayerKeyKeep" (if (= "Keep" m) "1" "0"))
 )
 
-;;  Lineweight as text (hundredths of mm, -3 Default, -1 / -2 ByLayer / ByBlock):
+;;;  Lineweight as text (hundredths of mm, -3 Default, -1 / -2 ByLayer / ByBlock):
 (defun Remote>>Agl:LayerKeyLwText (lw)
   (cond
     ((= -3 lw) "Default")
@@ -399,9 +399,9 @@
   )
 )
 
-;;  The properties of the layer of rec (its layer in the drawing, see
-;;  Remote>>Agl:LayerKeyInDrawing) that differ from rec: ("Color: 5 (layer key: 2)" ...), nil
-;;  when they are the same or the layer is missing:
+;;;  The properties of the layer of rec (its layer in the drawing, see
+;;;  Remote>>Agl:LayerKeyInDrawing) that differ from rec: ("Color: 5 (layer key: 2)" ...), nil
+;;;  when they are the same or the layer is missing:
 (defun Remote>>Agl:LayerKeyDiffs (rec / e ed c lt lw pl res)
   (if (setq e (tblobjname "LAYER" (nth 1 rec)))
     (progn
@@ -433,7 +433,7 @@
   )
 )
 
-;;  Update the layer of rec to its properties (see Remote>>Agl:LayerKeyProps):
+;;;  Update the layer of rec to its properties (see Remote>>Agl:LayerKeyProps):
 (defun Remote>>Agl:LayerKeyUpdate (rec / lay)
   (if (not (vl-catch-all-error-p
              (setq lay (vl-catch-all-apply
@@ -450,10 +450,10 @@
   )
 )
 
-;;  Ask whether to update the layer of rec, whose properties dif differ from it (see
-;;  Remote>>Agl:LayerKeyDiffs), in Res\Agl-LayerKeyAsk.xaml: Yes / No, Remember my answer (the
-;;  answer then remembered, see Remote>>Agl:LayerKeyMatchSet); on the command line without
-;;  the windows of DynALisp. Returns T on Yes:
+;;;  Ask whether to update the layer of rec, whose properties dif differ from it (see
+;;;  Remote>>Agl:LayerKeyDiffs), in Res\Agl-LayerKeyAsk.xaml: Yes / No, Remember my answer (the
+;;;  answer then remembered, see Remote>>Agl:LayerKeyMatchSet); on the command line without
+;;;  the windows of DynALisp. Returns T on Yes:
 (defun Remote>>Agl:LayerKeyAsk (rec dif / res sta)
   (setq res (Agl:WinShow "Agl-LayerKeyAsk.xaml"
                          (list (cons "msg"
@@ -494,16 +494,16 @@
   (= 1 sta)
 )
 
-;;  Check the layer of rec (its layer in the drawing) against rec, once per session: when it
-;;  differs, it is updated or kept as remembered, else the user is asked (only while no
-;;  command runs: else asked the next time the key is used):
-;;  What *lk:checked* keeps of the layer of rec: its name and the values it is checked against
-;;  (a key edited since, e.g. Keep this color in every phase checked, gives other values: the
-;;  layer is checked again):
+;;;  What *lk:checked* keeps of the layer of rec: its name and the values it is checked against
+;;;  (a key edited since, e.g. Keep this color in every phase checked, gives other values: the
+;;;  layer is checked again):
 (defun Remote>>Agl:LayerKeyChecked (rec)
   (list (strcase (nth 1 rec)) (nth 2 rec) (strcase (nth 3 rec)) (nth 4 rec) (nth 5 rec))
 )
 
+;;;  Check the layer of rec (its layer in the drawing) against rec, once per session: when it
+;;;  differs, it is updated or kept as remembered, else the user is asked (only while no
+;;;  command runs: else asked the next time the key is used):
 (defun Agl:LayerKeyCheck (rec / nam dif m)
   (setq nam (Remote>>Agl:LayerKeyChecked rec))
   (cond
@@ -523,25 +523,25 @@
 )
 (setq Remote>>Dyl:LayerKeyCheck Agl:LayerKeyCheck)  ; former name, for a module of the user written before AggioCad (MyTools)
 
-;;  Color the layer lay (its name without phase) keeps in every phase: the color of the key
-;;  whose layer it is when that key keeps its color (keepcolor), nil otherwise (the phase
-;;  gives the color, see Remote>>Agl:PhaseMake):
+;;;  Color the layer lay (its name without phase) keeps in every phase: the color of the key
+;;;  whose layer it is when that key keeps its color (keepcolor), nil otherwise (the phase
+;;;  gives the color, see Remote>>Agl:PhaseMake):
 (defun Remote>>Agl:LayerKeyKeepColor (lay)
   (vl-some '(lambda (r) (if (and (= "1" (nth 8 r)) (= (strcase lay) (strcase (nth 1 r)))) (atoi (nth 2 r))))
            (Remote>>Agl:LayerKeyRead)
   )
 )
 
-;;  The layer key whose layer is base (a layer name without its phase), nil when none:
+;;;  The layer key whose layer is base (a layer name without its phase), nil when none:
 (defun Remote>>Agl:LayerKeyOfLayer (base)
   (vl-some '(lambda (r) (if (= (strcase base) (strcase (nth 1 r))) r)) (Remote>>Agl:LayerKeyRead))
 )
 
-;;  What the layer lay should be when it is the layer of a key (base, its name without phase)
-;;  in the phase code (nil: unphased): the key definition with the name lay and the color of
-;;  that phase (the color of the key when it keeps it, or unphased); nil when base is not the
-;;  layer of a key. To check a layer an App did not get from its key (Agl-LayerTransfer, see
-;;  Agl:LayerKeyCheck):
+;;;  What the layer lay should be when it is the layer of a key (base, its name without phase)
+;;;  in the phase code (nil: unphased): the key definition with the name lay and the color of
+;;;  that phase (the color of the key when it keeps it, or unphased); nil when base is not the
+;;;  layer of a key. To check a layer an App did not get from its key (Agl-LayerTransfer, see
+;;;  Agl:LayerKeyCheck):
 (defun Agl:LayerKeyExpected (lay base code / rec)
   (if (setq rec (Remote>>Agl:LayerKeyOfLayer base))
     (Remote>>Agl:ListSubst
@@ -553,9 +553,9 @@
 )
 (setq Remote>>Dyl:LayerKeyExpected Agl:LayerKeyExpected)  ; former name, for a module of the user written before AggioCad (MyTools)
 
-;;  The key definition rec as its layer is in this drawing:the layer in the active phase
-;;  while auto-phase is on, with the color of that phase (the color of the key when it keeps
-;;  it):
+;;;  The key definition rec as its layer is in this drawing:the layer in the active phase
+;;;  while auto-phase is on, with the color of that phase (the color of the key when it keeps
+;;;  it):
 (defun Remote>>Agl:LayerKeyInDrawing (rec / lay)
   (if (/= (setq lay (Remote>>Agl:LayerKeyName rec)) (nth 1 rec))
     (Remote>>Agl:ListSubst
@@ -567,8 +567,8 @@
   )
 )
 
-;;  Layer name of a key definition: its layer, followed by the active phase while auto-phase
-;;  is on (A-Detl-Thin-E):
+;;;  Layer name of a key definition: its layer, followed by the active phase while auto-phase
+;;;  is on (A-Detl-Thin-E):
 (defun Remote>>Agl:LayerKeyName (rec / pha)
   (if (and (Remote>>Agl:PhaseAuto-p) (setq pha (Remote>>Agl:PhaseGet)))
     (strcat (nth 1 rec) "-" pha)
@@ -576,8 +576,8 @@
   )
 )
 
-;;  Layer lay in the active phase while auto-phase is on, created from lay (with the phase
-;;  color) when missing; else lay:
+;;;  Layer lay in the active phase while auto-phase is on, created from lay (with the phase
+;;;  color) when missing; else lay:
 (defun Remote>>Agl:LayerKeyInPhase (lay / pha new)
   (if (and (Remote>>Agl:PhaseAuto-p)
            (setq pha (Remote>>Agl:PhaseGet))
@@ -588,16 +588,16 @@
   )
 )
 
-;;  Layers of the keys (all phased), upper case (auto-phase adds the active phase to them):
+;;;  Layers of the keys (all phased), upper case (auto-phase adds the active phase to them):
 (defun Remote>>Agl:LayerKeyPhased ()
   (mapcar '(lambda (r) (strcase (nth 1 r))) (Remote>>Agl:LayerKeyRead))
 )
 
-;;  Thaw the layer lay and turn it on when it is frozen or off, so the objects an App draws on
-;;  it are seen and can be used (a frozen layer cannot be made current, and the objects on it
-;;  cannot be selected: the outlines of a hatch drawn there could not be hatched). A message
-;;  says what was done; the view is regenerated when it was thawed, so the objects already on
-;;  it show. Returns lay:
+;;;  Thaw the layer lay and turn it on when it is frozen or off, so the objects an App draws on
+;;;  it are seen and can be used (a frozen layer cannot be made current, and the objects on it
+;;;  cannot be selected: the outlines of a hatch drawn there could not be hatched). A message
+;;;  says what was done; the view is regenerated when it was thawed, so the objects already on
+;;;  it show. Returns lay:
 (defun Remote>>Agl:LayerKeyThaw (lay / doc o fx)
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
   (if (and lay
@@ -628,23 +628,23 @@
   lay
 )
 
-;;  Return the layer of a key, created with the key properties when the drawing does not have it.
-;;  While auto-phase is on, the key gives its layer in the active phase, created with the
-;;  phase color (the color of the key when it keeps it). The layer given is thawed and turned
-;;  on when it is frozen or off (see Remote>>Agl:LayerKeyThaw). A layer that exists with other
-;;  properties is checked (see Agl:LayerKeyCheck).
-;;  An undefined key uses the layer of the same name, created with the default properties.
-;;  An AEC layer override as shipped (its default values) uses the layer of the layer key
-;;  style of the drawing (see Remote>>Agl:LayerKeyAecLayer), else (edited) its own layer.
-;;  Returns the current layer when the layer cannot be created:
+;;;  Return the layer of a key, created with the key properties when the drawing does not have it.
+;;;  While auto-phase is on, the key gives its layer in the active phase, created with the
+;;;  phase color (the color of the key when it keeps it). The layer given is thawed and turned
+;;;  on when it is frozen or off (see Remote>>Agl:LayerKeyThaw). A layer that exists with other
+;;;  properties is checked (see Agl:LayerKeyCheck).
+;;;  An undefined key uses the layer of the same name, created with the default properties.
+;;;  An AEC layer override as shipped (its default values) uses the layer of the layer key
+;;;  style of the drawing (see Remote>>Agl:LayerKeyAecLayer), else (edited) its own layer.
+;;;  Returns the current layer when the layer cannot be created:
 (defun Remote>>Agl:LayerKeyLayer (key / lay)
   (setq lay (Remote>>Agl:LayerKeyLayerOf key))
   (if lk:ask (setq lay (Remote>>Agl:LayerKeyAskHidden key lay)))
   (Remote>>Agl:LayerKeyThaw lay)
 )
 
-;;  How the layer lay is hidden: "off", "frozen", "off and frozen", nil when it is shown (or
-;;  missing):
+;;;  How the layer lay is hidden: "off", "frozen", "off and frozen", nil when it is shown (or
+;;;  missing):
 (defun Remote>>Agl:LayerKeyHidden (lay / e f o)
   (if (setq e (tblsearch "LAYER" lay))
     (progn
@@ -660,13 +660,13 @@
   )
 )
 
-;;  A tool that draws presets binds lk:ask to T (and lk:asked, the answers, to nil) for the
-;;  time of one run (Quick Draw, Quick Shape): a layer it is about to draw on (the layer of
-;;  the key key, lay) that is off or frozen is then not turned on without asking, once per
-;;  layer in that run: Yes turns it on (the default, Remote>>Agl:LayerKeyThaw), No draws on it
-;;  as it is (hidden), Phase (while auto-phase is on) picks another active phase
-;;  (Remote>>Agl:PhaseAsk): the key then gives its layer in that phase, asked again when it
-;;  is hidden too. Returns the layer to draw on:
+;;;  A tool that draws presets binds lk:ask to T (and lk:asked, the answers, to nil) for the
+;;;  time of one run (Quick Draw, Quick Shape): a layer it is about to draw on (the layer of
+;;;  the key key, lay) that is off or frozen is then not turned on without asking, once per
+;;;  layer in that run: Yes turns it on (the default, Remote>>Agl:LayerKeyThaw), No draws on it
+;;;  as it is (hidden), Phase (while auto-phase is on) picks another active phase
+;;;  (Remote>>Agl:PhaseAsk): the key then gives its layer in that phase, asked again when it
+;;;  is hidden too. Returns the layer to draw on:
 (defun Remote>>Agl:LayerKeyAskHidden (key lay / st ph kw code)
   (while (and lay
               (not (assoc (strcase lay) lk:asked))
@@ -688,7 +688,7 @@
   lay
 )
 
-;;  The layer of a key, as Remote>>Agl:LayerKeyLayer gives it (not thawed):
+;;;  The layer of a key, as Remote>>Agl:LayerKeyLayer gives it (not thawed):
 (defun Remote>>Agl:LayerKeyLayerOf (key / rec lay)
   (setq rec (cond
               ((Remote>>Agl:LayerKeyGet key))
@@ -721,7 +721,7 @@
   )
 )
 
-;;  Put an object on the layer of a key:
+;;;  Put an object on the layer of a key:
 (defun Remote>>Agl:LayerKeyApply (ent key)
   (if ent
     (vl-catch-all-apply 'vla-put-Layer
@@ -730,7 +730,7 @@
   )
 )
 
-;;  Linetypes of the .lin files of the support path and of the drawing (upper case, sorted):
+;;;  Linetypes of the .lin files of the support path and of the drawing (upper case, sorted):
 (defun Remote>>Agl:LayerKeyLinetypes (/ lst rec nam)
   (setq lst (Remote>>Agl:SupportDefs "lin"))
   (while (setq rec (tblnext "LTYPE" (not rec)))
@@ -788,20 +788,20 @@
                     )
 )
 
-;;  The commands whose new objects are left on their layer: *olk:skip* and those of auto-phase
-;;  (*ph:skip*, they edit, split or bring in objects; Remote\Agl-LayerPhase.lsp loads after
-;;  this file, so read when used):
+;;;  The commands whose new objects are left on their layer: *olk:skip* and those of auto-phase
+;;;  (*ph:skip*, they edit, split or bring in objects; Remote\Agl-LayerPhase.lsp loads after
+;;;  this file, so read when used):
 (defun Remote>>Agl:ObjectKeysSkip ()
   (strcat *olk:skip* (if *ph:skip* (strcat "," *ph:skip*) ""))
 )
 
-;;  The keys of the kinds by default: ((id key) ...):
+;;;  The keys of the kinds by default: ((id key) ...):
 (defun Remote>>Agl:ObjectKeysDefaults ()
   (mapcar '(lambda (o) (list (car o) (nth 4 o))) *olk:objects*)
 )
 
-;;  The keys of the kinds ((id key) ...), in the order of *olk:objects*: those of
-;;  ObjectLayerKeys.csv, a kind missing from it (or of an older file) its default key:
+;;;  The keys of the kinds ((id key) ...), in the order of *olk:objects*: those of
+;;;  ObjectLayerKeys.csv, a kind missing from it (or of an older file) its default key:
 (defun Remote>>Agl:ObjectKeysRead (/ rows r)
   (setq rows (mapcar '(lambda (x) (cons (strcase (car x)) (strcase (cadr x))))
                      (cond ((Agl:CsvRead (Agl:UserFile *olk:file*) 2)) ('()))
@@ -812,32 +812,32 @@
   )
 )
 
-;;  Write the keys of the kinds lst (its user copy), T on success (nil if the file is open
-;;  in Excel):
+;;;  Write the keys of the kinds lst (its user copy), T on success (nil if the file is open
+;;;  in Excel):
 (defun Remote>>Agl:ObjectKeysWrite (lst)
   (Agl:CsvWrite (cons *olk:header* lst) (Agl:UserFileW *olk:file*))
 )
 
-;;  The kind of an object of the entity type typ made by the command cmd (upper case): its
-;;  row of *olk:objects*, nil when it is none of them:
+;;;  The kind of an object of the entity type typ made by the command cmd (upper case): its
+;;;  row of *olk:objects*, nil when it is none of them:
 (defun Remote>>Agl:ObjectKeysKind (typ cmd)
   (vl-some '(lambda (o) (if (and (wcmatch typ (nth 2 o)) (or (not (nth 3 o)) (wcmatch cmd (nth 3 o)))) o))
            *olk:objects*
   )
 )
 
-;;  T when Auto layer keys is on (user setting, off by default):
+;;;  T when Auto layer keys is on (user setting, off by default):
 (defun Remote>>Agl:ObjectKeysAuto-p ()
   (= "1" (getenv "DynalispObjectKeys"))
 )
 
-;;  T when Auto layer keys runs: on, and the DynALisp reactors on too (Agl-Settings), since its
-;;  objects are moved by the reactors of AggioCad.Windows.dll (Installer\Windows\Reactors.cs):
+;;;  T when Auto layer keys runs: on, and the DynALisp reactors on too (Agl-Settings), since its
+;;;  objects are moved by the reactors of AggioCad.Windows.dll (Installer\Windows\Reactors.cs):
 (defun Remote>>Agl:ObjectKeysAutoOn-p ()
   (and (Remote>>Agl:ObjectKeysAuto-p) (Agl:ReactorsOn-p))
 )
 
-;;  Turn Auto layer keys on or off (every drawing, from the next command):
+;;;  Turn Auto layer keys on or off (every drawing, from the next command):
 (defun Remote>>Agl:ObjectKeysAutoSet (on)
   (setenv "DynalispObjectKeys" (if on "1" "0"))
   (princ (strcat "\nAuto layer keys "
@@ -861,8 +861,8 @@
 ;;  The sorts of the list (*lk:sort*: the one picked, kept for the session):
 (setq *lk:sorts* '("Key" "Layer" "Color" "Linetype" "Lineweight" "Description" "Status"))
 
-;;  Status of the key r, for the Status sort: custom, then modified, then AEC layer
-;;  overrides, then the default keys as shipped:
+;;;  Status of the key r, for the Status sort: custom, then modified, then AEC layer
+;;;  overrides, then the default keys as shipped:
 (defun Remote>>Agl:LayerKeyRank (r / d)
   (setq d (assoc (car r) *lk:defaults*))
   (cond
@@ -873,7 +873,7 @@
   )
 )
 
-;;  The 9 values of the key of the row r of the window:
+;;;  The 9 values of the key of the row r of the window:
 (defun Remote>>Agl:LayerKeyOf (r / i res)
   (setq i 0)
   (repeat 9
@@ -884,7 +884,7 @@
   (reverse res)
 )
 
-;;  Sort key of the row r for the sort srt, in upper case, the key last:
+;;;  Sort key of the row r for the sort srt, in upper case, the key last:
 (defun Remote>>Agl:LayerKeySortKey (r srt)
   (strcase
     (strcat
@@ -904,8 +904,8 @@
   )
 )
 
-;;  What the layer of the key r is in this drawing (in the active phase while auto-phase is
-;;  on): missing, the same, or what differs:
+;;;  What the layer of the key r is in this drawing (in the active phase while auto-phase is
+;;;  on): missing, the same, or what differs:
 (defun Remote>>Agl:LayerKeyDrawingText (r / lay d)
   (setq lay (Remote>>Agl:LayerKeyName r)
         d   (Remote>>Agl:LayerKeyDiffs (Remote>>Agl:LayerKeyInDrawing r))
@@ -920,14 +920,14 @@
   )
 )
 
-;;  The row of the window of the key r:
+;;;  The row of the window of the key r:
 (defun Remote>>Agl:LayerKeyRow (r)
   (append (Remote>>Agl:LayerKeyOf r)
           (list (if (assoc (car r) *lk:defaults*) "1" "0") (Remote>>Agl:LayerKeyDrawingText r))
   )
 )
 
-;;  The rows rows sorted by srt, those selected (the indexes sel) selected again: (rows sel):
+;;;  The rows rows sorted by srt, those selected (the indexes sel) selected again: (rows sel):
 (defun Remote>>Agl:LayerKeySortRows (rows sel srt / i pairs)
   (setq i -1
         pairs (mapcar '(lambda (r) (cons (Remote>>Agl:LayerKeySortKey r srt) (cons (member (setq i (1+ i)) sel) r))) rows)
@@ -937,8 +937,8 @@
   (list (mapcar 'cddr pairs) (vl-remove nil (mapcar '(lambda (x) (setq i (1+ i)) (if (cadr x) i)) pairs)))
 )
 
-;;  Why the rows rows cannot be saved, with the index of the first row at fault: (msg . i),
-;;  nil when they can (the window checks the key shown; the Lisp checks them all):
+;;;  Why the rows rows cannot be saved, with the index of the first row at fault: (msg . i),
+;;;  nil when they can (the window checks the key shown; the Lisp checks them all):
 (defun Remote>>Agl:LayerKeyProblem (rows / i seen res k)
   (setq i -1)
   (foreach r rows
@@ -966,7 +966,7 @@
   res
 )
 
-;;  The keys of the rows of the window, as LayerKeys.csv keeps them:
+;;;  The keys of the rows of the window, as LayerKeys.csv keeps them:
 (defun Remote>>Agl:LayerKeyOfRows (rows)
   (mapcar '(lambda (r / k)
              (setq k (Remote>>Agl:LayerKeyOf r))
@@ -984,7 +984,7 @@
   )
 )
 
-;;  The values of the window (it uses the variables of Remote>>Agl:LayerKeyDialog):
+;;;  The values of the window (it uses the variables of Remote>>Agl:LayerKeyDialog):
 (defun Remote>>Agl:LayerKeyWinVals ()
   (append
     (list (cons "keys/rows" lk:rows)
@@ -1005,8 +1005,8 @@
   )
 )
 
-;;  Show the Layer Keys window, with the key sel selected first (nil: the first key).
-;;  OK writes LayerKeys.csv. Returns T when the keys were saved:
+;;;  Show the Layer Keys window, with the key sel selected first (nil: the first key).
+;;;  OK writes LayerKeys.csv. Returns T when the keys were saved:
 (defun Remote>>Agl:LayerKeyDialog (sel / lk:rows lk:defs lk:sel lk:flt lk:srt lk:msg lk:found lk:ltps res sta out
                                      aci i x
                                   )
@@ -1085,10 +1085,10 @@
   )
 )
 
-;;  Show the Layer Keys window to pick a key (from the windows of Quick Draw, Quick Shape,
-;;  Materials and Object Layer Keys), on the key sel: the same window, where a double-click on
-;;  a key also saves the keys and closes it. Returns the key double-clicked once saved, nil
-;;  on OK or Cancel:
+;;;  Show the Layer Keys window to pick a key (from the windows of Quick Draw, Quick Shape,
+;;;  Materials and Object Layer Keys), on the key sel: the same window, where a double-click on
+;;;  a key also saves the keys and closes it. Returns the key double-clicked once saved, nil
+;;;  on OK or Cancel:
 (defun Remote>>Agl:LayerKeyPick (sel / lk:pick lk:picked)
   (setq lk:pick t)
   (if (Remote>>Agl:LayerKeyDialog sel) lk:picked)

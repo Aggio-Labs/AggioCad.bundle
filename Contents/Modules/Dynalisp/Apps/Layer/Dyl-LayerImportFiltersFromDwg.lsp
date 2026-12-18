@@ -411,15 +411,16 @@
   )
 )
 
-;; Import Layer Filters
-;; Imports the layer filters of another drawing into the current drawing.
-
+;;; Import Layer Filters
+;;; Imports the layer filters of another drawing into the current drawing.
 (defun c:Dyl-LayerImportFiltersFromDwg (/ *error* doc cur path res srcdoc release srclay nodes legacy
                   pat sel conflicts i undo oldcmd lpm
                   lfi:*layers* lfi:*index* lfi:*names* lfi:*created* lfi:*mode*
                   lfi:*n-ok* lfi:*n-rep* lfi:*n-ren* lfi:*n-skip*
                   lfi:*n-group* lfi:*n-fail*)
 
+  ;;;  Escape or an error: the source drawing released, the undo mark closed and CMDECHO given
+  ;;;  back, the message said unless the user cancelled.
   (defun *error* (msg)
     (if (and release srcdoc)
       (vl-catch-all-apply 'vlax-release-object (list srcdoc))
@@ -565,9 +566,8 @@
   (princ)
 )
 
-;; List Layer Filters
-;; Lists the layer filter tree of the current drawing at the command line.
-
+;;; List Layer Filters
+;;; Lists the layer filter tree of the current drawing at the command line.
 (defun c:Pst-ListLayerFilters (/ nodes)
   (setq nodes (lfi:read-tree
                 (lfi:get-filter-dict

@@ -41,9 +41,9 @@
 ;;  The Apps file of Quick Draw, whose functions the gallery uses:
 (setq *qdg:quickdraw* "AggioCad\\Apps\\Draw\\Agl-QuickDraw.lsp")
 
-;;  T once the functions of Quick Draw are defined: Quick Draw turned on in the Startup Suite
-;;  (asked to turn it on when it is off, never loaded without asking), then loaded when its
-;;  functions are not defined yet (an App turned on is only autoloaded):
+;;;  T once the functions of Quick Draw are defined: Quick Draw turned on in the Startup Suite
+;;;  (asked to turn it on when it is off, never loaded without asking), then loaded when its
+;;;  functions are not defined yet (an App turned on is only autoloaded):
 (defun Agl:QuickDrawGalleryNeeds ()
   (cond
     (Agl:QuickDrawGallerySpec T)
@@ -69,8 +69,8 @@
 ;;  The Apps file of Quick Shape, whose presets the Quick Shape tab shows:
 (setq *qdg:quickshape* "AggioCad\\Apps\\Draw\\Agl-QuickShape.lsp")
 
-;;  T when the Quick Shape tab is shown: Quick Shape turned on in the Startup Suite (never
-;;  asked: turned off, its tab is not shown), loaded when its functions are not defined yet:
+;;;  T when the Quick Shape tab is shown: Quick Shape turned on in the Startup Suite (never
+;;;  asked: turned off, its tab is not shown), loaded when its functions are not defined yet:
 (defun Agl:QuickDrawGalleryShapes-p ()
   (cond
     ((not (Agl:SuiteFileOn-p *qdg:quickshape*)) nil)
@@ -79,8 +79,8 @@
   )
 )
 
-;;  The group of the groups gs matching g (a macro gives a default group): the same name
-;;  (any case), else one starting with it or that it starts with ("Floor" -> "Floors"):
+;;;  The group of the groups gs matching g (a macro gives a default group): the same name
+;;;  (any case), else one starting with it or that it starts with ("Floor" -> "Floors"):
 (defun Agl:QuickDrawGalleryMatch (g gs / u)
   (setq u (strcase g))
   (cond
@@ -89,11 +89,11 @@
   )
 )
 
-;;  The items of the Group list of the presets lst ((rec . mat) ...): All, then every group
-;;  (see Remote>>Agl:Groups), also the ones without a preset (the gallery shows a pill only
-;;  for a group with presets), a group typed in the presets file that is not one of them, then
-;;  Recent when presets of lst were drawn in this session (of Quick Shape when qg:shape is not
-;;  nil, see Agl:QuickDrawGalleryRank):
+;;;  The items of the Group list of the presets lst ((rec . mat) ...): All, then every group
+;;;  (see Remote>>Agl:Groups), also the ones without a preset (the gallery shows a pill only
+;;;  for a group with presets), a group typed in the presets file that is not one of them, then
+;;;  Recent when presets of lst were drawn in this session (of Quick Shape when qg:shape is not
+;;;  nil, see Agl:QuickDrawGalleryRank):
 (defun Agl:QuickDrawGalleryGroups (lst qg:shape / res)
   (setq res (reverse (Remote>>Agl:Groups)))
   (foreach x lst
@@ -107,9 +107,9 @@
   )
 )
 
-;;  The rank of the preset rec among the presets drawn last ("1": the last one), nil when it
-;;  is not one of them: of Quick Draw (Agl:QuickDrawRecent), or of Quick Shape when qg:shape
-;;  is not nil (Agl:QuickShapeRecent):
+;;;  The rank of the preset rec among the presets drawn last ("1": the last one), nil when it
+;;;  is not one of them: of Quick Draw (Agl:QuickDrawRecent), or of Quick Shape when qg:shape
+;;;  is not nil (Agl:QuickShapeRecent):
 (defun Agl:QuickDrawGalleryRank (rec / u i)
   (setq u (strcase (car rec))
         i (vl-position u (mapcar 'strcase (if qg:shape (Agl:QuickShapeRecent) (Agl:QuickDrawRecent))))
@@ -117,8 +117,8 @@
   (if i (itoa (1+ i)))
 )
 
-;;  The kind of the preset x ((rec . mat), see qg:all), for the kind pills of the gallery:
-;;  Assembly, else the type of its material (Drafting, Model, see *mt:types*):
+;;;  The kind of the preset x ((rec . mat), see qg:all), for the kind pills of the gallery:
+;;;  Assembly, else the type of its material (Drafting, Model, see *mt:types*):
 (defun Agl:QuickDrawGalleryKind (x)
   (cond
     ((Agl:QuickDrawDlgAssembly-p (car x)) "Assembly")
@@ -127,9 +127,9 @@
   )
 )
 
-;;  The methods the preset rec can be drawn with, for the method pills of the gallery: Linear
-;;  and Offset for an assembly (its layers are bands), else Ask when drawn ("") and every
-;;  method of *qd:modes*:
+;;;  The methods the preset rec can be drawn with, for the method pills of the gallery: Linear
+;;;  and Offset for an assembly (its layers are bands), else Ask when drawn ("") and every
+;;;  method of *qd:modes*:
 (defun Agl:QuickDrawGalleryMethods (rec)
   (if (Agl:QuickDrawDlgAssembly-p rec)
     '("Linear" "Offset")
@@ -137,10 +137,10 @@
   )
 )
 
-;;  The hatch preset the preset rec is drawn with, its right-click menu of the gallery editing
-;;  it (both: the hatch presets and the materials, see Remote>>Agl:MaterialBoth): that of its
-;;  material for its view (see Remote>>Agl:MaterialHatchPresetAs); "" for an assembly (each of
-;;  its layers a material), a preset drawn without hatch, or a material without hatch preset:
+;;;  The hatch preset the preset rec is drawn with, its right-click menu of the gallery editing
+;;;  it (both: the hatch presets and the materials, see Remote>>Agl:MaterialBoth): that of its
+;;;  material for its view (see Remote>>Agl:MaterialHatchPresetAs); "" for an assembly (each of
+;;;  its layers a material), a preset drawn without hatch, or a material without hatch preset:
 (defun Agl:QuickDrawGalleryHatch (rec both / m h)
   (cond
     ((Agl:QuickDrawDlgAssembly-p rec) "")
@@ -154,8 +154,8 @@
   )
 )
 
-;;  The hatch preset of the Quick Shape preset rec, as Agl:QuickDrawGalleryHatch (a shape
-;;  always has its hatch): that of its material for its view, "" when it has none:
+;;;  The hatch preset of the Quick Shape preset rec, as Agl:QuickDrawGalleryHatch (a shape
+;;;  always has its hatch): that of its material for its view, "" when it has none:
 (defun Agl:QuickDrawGalleryShapeHatch (rec both / m h)
   (if (and (setq m (assoc (nth 3 rec) (cadr both)))
            (setq h (Remote>>Agl:MaterialHatchPresetAs m (car both) (nth *qs:view* rec)))
@@ -165,10 +165,10 @@
   )
 )
 
-;;  The Quick Shape presets read, each with its material for its view and its border (see
-;;  Agl:QuickShapeMat): ((rec . mat) ...), views the materials joined to their Cut and their
-;;  Surface (see Remote>>Agl:MaterialReadViews); a preset whose material no longer exists is
-;;  left out:
+;;;  The Quick Shape presets read, each with its material for its view and its border (see
+;;;  Agl:QuickShapeMat): ((rec . mat) ...), views the materials joined to their Cut and their
+;;;  Surface (see Remote>>Agl:MaterialReadViews); a preset whose material no longer exists is
+;;;  left out:
 (defun Agl:QuickDrawGalleryShapes (views / res mat)
   (foreach r (Agl:QuickShapeRead)
     (if (setq mat (assoc (nth 3 r) (if (= "Surface" (nth *qs:view* r)) (cadr views) (car views))))
@@ -178,10 +178,10 @@
   (reverse res)
 )
 
-;;  The scales of the Scale list of the gallery: those of the scale list of the drawing
-;;  (ACAD_SCALELIST, in its order, without the scales of the xrefs), each (name . drawing
-;;  scale), 1:50 -> ("1:50" . 50.0); the annotation scale of the drawing (CANNOSCALE) added
-;;  when it is not one of them:
+;;;  The scales of the Scale list of the gallery: those of the scale list of the drawing
+;;;  (ACAD_SCALELIST, in its order, without the scales of the xrefs), each (name . drawing
+;;;  scale), 1:50 -> ("1:50" . 50.0); the annotation scale of the drawing (CANNOSCALE) added
+;;;  when it is not one of them:
 (defun Agl:QuickDrawGalleryScales (/ d e res nm p u)
   (if (setq d (dictsearch (namedobjdict) "ACAD_SCALELIST"))
     (foreach x d
@@ -206,14 +206,14 @@
   res
 )
 
-;;  The previews of the presets qg:all (see Agl:QuickDrawGallerySpec) and of qg:shps (their
-;;  shape, the closed outlines of its block (Agl:QuickShapeGeomSpec), hatched with their
-;;  material and outlined: a shape always has its border), (quick-draw
-;;  quick-shape), made at a drawing scale other than 1 (*mt:drawscaleat*, see
-;;  Remote>>Agl:MaterialDrawScale): that of the drawing, or 2 in a drawing at 1:1. The window
-;;  shows them at the scale picked in its Scale list (Scale of
-;;  Installer\Windows\Engine\Gallery.cs), the hatches that keep their size on paper (scale 1
-;;  in their band) as they are:
+;;;  The previews of the presets qg:all (see Agl:QuickDrawGallerySpec) and of qg:shps (their
+;;;  shape, the closed outlines of its block (Agl:QuickShapeGeomSpec), hatched with their
+;;;  material and outlined: a shape always has its border), (quick-draw
+;;;  quick-shape), made at a drawing scale other than 1 (*mt:drawscaleat*, see
+;;;  Remote>>Agl:MaterialDrawScale): that of the drawing, or 2 in a drawing at 1:1. The window
+;;;  shows them at the scale picked in its Scale list (Scale of
+;;;  Installer\Windows\Engine\Gallery.cs), the hatches that keep their size on paper (scale 1
+;;;  in their band) as they are:
 (defun Agl:QuickDrawGallerySpecs (ds)
   ((lambda (*mt:drawscaleat*)
      (list (mapcar 'Agl:QuickDrawGallerySpec qg:all)
@@ -228,20 +228,20 @@
   )
 )
 
-;;  The tile of a preset for the list of a gallery: its fields divided by tabs (see
-;;  Installer\Windows\Engine\Gallery.cs):
+;;;  The tile of a preset for the list of a gallery: its fields divided by tabs (see
+;;;  Installer\Windows\Engine\Gallery.cs):
 (defun Agl:QuickDrawGalleryTile (fields)
   (Agl:LM:lst->str fields "\t")
 )
 
-;;  The Gallery window, only to draw (the presets are set in the Quick Draw and Quick Shape
-;;  windows of the Manager), on the tab shown last (Quick Draw when a macro asks a group, or
-;;  when Quick Shape is turned off). Returns what to draw: (Agl:QuickDrawRun rec) for the
-;;  Quick Draw preset whose method was clicked (or double-clicked: its default method), with
-;;  that method; (Agl:QuickShapeRun rec) for the Quick Shape preset clicked (status 6); nil
-;;  when closed. Edit hatch preset, in the right-click menu of a tile (status 3 in Quick Draw,
-;;  7 in Quick Shape), opens the Manager on the hatch preset of that preset
-;;  (Remote>>Agl:ManagerOn) and returns nil:
+;;;  The Gallery window, only to draw (the presets are set in the Quick Draw and Quick Shape
+;;;  windows of the Manager), on the tab shown last (Quick Draw when a macro asks a group, or
+;;;  when Quick Shape is turned off). Returns what to draw: (Agl:QuickDrawRun rec) for the
+;;;  Quick Draw preset whose method was clicked (or double-clicked: its default method), with
+;;;  that method; (Agl:QuickShapeRun rec) for the Quick Shape preset clicked (status 6); nil
+;;;  when closed. Edit hatch preset, in the right-click menu of a tile (status 3 in Quick Draw,
+;;;  7 in Quick Shape), opens the Manager on the hatch preset of that preset
+;;;  (Remote>>Agl:ManagerOn) and returns nil:
 (defun Agl:QuickDrawGallery (/ qg:all qg:grps qg:mats qg:hids qg:shps qg:sgrps qg:shids g sg mat mats views res sta
                                i m scl ds specs tab sl
                             )
@@ -383,10 +383,9 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Quick Draw Gallery
-;; Opens the gallery of the quick draw and quick shape presets, and draws the one
-;; clicked.
-
+;;; Quick Draw Gallery
+;;; Opens the gallery of the quick draw and quick shape presets, and draws the one
+;;; clicked.
 (defun c:Agl-Gallery (/ run)
   (if (and (Agl:QuickDrawGalleryNeeds) (setq run (Agl:QuickDrawGallery))) (apply (car run) (cdr run)))
   (princ)

@@ -73,13 +73,13 @@
 
 ;;-------------------------=={ Phases }==------------------------;;
 
-;;  Phases of Phase.csv: ((code description) ...), *ph:defaults* when the file is missing
-;;  (or while Agl:LM:csv->lst, of Agl-Basics.lsp, is not defined yet). The
-;;  description is in the language of the AutoCAD installed (Agl:LangAcad, as the ribbon),
-;;  not the Language of Agl-Settings (the docs), when the file has its column
-;;  (Description.fr), the English one (Description, 6th column) otherwise. The file is read
-;;  as UTF-8 for the accents; an AutoCAD that cannot (older than 2021) reads it in the code
-;;  page of Windows and keeps the English descriptions:
+;;;  Phases of Phase.csv: ((code description) ...), *ph:defaults* when the file is missing
+;;;  (or while Agl:LM:csv->lst, of Agl-Basics.lsp, is not defined yet). The
+;;;  description is in the language of the AutoCAD installed (Agl:LangAcad, as the ribbon),
+;;;  not the Language of Agl-Settings (the docs), when the file has its column
+;;;  (Description.fr), the English one (Description, 6th column) otherwise. The file is read
+;;;  as UTF-8 for the accents; an AutoCAD that cannot (older than 2021) reads it in the code
+;;;  page of Windows and keeps the English descriptions:
 (defun Agl:PhaseList (/ fle des utf str sep head col row lst)
   (setq fle (Agl:UserFile (strcat *agl:res "\\AEC\\Standard\\Phase.csv")))
   (if (and Agl:LM:csv->lst (findfile fle))
@@ -129,26 +129,26 @@
 )
 (setq Remote>>Dyl:PhaseList Agl:PhaseList)  ; former name, for a module of the user written before AggioCad (MyTools)
 
-;;  Description of a phase code ("" when it is not a phase):
+;;;  Description of a phase code ("" when it is not a phase):
 (defun Remote>>Agl:PhaseName (code)
   (cond ((cadr (assoc code (Agl:PhaseList)))) (""))
 )
 
-;;  Phase code of a layer name ("A-Wall-Full-E" -> "E"), nil when it is not phased.
-;;  codes: the list of Agl:PhaseList
+;;;  Phase code of a layer name ("A-Wall-Full-E" -> "E"), nil when it is not phased.
+;;;  codes: the list of Agl:PhaseList
 (defun Agl:PhaseOf (lay codes / c)
   (if (and (wcmatch lay "*?-?") (assoc (setq c (strcase (substr lay (strlen lay)))) codes)) c)
 )
 (setq Remote>>Dyl:PhaseOf Agl:PhaseOf)  ; former name, for a module of the user written before AggioCad (MyTools)
 
-;;  Layer name without its phase ("A-Wall-Full-E" -> "A-Wall-Full"):
+;;;  Layer name without its phase ("A-Wall-Full-E" -> "A-Wall-Full"):
 (defun Remote>>Agl:PhaseBase (lay codes)
   (if (Agl:PhaseOf lay codes) (substr lay 1 (- (strlen lay) 2)) lay)
 )
 
-;;  Layer an object on lay goes to in phase code, nil when it stays on lay: a phased
-;;  layer takes code in place of its own phase, the layer of a phased layer key gets it
-;;  added. bases: layers of the layer keys (Remote>>Agl:LayerKeyPhased)
+;;;  Layer an object on lay goes to in phase code, nil when it stays on lay: a phased
+;;;  layer takes code in place of its own phase, the layer of a phased layer key gets it
+;;;  added. bases: layers of the layer keys (Remote>>Agl:LayerKeyPhased)
 (defun Remote>>Agl:PhaseTarget (lay code codes bases / new)
   (setq new (cond
               ((wcmatch (strcase lay) *ph:never*) nil)
@@ -159,9 +159,9 @@
   (if (and new (/= (strcase new) (strcase lay))) new)
 )
 
-;;  Color of a layer moved from phase from to phase to (nil: not phased), same colors as
-;;  Agl-LayerTransfer: existing to demolish 2#, existing to remain 20# (# = last digit of
-;;  the color), the other phases keep the color (its last digit when it comes from E or D):
+;;;  Color of a layer moved from phase from to phase to (nil: not phased), same colors as
+;;;  Agl-LayerTransfer: existing to demolish 2#, existing to remain 20# (# = last digit of
+;;;  the color), the other phases keep the color (its last digit when it comes from E or D):
 (defun Remote>>Agl:PhaseColor (aci from to / d)
   (setq d   (substr (itoa aci) (strlen (itoa aci)))
         aci (cond
@@ -174,10 +174,10 @@
   (if (<= 1 aci 255) aci 7)
 )
 
-;;  Create the layer new from the layer src (phase from -> phase to) when the drawing
-;;  does not have it: color of Remote>>Agl:PhaseColor (the color of its layer key when the
-;;  key keeps its color in every phase, see Remote>>Agl:LayerKeyKeepColor), linetype,
-;;  lineweight, plot and description of src. Returns T when the layer exists:
+;;;  Create the layer new from the layer src (phase from -> phase to) when the drawing
+;;;  does not have it: color of Remote>>Agl:PhaseColor (the color of its layer key when the
+;;;  key keeps its color in every phase, see Remote>>Agl:LayerKeyKeepColor), linetype,
+;;;  lineweight, plot and description of src. Returns T when the layer exists:
 (defun Remote>>Agl:PhaseMake (src new from to / lays s n)
   (if (not (tblsearch "LAYER" new))
     (progn
@@ -207,8 +207,8 @@
   (and (tblsearch "LAYER" new) t)
 )
 
-;;  Return the layer of lay in phase code, created from lay when missing (lay when it is
-;;  not phased or code is nil):
+;;;  Return the layer of lay in phase code, created from lay when missing (lay when it is
+;;;  not phased or code is nil):
 (defun Remote>>Agl:PhaseLayer (lay code / codes new)
   (setq codes (Agl:PhaseList))
   (if
@@ -223,24 +223,24 @@
 
 ;;-------------------------=={ Active phase }==------------------------;;
 
-;;  Active phase code of the drawing, nil when there is none:
+;;;  Active phase code of the drawing, nil when there is none:
 (defun Remote>>Agl:PhaseGet (/ p)
   (if (and (= 'STR (type (setq p (Agl:DwgData "phase")))) (/= "" p)) p)
 )
 
-;;  T when auto-phase is on (user setting, off by default):
+;;;  T when auto-phase is on (user setting, off by default):
 (defun Remote>>Agl:PhaseAuto-p ()
   (= "1" (getenv "DynalispPhaseAuto"))
 )
 
-;;  T when auto-phase runs: on, and the DynALisp reactors on too (Agl-Settings), since it is
-;;  done by the reactors of AggioCad.Windows.dll (Installer\Windows\Reactors.cs):
+;;;  T when auto-phase runs: on, and the DynALisp reactors on too (Agl-Settings), since it is
+;;;  done by the reactors of AggioCad.Windows.dll (Installer\Windows\Reactors.cs):
 (defun Remote>>Agl:PhaseAutoOn-p ()
   (and (Remote>>Agl:PhaseAuto-p) (Agl:ReactorsOn-p))
 )
 
-;;  Set the active phase (nil: no phase). The current layer goes to the new phase when
-;;  it is phased (A-Wall-Full-E -> A-Wall-Full-N):
+;;;  Set the active phase (nil: no phase). The current layer goes to the new phase when
+;;;  it is phased (A-Wall-Full-E -> A-Wall-Full-N):
 (defun Remote>>Agl:PhaseSet (code / lay)
   (Agl:DwgDataPut "phase" (cond (code) ("")))
   (if code
@@ -258,8 +258,8 @@
   (Remote>>Agl:PhaseStatus)
 )
 
-;;  Ask the active phase on the command line, its phases listed first (code and description);
-;;  nil on Enter or Esc (the phase kept):
+;;;  Ask the active phase on the command line, its phases listed first (code and description);
+;;;  nil on Enter or Esc (the phase kept):
 (defun Remote>>Agl:PhaseAsk (/ lst cur kw)
   (setq lst (Agl:PhaseList)
         cur (Remote>>Agl:PhaseGet)
@@ -276,7 +276,7 @@
   (if (and (= 'STR (type kw)) (/= "" kw)) kw)
 )
 
-;;  Turn auto-phase on or off (every drawing, from the next command):
+;;;  Turn auto-phase on or off (every drawing, from the next command):
 (defun Remote>>Agl:PhaseAutoSet (on)
   (setenv "DynalispPhaseAuto" (if on "1" "0"))
   (Remote>>Agl:PhaseStatus)
@@ -288,12 +288,12 @@
   )
 )
 
-;;  Show the active phase in the status bar (MODEMACRO), only when MODEMACRO is empty or
-;;  already shows the phase, and in the Auto-phase and Phase drop-downs of the ribbon
-;;  (Agl:RibbonPhase of Resources\AggioCad.Ribbon.dll, AutoCAD 2025 and later). Run on
-;;  every change of the phase or of auto-phase, so that both always show the current state.
-;;  The reactors of AggioCad.Windows.dll get the phase too (Agl:ReactorsPhase): it is kept in
-;;  the drawing (vlax-ldata), which the C# cannot read:
+;;;  Show the active phase in the status bar (MODEMACRO), only when MODEMACRO is empty or
+;;;  already shows the phase, and in the Auto-phase and Phase drop-downs of the ribbon
+;;;  (Agl:RibbonPhase of Resources\AggioCad.Ribbon.dll, AutoCAD 2025 and later). Run on
+;;;  every change of the phase or of auto-phase, so that both always show the current state.
+;;;  The reactors of AggioCad.Windows.dll get the phase too (Agl:ReactorsPhase): it is kept in
+;;;  the drawing (vlax-ldata), which the C# cannot read:
 (defun Remote>>Agl:PhaseStatus (/ mm code auto)
   (setq mm   (getvar "MODEMACRO")
         code (Remote>>Agl:PhaseGet)

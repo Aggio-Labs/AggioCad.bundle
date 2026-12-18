@@ -496,12 +496,11 @@
 ;;;   3. Writes <Root>\CommandIndex.csv and prints a summary
 ;;; --------------------------------------------------------------------------
 
-;; Command Index
-;; Scans a root Lisp folder for C: commands and writes them to CommandIndex.csv with a summary.
-
+;;; Command Index
+;;; Scans a root Lisp folder for C: commands and writes them to CommandIndex.csv with a summary.
 (defun C:CMDINDEX (/ *error* root records counts csv-path dup-names)
 
-  ;; --- Local error handler : always release the open file ---------------
+  ;;; Local error handler : always release the open file
   (defun *error* (msg)
     (cmdx:close-handle)
     (if (and msg (not (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*QUIT*")))

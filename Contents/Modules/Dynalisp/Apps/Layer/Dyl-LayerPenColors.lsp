@@ -44,8 +44,8 @@
                     )
 )
 
-;; Rules of Res\Layer\PenColors.csv (user copy first): ((name layers colors color) ...),
-;; layers in upper case, color nil to keep the color as is:
+;;; Rules of Res\Layer\PenColors.csv (user copy first): ((name layers colors color) ...),
+;;; layers in upper case, color nil to keep the color as is:
 (defun LPC:Rules (/ fle lst)
   (setq fle (Agl:UserFile (strcat (if *dyl:dylres *dyl:dylres (strcat *dyl:dyl "\\Res")) "\\Layer\\PenColors.csv")))
   (foreach r (if (and Agl:CsvRead (findfile fle)) (Agl:CsvRead fle 4))
@@ -56,8 +56,8 @@
   (cond ((reverse lst)) (LPC:defaults))
 )
 
-;; First rule matching the layer name nam and its ACI color aci (nil: true color, the
-;; rules on colors do not match it):
+;;; First rule matching the layer name nam and its ACI color aci (nil: true color, the
+;;; rules on colors do not match it):
 (defun LPC:Rule (nam aci rules)
   (vl-some
     '(lambda (r)
@@ -72,7 +72,7 @@
   )
 )
 
-;; Pen color of the lineweight lw (1/100 mm), nil for Default, ByLayer, ByBlock and 2.00:
+;;; Pen color of the lineweight lw (1/100 mm), nil for Default, ByLayer, ByBlock and 2.00:
 (defun LPC:PenOf (lw / best)
   (if (<= 0 lw)
     (progn
@@ -84,7 +84,7 @@
   )
 )
 
-;; Color of the layer lay (vla) as saved: (method index red green blue book name):
+;;; Color of the layer lay (vla) as saved: (method index red green blue book name):
 (defun LPC:ColorGet (lay / c)
   (setq c (vla-get-TrueColor lay))
   (list (vla-get-ColorMethod c) (vla-get-ColorIndex c) (vla-get-Red c) (vla-get-Green c) (vla-get-Blue c)
@@ -92,7 +92,7 @@
   )
 )
 
-;; Give the layer lay (vla) the ACI color aci, or the color sav saved by LPC:ColorGet:
+;;; Give the layer lay (vla) the ACI color aci, or the color sav saved by LPC:ColorGet:
 (defun LPC:ColorPut (lay aci sav / c)
   (setq c (vla-get-TrueColor lay))
   (cond
@@ -106,7 +106,7 @@
   (vla-put-TrueColor lay c)
 )
 
-;; Layer names (upper case) of the objects selected, nil when nothing is selected:
+;;; Layer names (upper case) of the objects selected, nil when nothing is selected:
 (defun LPC:SelLayers (/ ss i lay lst)
   (if (setq ss (ssget))
     (repeat (setq i (sslength ss))
@@ -117,9 +117,10 @@
   lst
 )
 
-;; Switch the layer colors to the pen colors (restore nil), or give them back their saved
-;; color (restore T), on every layer or on the layers of the selected objects:
+;;; Switch the layer colors to the pen colors (restore nil), or give them back their saved
+;;; color (restore T), on every layer or on the layers of the selected objects:
 (defun LPC:Run (restore / *error* doc scp sel rules nam c aci rule new sav n ok kept none bad)
+  ;;;  Escape or an error: the undo mark closed, the message said unless the user cancelled.
   (defun *error* (msg)
     (if doc (vla-EndUndoMark doc))
     (if (not (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*EXIT*")) (princ (strcat "\nError: " msg)))
@@ -198,9 +199,8 @@
   (princ)
 )
 
-;; Layer Pen Colors
-;; Switches the layer colors to the pen colors 1 to 7 from their lineweight, or restores their saved colors.
-
+;;; Layer Pen Colors
+;;; Switches the layer colors to the pen colors 1 to 7 from their lineweight, or restores their saved colors.
 (defun c:Dyl-LayerPenColors (/ mode)
   (initget "Pens Restore")
   (setq mode (cond ((getkword "\nLayer colors [Pens/Restore] <Pens>: ")) ("Pens")))
@@ -208,13 +208,11 @@
 )
 
 
-;; Layer Colors To Pens
-;; Sets the layer colors to the pen colors 1 to 7 from their lineweight (30 for 0.13), saving their colors.
-
+;;; Layer Colors To Pens
+;;; Sets the layer colors to the pen colors 1 to 7 from their lineweight (30 for 0.13), saving their colors.
 (defun c:Pst-LayerColorsToPens () (LPC:Run nil))
 
 
-;; Layer Colors Restore
-;; Gives the layers back the colors saved when they were switched to the pen colors.
-
+;;; Layer Colors Restore
+;;; Gives the layers back the colors saved when they were switched to the pen colors.
 (defun c:Pst-LayerColorsRestore () (LPC:Run T))

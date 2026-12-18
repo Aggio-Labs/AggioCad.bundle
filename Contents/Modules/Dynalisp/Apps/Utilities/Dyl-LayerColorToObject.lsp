@@ -278,12 +278,11 @@
 ;;;   Main command: select objects, choose a mode, apply the layer color.
 ;;; --------------------------------------------------------------------------
 
-;; Layer Color To Object
-;; Gives the selected objects the color of their layer (as is, index, true color or ByLayer).
-
+;;; Layer Color To Object
+;;; Gives the selected objects the color of their layer (as is, index, true color or ByLayer).
 (defun c:Dyl-LayerColorToObject (/ *error* doc selSet mode colorCache counts)
 
-  ;; ---- Local error handler: close UNDO group and free COM objects ------
+  ;;; Local error handler: close UNDO group and free COM objects
   (defun *error* (msg)
     (if colorCache (lcol:release-cache colorCache))
     (if doc (vla-EndUndoMark doc))

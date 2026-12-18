@@ -314,8 +314,8 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Prep Drawing
-;; Runs every output prep step now: layers, hidden objects, xrefs, data links, tables, draw order and regen.
+;;; Prep Drawing
+;;; Runs every output prep step now: layers, hidden objects, xrefs, data links, tables, draw order and regen.
 (defun c:Agl-PrepDrawing ()
   (Agl:PrepDrawing (mapcar 'car *agl:prepsteps*))
   (princ)

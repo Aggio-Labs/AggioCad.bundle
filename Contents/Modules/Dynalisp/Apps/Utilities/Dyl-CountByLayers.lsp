@@ -16,10 +16,8 @@
 ;;  www.lee-mac.com                                           ;;
 ;;------------------------------------------------------------;;
 
-;; Count By Layers
-;; Totals the length and area of the selected curves by layer, labels them and exports the results.
-
-
+;;; Count By Layers
+;;; Totals the length and area of the selected curves by layer, labels them and exports the results.
 (defun c:Dyl-CountByLayers (/ a c d e f i l lst n o p rows s u)
   (if
     (setq s (ssget
@@ -124,8 +122,8 @@
   (princ)
 )
 
-;; Inserts an AutoCAD table at WCS point pt in the current space, with a title row
-;; followed by rows (header first), sized from TEXTSIZE
+;;; Inserts an AutoCAD table at WCS point pt in the current space, with a title row
+;;; followed by rows (header first), sized from TEXTSIZE
 (defun cbl:table (doc pt title rows / c h r tbl w)
   (setq h   (getvar 'textsize)
         tbl (vla-addtable
@@ -168,7 +166,7 @@
   tbl
 )
 
-;; Writes rows to file fn as comma separated values
+;;; Writes rows to file fn as comma separated values
 (defun cbl:csv (fn rows / f)
   (if (setq f (open fn "w"))
     (progn
@@ -182,7 +180,7 @@
   )
 )
 
-;; Joins a row of strings with commas, quoting fields that contain commas
+;;; Joins a row of strings with commas, quoting fields that contain commas
 (defun cbl:csv-line (row / s)
   (setq row (mapcar
               '(lambda (x)
@@ -199,7 +197,7 @@
   s
 )
 
-;; Returns T if curve e (of length len) is closed, either flagged or with coincident ends
+;;; Returns T if curve e (of length len) is closed, either flagged or with coincident ends
 (defun cbl:closed-p (e len)
   (or (vlax-curve-isclosed e)
       (and (< 0.0 len)
@@ -208,7 +206,7 @@
   )
 )
 
-;; Returns (name abbreviation meters-per-unit) for the current INSUNITS, or nil if unitless
+;;; Returns (name abbreviation meters-per-unit) for the current INSUNITS, or nil if unitless
 (defun cbl:units ()
   (cdr
     (assoc (getvar 'insunits)
@@ -238,7 +236,7 @@
   )
 )
 
-;; Returns a table row of strings: layer, qty, length [, m, ft], area [, m2, ft2]
+;;; Returns a table row of strings: layer, qty, length [, m, ft], area [, m2, ft2]
 (defun cbl:row (lay qty len area u / m)
   (append
     (list lay (itoa qty) (rtos len 2))
@@ -258,8 +256,8 @@
   )
 )
 
-;; Formats a length (pow 1) or area (pow 2) as "x ft (y m)" for MText,
-;; or in drawing units if unitless
+;;; Formats a length (pow 1) or area (pow 2) as "x ft (y m)" for MText,
+;;; or in drawing units if unitless
 (defun cbl:fmt (val u pow / m)
   (if u
     (progn
@@ -276,9 +274,9 @@
 ;; Fraction of the object size the label is scaled to fill
 (setq cbl:fill 0.35)
 
-;; Creates an MText label for curve e on layer lay, scaled to fit the object:
-;; closed (area non-nil) - area and perimeter, centered on the bounding box
-;; open (area nil)       - length, aligned with the curve just above its midpoint
+;;; Creates an MText label for curve e on layer lay, scaled to fit the object:
+;;; closed (area non-nil) - area and perimeter, centered on the bounding box
+;;; open (area nil)       - length, aligned with the curve just above its midpoint
 (defun cbl:label (e lay len area u / ang ext h lines mn mx par pt str txt)
   (setq lines (if area
                 (list (strcat "Area: " (cbl:fmt area u 2)) (strcat "Length: " (cbl:fmt len u 1)))
@@ -338,8 +336,8 @@
   txt
 )
 
-;; Returns (width height) of MText lines at text height 1.0 in the current text style,
-;; measured with textbox (MText codes like \U+00B2 are measured as "2")
+;;; Returns (width height) of MText lines at text height 1.0 in the current text style,
+;;; measured with textbox (MText codes like \U+00B2 are measured as "2")
 (defun cbl:extents (lines / b s w)
   (setq w 0.0)
   (foreach x lines
@@ -359,7 +357,7 @@
   (list w (+ 1.0 (* (1- (length lines)) (/ 5.0 3.0))))
 )
 
-;; Prints rows as a table: header, separator, body, separator, total
+;;; Prints rows as a table: header, separator, body, separator, total
 (defun cbl:print (rows / sep w)
   (setq w (mapcar 'strlen (car rows)))
   (foreach r (cdr rows)
@@ -378,7 +376,7 @@
   (princ (strcat "\n" (cbl:line (last rows) w)))
 )
 
-;; Formats a row: first column left-aligned, the rest right-aligned
+;;; Formats a row: first column left-aligned, the rest right-aligned
 (defun cbl:line (r w / s)
   (setq s (cbl:pad (car r) (car w) " " nil))
   (mapcar '(lambda (c n) (setq s (strcat s "  " (cbl:pad c n " " t))))
@@ -388,7 +386,7 @@
   s
 )
 
-;; Pads string str to width w using character ch, on the left if lft is non-nil
+;;; Pads string str to width w using character ch, on the left if lft is non-nil
 (defun cbl:pad (str w ch lft)
   (while (< (strlen str) w)
     (setq str (if lft (strcat ch str) (strcat str ch)))

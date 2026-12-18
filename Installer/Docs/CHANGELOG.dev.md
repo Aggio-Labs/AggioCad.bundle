@@ -20,6 +20,17 @@ commits.
 
 ## Next
 
+### #118 Follow the AutoLISP conventions and check them
+
+- AutoLISP: every function has its `;;;` block right above it, every file its
+  `;;` header (copyright, or the credit of its author)
+- Names: a function that is not a command is named `Prefix:Name`
+  (`Agl:LayTransfer`, `Dyl:LayerFilter`, `Dyl:LayerMake`...); the former names
+  a user module may call still work
+- Check: `Installer/Check/Lisp.py` also checks the headers, the blocks, the
+  parentheses and the international command names; the variables with a
+  prefix are listed apart in `Lisp.txt`, not reviewed yet
+
 ### #117 Bring the Python scripts to the Python convention
 
 - Python: every script formatted and checked by Ruff (`ruff.toml` of Aggio

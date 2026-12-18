@@ -21,9 +21,8 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Layer Keys
-;; Opens a window to create and edit the layer keys used by the Dynalisp Apps.
-
+;;; Layer Keys
+;;; Opens a window to create and edit the layer keys used by the Dynalisp Apps.
 (defun c:Agl-LayerKeys ()
   (Remote>>Agl:LayerKeyDialog nil)
   (princ)

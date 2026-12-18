@@ -101,11 +101,12 @@
   n
 )
 
-;; Reset Linetype Scale
-;; Resets the linetype scale of every object in model space and all layouts to 1.0.
-
+;;; Reset Linetype Scale
+;;; Resets the linetype scale of every object in model space and all layouts to 1.0.
 (defun c:Dyl-ResetLinetypeScale (/ *error* doc total spaces oldcmd)
 
+  ;;;  Escape or an error: CMDECHO given back, the undo mark closed, the message said unless the
+  ;;;  user cancelled.
   (defun *error* (msg)
     (if oldcmd (setvar "CMDECHO" oldcmd))
     (if doc (vla-EndUndoMark doc))

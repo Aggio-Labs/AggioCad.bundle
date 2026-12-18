@@ -24,13 +24,13 @@
 
 ;;-------------------------=={ Phases }==------------------------;;
 
-;;  Phase of a layer name for the dialog: its phase code, "" when it is not phased:
+;;;  Phase of a layer name for the dialog: its phase code, "" when it is not phased:
 (defun ph:of (lay codes)
   (cond ((Agl:PhaseOf lay codes)) (""))
 )
 
-;;  Phases of the drawing: ((code description layers objects visibility) ...), code "" being
-;;  the unphased layers. visibility: "Shown", "Hidden", "Partial" or "-" (no layer).
+;;;  Phases of the drawing: ((code description layers objects visibility) ...), code "" being
+;;;  the unphased layers. visibility: "Shown", "Hidden", "Partial" or "-" (no layer).
 (defun ph:stats (codes / tbl rec pha on cnt ss all)
   (setq tbl (mapcar '(lambda (c) (list (car c) 0 0)) codes))
   (while (setq rec (tblnext "LAYER" (not rec)))
@@ -76,9 +76,9 @@
   )
 )
 
-;;  Show (T) or hide (nil) the layers of the phases in the list sel ("" for the unphased
-;;  layers), xref layers included. Hidden layers are turned off and frozen (the current
-;;  layer is only turned off):
+;;;  Show (T) or hide (nil) the layers of the phases in the list sel ("" for the unphased
+;;;  layers), xref layers included. Hidden layers are turned off and frozen (the current
+;;;  layer is only turned off):
 (defun ph:show (sel show codes / cur)
   (setq cur (strcase (getvar "CLAYER")))
   (vlax-for l (vla-get-Layers (vla-get-ActiveDocument (vlax-get-acad-object)))
@@ -97,8 +97,8 @@
   )
 )
 
-;;  Phases switched by Pst-PhaseNext: existing, demolition, new and future work, then the
-;;  other phases that have layers in the drawing:
+;;;  Phases switched by Pst-PhaseNext: existing, demolition, new and future work, then the
+;;;  other phases that have layers in the drawing:
 (defun ph:cycle (codes / rec pha lst)
   (setq lst '("E" "D" "N" "F"))
   (while (setq rec (tblnext "LAYER" (not rec)))
@@ -109,7 +109,7 @@
   (vl-remove-if-not '(lambda (c) (member c lst)) (mapcar 'car codes))
 )
 
-;;  Set the active phase, given by its code (nil: no phase):
+;;;  Set the active phase, given by its code (nil: no phase):
 (defun ph:switch (code)
   (Remote>>Agl:PhaseSet code)
   (princ)
@@ -122,7 +122,7 @@
 ;;  unphased layers), ph:sel (codes of the selected phases), ph:stat (phases of the drawing,
 ;;  see ph:stats).
 
-;;  The values of the window: the active phase, the phases of the drawing, those selected:
+;;;  The values of the window: the active phase, the phases of the drawing, those selected:
 (defun ph:winvals (/ code sel i)
   (setq code    (Remote>>Agl:PhaseGet)
         ph:stat (ph:stats ph:codes)
@@ -158,12 +158,12 @@
   )
 )
 
-;;  Codes of the phases at the indexes str ("0 3") of the list:
+;;;  Codes of the phases at the indexes str ("0 3") of the list:
 (defun ph:winsel (str)
   (mapcar '(lambda (i) (car (nth i ph:codes))) (read (strcat "(" (cond (str) ("")) ")")))
 )
 
-;;  Show ('show), hide ('hide) or isolate ('only) the selected phases:
+;;;  Show ('show), hide ('hide) or isolate ('only) the selected phases:
 (defun ph:winshow (mode)
   (cond
     ((= 'only mode)
@@ -181,9 +181,8 @@
 ;;  The child commands Pst-Phase* below switch the active phase in one go, run by their
 ;;  aliases (PH-E, PH-N...).
 
-;; Layer Phase
-;; Lists the phases of the drawing to set the active phase and show or hide them.
-
+;;; Layer Phase
+;;; Lists the phases of the drawing to set the active phase and show or hide them.
 (defun c:Agl-LayerPhase (/ ph:codes ph:sel ph:stat res sta)
   (setq ph:codes (cons '("" "Unphased") (Agl:PhaseList))
         ph:sel   (list (cond ((Remote>>Agl:PhaseGet)) ("")))
@@ -208,39 +207,32 @@
   (princ)
 )
 
-;; Phase Existing
-;; Sets existing to remain (E) as the active phase: new objects and phased layer keys go to the -E layers.
-
+;;; Phase Existing
+;;; Sets existing to remain (E) as the active phase: new objects and phased layer keys go to the -E layers.
 (defun c:Pst-PhaseExisting () (ph:switch "E"))
 
-;; Phase Demolition
-;; Sets existing to demolish (D) as the active phase: new objects and phased layer keys go to the -D layers.
-
+;;; Phase Demolition
+;;; Sets existing to demolish (D) as the active phase: new objects and phased layer keys go to the -D layers.
 (defun c:Pst-PhaseDemolition () (ph:switch "D"))
 
-;; Phase New Work
-;; Sets new work (N) as the active phase: new objects and phased layer keys go to the -N layers.
-
+;;; Phase New Work
+;;; Sets new work (N) as the active phase: new objects and phased layer keys go to the -N layers.
 (defun c:Pst-PhaseNewWork () (ph:switch "N"))
 
-;; Phase Future Work
-;; Sets future work (F) as the active phase: new objects and phased layer keys go to the -F layers.
-
+;;; Phase Future Work
+;;; Sets future work (F) as the active phase: new objects and phased layer keys go to the -F layers.
 (defun c:Pst-PhaseFutureWork () (ph:switch "F"))
 
-;; Phase Temporary Work
-;; Sets temporary work (T) as the active phase: new objects and phased layer keys go to the -T layers.
-
+;;; Phase Temporary Work
+;;; Sets temporary work (T) as the active phase: new objects and phased layer keys go to the -T layers.
 (defun c:Pst-PhaseTemporaryWork () (ph:switch "T"))
 
-;; Phase None
-;; Clears the active phase: phased layer keys give their layer without phase and auto-phase does nothing.
-
+;;; Phase None
+;;; Clears the active phase: phased layer keys give their layer without phase and auto-phase does nothing.
 (defun c:Pst-PhaseNone () (ph:switch nil))
 
-;; Phase Next
-;; Switches to the next phase: existing, demolition, new and future work, then the other phases used in the drawing.
-
+;;; Phase Next
+;;; Switches to the next phase: existing, demolition, new and future work, then the other phases used in the drawing.
 (defun c:Pst-PhaseNext (/ codes lst)
   (setq codes (Agl:PhaseList)
         lst   (ph:cycle codes)
@@ -248,9 +240,8 @@
   (ph:switch (cond ((cadr (member (Remote>>Agl:PhaseGet) lst))) ((car lst))))
 )
 
-;; Phase Auto Toggle
-;; Turns auto-phase on or off in every drawing: objects created by a command go to the active phase.
-
+;;; Phase Auto Toggle
+;;; Turns auto-phase on or off in every drawing: objects created by a command go to the active phase.
 (defun c:Pst-PhaseAutoToggle ()
   (Remote>>Agl:PhaseAutoSet (not (Remote>>Agl:PhaseAuto-p)))
   (princ)

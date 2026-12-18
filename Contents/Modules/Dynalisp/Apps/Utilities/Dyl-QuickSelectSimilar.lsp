@@ -371,6 +371,7 @@
   (cdr (assoc key *qss:settings*))
 )
 
+;;;  Set the setting key of *qss:settings* to value. Returns value.
 (defun qss:put (key value / old)
   (setq old (assoc key *qss:settings*))
   (setq *qss:settings* (if old
@@ -677,6 +678,8 @@
   (vl-string-right-trim " " result)
 )
 
+;;;  Return the names of the entity types picked: value, the indexes of the list ("0 3"), read
+;;;  in names.
 (defun qss:indices->types (value names)
   (mapcar '(lambda (index) (nth index names))
           (read (strcat "(" value ")"))
@@ -766,14 +769,11 @@
 ;;;   Main command: reference -> window loop -> selection -> grips.
 ;;; --------------------------------------------------------------------------
 
-;; Quick Select Similar
-;; Selects the visible objects matching the types and properties chosen in a window.
-
+;;; Quick Select Similar
+;;; Selects the visible objects matching the types and properties chosen in a window.
 (defun c:Dyl-QuickSelectSimilar (/ *error* old-cmdecho space pre-ss type-counts res status excluded result)
 
-  ;; ------------------------------------------------------------------------
-  ;; Error handler: restores system variables.
-  ;; ------------------------------------------------------------------------
+  ;;; Error handler: restores system variables.
   (defun *error* (msg)
     (if old-cmdecho (setvar "CMDECHO" old-cmdecho))
     (if (and msg (not (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*QUIT*,*EXIT*")))

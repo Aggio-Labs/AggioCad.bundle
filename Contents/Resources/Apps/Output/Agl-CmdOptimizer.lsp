@@ -31,8 +31,8 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Command Optimizer
-;; Turns the redefinition of the save and print commands and REGEN on or off, as in Agl-Settings.
+;;; Command Optimizer
+;;; Turns the redefinition of the save and print commands and REGEN on or off, as in Agl-Settings.
 (defun c:Agl-CmdOptimizer (/ cur new)
   (if (not Agl:RedefineSet)
     (princ "\n--> Output prep not loaded in this drawing (see the AggioCad startup log).")
@@ -52,11 +52,9 @@
   (princ)
 )
 
-;; Save
-;; Runs the output prep steps checked for All saves in Agl-Settings, then the native SAVE dialog.
-;;  The steps of the output prep before the native command cmd, caught: a step that fails
-;;  is said, any command it left running is cancelled, and the native command runs all the
-;;  same, so a drawing is always saved and plotted (an error stopped the save):
+;;;  The steps of the output prep before the native command cmd, caught: a step that fails
+;;;  is said, any command it left running is cancelled, and the native command runs all the
+;;;  same, so a drawing is always saved and plotted (an error stopped the save):
 (defun Agl:PrepSafe (cmd / res)
   (if (and Agl:PrepFor (vl-catch-all-error-p (setq res (vl-catch-all-apply 'Agl:PrepFor (list cmd)))))
     (progn
@@ -66,6 +64,8 @@
   )
 )
 
+;;; Save
+;;; Runs the output prep steps checked for All saves in Agl-Settings, then the native SAVE dialog.
 (defun c:SAVE ()
   (Agl:PrepSafe "SAVE")
   (initdia)
@@ -73,8 +73,8 @@
   (princ)
 )
 
-;; Quick Save
-;; Runs the output prep steps checked for All saves in Agl-Settings, then the native QSAVE.
+;;; Quick Save
+;;; Runs the output prep steps checked for All saves in Agl-Settings, then the native QSAVE.
 (defun c:QSAVE ()
   (Agl:PrepSafe "QSAVE")
   ;; a drawing never saved: QSAVE shows the Save As dialog (no dialog is shown to a
@@ -84,8 +84,8 @@
   (princ)
 )
 
-;; Save As
-;; Runs the output prep steps checked for All saves in Agl-Settings, then the native SAVEAS dialog.
+;;; Save As
+;;; Runs the output prep steps checked for All saves in Agl-Settings, then the native SAVEAS dialog.
 (defun c:SAVEAS ()
   (Agl:PrepSafe "SAVEAS")
   (initdia)
@@ -93,8 +93,8 @@
   (princ)
 )
 
-;; Save As Options
-;; Runs the output prep steps checked for All saves in Agl-Settings, then the native +SAVEAS (its prompts left to the user or menu macro).
+;;; Save As Options
+;;; Runs the output prep steps checked for All saves in Agl-Settings, then the native +SAVEAS (its prompts left to the user or menu macro).
 (defun c:+SAVEAS ()
   (Agl:PrepSafe "+SAVEAS")
   (initdia)
@@ -102,8 +102,8 @@
   (princ)
 )
 
-;; Plot
-;; Runs the output prep steps checked for All prints in Agl-Settings, then the native PLOT dialog.
+;;; Plot
+;;; Runs the output prep steps checked for All prints in Agl-Settings, then the native PLOT dialog.
 (defun c:PLOT ()
   (Agl:PrepSafe "PLOT")
   (initdia)
@@ -111,8 +111,8 @@
   (princ)
 )
 
-;; Publish
-;; Runs the output prep steps checked for All prints in Agl-Settings, then the native PUBLISH dialog.
+;;; Publish
+;;; Runs the output prep steps checked for All prints in Agl-Settings, then the native PUBLISH dialog.
 (defun c:PUBLISH ()
   (Agl:PrepSafe "PUBLISH")
   (initdia)
@@ -120,16 +120,16 @@
   (princ)
 )
 
-;; Plot Preview
-;; Runs the output prep steps checked for PREVIEW in Agl-Settings, then the native PREVIEW.
+;;; Plot Preview
+;;; Runs the output prep steps checked for PREVIEW in Agl-Settings, then the native PREVIEW.
 (defun c:PREVIEW ()
   (Agl:PrepSafe "PREVIEW")
   (vl-cmdf "_.PREVIEW")
   (princ)
 )
 
-;; Export PDF
-;; Runs the output prep steps checked for All prints in Agl-Settings, then the native EXPORTPDF dialog.
+;;; Export PDF
+;;; Runs the output prep steps checked for All prints in Agl-Settings, then the native EXPORTPDF dialog.
 (defun c:EXPORTPDF ()
   (Agl:PrepSafe "EXPORTPDF")
   (initdia)
@@ -137,8 +137,8 @@
   (princ)
 )
 
-;; Export DWF
-;; Runs the output prep steps checked for All prints in Agl-Settings, then the native EXPORTDWF dialog.
+;;; Export DWF
+;;; Runs the output prep steps checked for All prints in Agl-Settings, then the native EXPORTDWF dialog.
 (defun c:EXPORTDWF ()
   (Agl:PrepSafe "EXPORTDWF")
   (initdia)
@@ -146,8 +146,8 @@
   (princ)
 )
 
-;; Export DWFx
-;; Runs the output prep steps checked for All prints in Agl-Settings, then the native EXPORTDWFX dialog.
+;;; Export DWFx
+;;; Runs the output prep steps checked for All prints in Agl-Settings, then the native EXPORTDWFX dialog.
 (defun c:EXPORTDWFX ()
   (Agl:PrepSafe "EXPORTDWFX")
   (initdia)
@@ -155,8 +155,8 @@
   (princ)
 )
 
-;; Regen
-;; Runs the output prep steps checked for REGEN in Agl-Settings (the draw order by default), then the native REGEN.
+;;; Regen
+;;; Runs the output prep steps checked for REGEN in Agl-Settings (the draw order by default), then the native REGEN.
 (defun c:REGEN ()
   (Agl:PrepSafe "REGEN")
   (vl-cmdf "_.REGEN")

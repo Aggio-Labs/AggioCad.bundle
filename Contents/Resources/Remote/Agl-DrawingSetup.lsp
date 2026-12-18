@@ -71,17 +71,17 @@
 
 ;;-------------------------=={ Units }==------------------------;;
 
-;;  Label of a unit preset key, nil when there is no such preset:
+;;;  Label of a unit preset key, nil when there is no such preset:
 (defun Remote>>Agl:UnitsName (key)
   (cadr (assoc key *ds:units*))
 )
 
-;;  T when the current drawing has the units of the preset key:
+;;;  T when the current drawing has the units of the preset key:
 (defun Remote>>Agl:Units-p (key)
   (vl-every '(lambda (p) (equal (getvar (car p)) (cdr p) 1e-8)) (caddr (assoc key *ds:units*)))
 )
 
-;;  Set the units of the preset key in the current drawing:
+;;;  Set the units of the preset key in the current drawing:
 (defun Remote>>Agl:UnitsApply (key)
   (foreach p (caddr (assoc key *ds:units*)) (setvar (car p) (cdr p)))
   (princ)
@@ -89,18 +89,18 @@
 
 ;;-------------------------=={ Grid }==------------------------;;
 
-;;  Label of a grid preset key, nil when there is no such preset:
+;;;  Label of a grid preset key, nil when there is no such preset:
 (defun Remote>>Agl:GridName (key)
   (cadr (assoc key *ds:grids*))
 )
 
-;;  (snap grid major) of the preset key in the units of the current drawing:
+;;;  (snap grid major) of the preset key in the units of the current drawing:
 (defun Remote>>Agl:GridValues (key / g)
   (setq g (assoc key *ds:grids*))
   (append (if (= 1 (getvar "MEASUREMENT")) (cadddr g) (caddr g)) (list (last g)))
 )
 
-;;  T when the current viewport has the snap, grid and major lines of the preset key:
+;;;  T when the current viewport has the snap, grid and major lines of the preset key:
 (defun Remote>>Agl:Grid-p (key / v)
   (setq v (Remote>>Agl:GridValues key))
   (and (equal (getvar "SNAPUNIT") (list (car v) (car v)) 1e-6)
@@ -109,8 +109,8 @@
   )
 )
 
-;;  Set the grid of the preset key in the current viewport, turn it on, with grid snap,
-;;  AUTOSNAP 15 and ortho off:
+;;;  Set the grid of the preset key in the current viewport, turn it on, with grid snap,
+;;;  AUTOSNAP 15 and ortho off:
 (defun Remote>>Agl:GridApply (key / v)
   (setq v (Remote>>Agl:GridValues key))
   (setvar "SNAPUNIT" (list (car v) (car v)))
@@ -125,38 +125,38 @@
 
 ;;-------------------------=={ Defaults }==------------------------;;
 
-;;  "Imperial" or "Metric", the kind of the current drawing (MEASUREMENT 0 or 1):
+;;;  "Imperial" or "Metric", the kind of the current drawing (MEASUREMENT 0 or 1):
 (defun Remote>>Agl:SetupKind ()
   (if (= 1 (getvar "MEASUREMENT")) "Metric" "Imperial")
 )
 
-;;  Default preset key of what ("Units" or "Grid") for kind ("Imperial" or "Metric"),
-;;  nil when it is not checked (or the preset no longer exists):
+;;;  Default preset key of what ("Units" or "Grid") for kind ("Imperial" or "Metric"),
+;;;  nil when it is not checked (or the preset no longer exists):
 (defun Remote>>Agl:SetupDefault (what kind / key)
   (setq key (getenv (strcat "Dynalisp" what kind)))
   (if (and key (assoc key (if (= "Units" what) *ds:units* *ds:grids*))) key)
 )
 
-;;  Make key (nil: not checked) the default of what for kind:
+;;;  Make key (nil: not checked) the default of what for kind:
 (defun Remote>>Agl:SetupDefaultSet (what kind key)
   (setenv (strcat "Dynalisp" what kind) (cond (key) ("")))
 )
 
-;;  T when the drawings are checked against the defaults (Drawing defaults in Agl-Settings,
-;;  DynalispSetupOn user setting, off by default). Off, the defaults are kept but unused:
+;;;  T when the drawings are checked against the defaults (Drawing defaults in Agl-Settings,
+;;;  DynalispSetupOn user setting, off by default). Off, the defaults are kept but unused:
 (defun Remote>>Agl:SetupOn-p ()
   (= "1" (getenv "DynalispSetupOn"))
 )
 
-;;  Turn the check of the drawings against the defaults on or off:
+;;;  Turn the check of the drawings against the defaults on or off:
 (defun Remote>>Agl:SetupOnSet (on)
   (setenv "DynalispSetupOn" (if on "1" "0"))
 )
 
-;;  Check the current drawing against the defaults of its kind and set what differs. The
-;;  drawing is not marked as modified by it (a drawing only looked at is not asked to be
-;;  saved), it is set again the next time it opens. Returns a status line, nil when no
-;;  default is set for the kind of the drawing, "off..." when the check is off:
+;;;  Check the current drawing against the defaults of its kind and set what differs. The
+;;;  drawing is not marked as modified by it (a drawing only looked at is not asked to be
+;;;  saved), it is set again the next time it opens. Returns a status line, nil when no
+;;;  default is set for the kind of the drawing, "off..." when the check is off:
 (defun Remote>>Agl:SetupWatch (/ kind u g done)
   (setq kind (Remote>>Agl:SetupKind)
         u    (Remote>>Agl:SetupDefault "Units" kind)

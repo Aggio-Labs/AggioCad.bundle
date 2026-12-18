@@ -21,10 +21,9 @@
 ;#region File and Directory
 
 
-;;  Read every line of a file into a list of strings and print each line
-;;  Arguments: *dir - directory path (with trailing separator), *fle - file name
-;;  Result stored in global *lst
-
+;;;  Read every line of a file into a list of strings and print each line
+;;;  Arguments: *dir - directory path (with trailing separator), *fle - file name
+;;;  Result stored in global *lst
 (defun Remote>>Agl:fle->Lst (*dir *fle / *id *row)
   (setq *id (open (strcat *dir *fle) "r"))
   (setq *lst '())
@@ -38,10 +37,9 @@
 )
 
 
-;;  Read every line of a CSV file, split it into fields and print the
-;;  first 6 fields of each row as a list (list of lists)
-;;  Arguments: *dir - directory path (with trailing separator), *fle - file name
-
+;;;  Read every line of a CSV file, split it into fields and print the
+;;;  first 6 fields of each row as a list (list of lists)
+;;;  Arguments: *dir - directory path (with trailing separator), *fle - file name
 (defun Remote>>Agl:Lst->Lol (*dir *fle / *id *lst *row *col)
   (setq *id (open (strcat *dir *fle) "r"))
   (while (setq *row (read-line *id))
@@ -63,11 +61,10 @@
 )
 
 
-;;  Split a delimited string into a list of individual strings
-;;  Delimiters: ; : \ | / ,  (double quotes are stripped)
-;;  Argument: *row - string to split
-;;  Returns the list of strings
-
+;;;  Split a delimited string into a list of individual strings
+;;;  Delimiters: ; : \ | / ,  (double quotes are stripped)
+;;;  Argument: *row - string to split
+;;;  Returns the list of strings
 (defun Remote>>Agl:Sep->Lst (*row / *chr *ctr *lst *wrd)
   (setq *ctr 1)
   (setq *lst '())
@@ -89,10 +86,9 @@
 )
 
 
-;;  Join a list of strings into a single comma-separated string
-;;  Requires global *lst to be set
-;;  Result stored in global *str
-
+;;;  Join a list of strings into a single comma-separated string
+;;;  Requires global *lst to be set
+;;;  Result stored in global *str
 (defun Remote>>Agl:Lst->CmaStr (/ *ctr)
   (setq *ctr 0)
   (setq *str "")
@@ -107,9 +103,8 @@
 )
 
 
-;;  Copy a file as a .txt file in the same directory
-;;  Requires globals *dir and *fle to be set
-
+;;;  Copy a file as a .txt file in the same directory
+;;;  Requires globals *dir and *fle to be set
 (defun Remote>>Agl:FleCopyAsTxt ()
   (vl-file-copy
     (strcat *dir "\\" *fle)
@@ -120,9 +115,8 @@
 )
 
 
-;;  Copy a file from one directory to another
-;;  Requires globals *dir:in, *dir:out and *fle to be set
-
+;;;  Copy a file from one directory to another
+;;;  Requires globals *dir:in, *dir:out and *fle to be set
 (defun Remote>>Agl:FleCopyTo ()
   (vl-file-copy
     (strcat *dir:in "\\" *fle)
@@ -138,16 +132,14 @@
 ;#region Lists and CSV
 
 
-;;  Return a copy of a list with the item at index i replaced by val:
-
+;;;  Return a copy of a list with the item at index i replaced by val:
 (defun Remote>>Agl:ListSubst (lst i val / n)
   (setq n -1)
   (mapcar '(lambda (x) (if (= i (setq n (1+ n))) val x)) lst)
 )
 
 
-;;  Return a copy of a list with val inserted at index i:
-
+;;;  Return a copy of a list with val inserted at index i:
 (defun Remote>>Agl:ListInsert (lst i val)
   (if (and lst (< 0 i))
     (cons (car lst) (Remote>>Agl:ListInsert (cdr lst) (1- i) val))
@@ -156,16 +148,15 @@
 )
 
 
-;;  Return a copy of a list without the item at index i:
-
+;;;  Return a copy of a list without the item at index i:
 (defun Remote>>Agl:ListRemove (lst i / n)
   (setq n -1)
   (vl-remove-if '(lambda (x) (= i (setq n (1+ n)))) lst)
 )
 
 
-;;  The names of the header (the first line) of the CSV file fle, divided by its separator as
-;;  in Agl:CsvRead, nil when it cannot be read:
+;;;  The names of the header (the first line) of the CSV file fle, divided by its separator as
+;;;  in Agl:CsvRead, nil when it cannot be read:
 (defun Agl:CsvHead (fle / des str)
   (cond
     ((not fle) nil)
@@ -188,16 +179,15 @@
 (setq Remote>>Dyl:CsvHead Agl:CsvHead)  ; former name, for a module of the user written before AggioCad (MyTools)
 
 
-;;  Read the rows of a CSV file, header row excluded. Each row is cut or padded to
-;;  n cells trimmed of spaces. The separator (";", tab or ",") is detected from the
-;;  header row, so the files written by Agl:LM:writecsv are read back on any
-;;  Windows list separator setting.
-;;  When AggioCad.Core.dll (Installer\Core) is loaded, the file is read by it, once per
-;;  session of AutoCAD for every drawing, and read again only when it changed (Agl:Data,
-;;  the same rows); without it, it is read here.
-;;  Arguments: fle - full path of the CSV file, n - number of cells per row
-;;  Returns nil when the file does not exist
-
+;;;  Read the rows of a CSV file, header row excluded. Each row is cut or padded to
+;;;  n cells trimmed of spaces. The separator (";", tab or ",") is detected from the
+;;;  header row, so the files written by Agl:LM:writecsv are read back on any
+;;;  Windows list separator setting.
+;;;  When AggioCad.Core.dll (Installer\Core) is loaded, the file is read by it, once per
+;;;  session of AutoCAD for every drawing, and read again only when it changed (Agl:Data,
+;;;  the same rows); without it, it is read here.
+;;;  Arguments: fle - full path of the CSV file, n - number of cells per row
+;;;  Returns nil when the file does not exist
 (defun Agl:CsvRead (fle n)
   (if Agl:Data
     (Agl:Data fle n)
@@ -206,6 +196,9 @@
 )
 (setq Remote>>Dyl:CsvRead Agl:CsvRead)  ; former name, for a module of the user written before AggioCad (MyTools)
 
+;;;  Agl:CsvRead without AggioCad.Core.dll: read the rows of the CSV file fle, header row
+;;;  excluded, each cut or padded to n cells trimmed of spaces, the separator found in the
+;;;  header row. nil when the file cannot be opened.
 (defun Remote>>Agl:CsvReadLisp (fle n / des str sep idx row lst)
   (repeat n (setq idx (cons (setq n (1- n)) idx)))
   (if (setq des (open fle "r"))
@@ -236,12 +229,11 @@
 )
 
 
-;;  Write the rows lst (the header first) to the CSV file csv (Agl:LM:writecsv), and tell
-;;  AggioCad.Core.dll to read it again (Agl:DataDrop): a file written twice within the same
-;;  tick of the clock, at the same size, would have the same date. Every data file read with
-;;  Agl:CsvRead is written with it. Returns T on success, nil when the file cannot be
-;;  written (open in Excel):
-
+;;;  Write the rows lst (the header first) to the CSV file csv (Agl:LM:writecsv), and tell
+;;;  AggioCad.Core.dll to read it again (Agl:DataDrop): a file written twice within the same
+;;;  tick of the clock, at the same size, would have the same date. Every data file read with
+;;;  Agl:CsvRead is written with it. Returns T on success, nil when the file cannot be
+;;;  written (open in Excel):
 (defun Agl:CsvWrite (lst csv / ok)
   (setq ok (Agl:LM:writecsv lst csv))
   (if Agl:DataDrop (Agl:DataDrop csv))
@@ -253,12 +245,11 @@
 (setq Remote>>Dyl:CsvWrite Agl:CsvWrite)  ; former name, for a module of the user written before AggioCad (MyTools)
 
 
-;;  List the names defined in the support files of a type: "pat" (hatch patterns)
-;;  or "lin" (linetypes). Every *.<ext> file of the support path folders (ACAD
-;;  environment variable + folder of acad.<ext>) is read; a definition line starts
-;;  with "*NAME, description".
-;;  Returns the names in upper case, sorted, without duplicates
-
+;;;  List the names defined in the support files of a type: "pat" (hatch patterns)
+;;;  or "lin" (linetypes). Every *.<ext> file of the support path folders (ACAD
+;;;  environment variable + folder of acad.<ext>) is read; a definition line starts
+;;;  with "*NAME, description".
+;;;  Returns the names in upper case, sorted, without duplicates
 (defun Remote>>Agl:SupportDefs (ext / str pos dir dirs des nam lst)
   (setq str (strcat (cond ((getenv "ACAD")) ("")) ";"))
   (if (findfile (strcat "acad." ext))
