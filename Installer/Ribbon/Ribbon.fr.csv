@@ -8,6 +8,7 @@ Panel:Analysis;Analyse;
 Panel:Troubleshooting;Dépannage;
 Panel:AggioCad;AggioCad;
 AGL-GALLERY;Galerie;Ouvre la galerie des préréglages de dessin rapide et de forme rapide, et dessine celui cliqué.
+AGL-TOOLPALETTE;Palette d'outils;Affiche la palette d'outils à côté du dessin : les outils des catalogues, chacun dessiné d'un clic.
 PST-MATERIALASSIGN;Attribuer un matériau;Donne un matériau aux hachures et contours fermés sélectionnés, ou le leur retire, pour qu'un détail dessiné sans AggioCad sache de quoi il est fait.
 PST-MATERIALMATCH;Copier le matériau;Donne le matériau d'un objet à d'autres hachures et contours fermés.
 PST-MATERIALSHOW;Afficher le matériau;Affiche le matériau des objets sélectionnés, avec ses données, l'outil et le préréglage qui les ont dessinés.

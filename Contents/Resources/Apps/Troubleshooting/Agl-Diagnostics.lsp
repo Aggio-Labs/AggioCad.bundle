@@ -632,6 +632,27 @@
       )
     )
   )
+  ;;  The tool palette (Agl-ToolPalette) shows the tool catalogs (Res\Catalogs, read by
+  ;;  AggioCad.Core.dll, the palette set of AggioCad.Windows.dll): a DLL older than AggioCad
+  ;;  has no Agl:CatalogRun or Agl:ToolPalette; each problem of the catalogs is listed:
+  (cond
+    ((not Agl:Data))
+    ((not (and Agl:CatalogRun Agl:ToolPalette))
+     (dg:bad (strcat "The tool palette cannot open: "
+                     (dg:dll (if Agl:CatalogRun "AggioCad.Windows.dll" "AggioCad.Core.dll"))
+                     " is not loaded or is older than AggioCad (close AutoCAD, then git checkout -- the DLL)"
+             )
+     )
+    )
+    (T
+     ((lambda (bad)
+        (dg:kv "Tool catalogs" (if bad (strcat (itoa (length bad)) " problem(s)") "no problem"))
+        (foreach x bad (dg:bad (strcat "Tool catalogs: " x)))
+      )
+       (Agl:CatalogProblems *agl:contents)
+     )
+    )
+  )
   ;;  The simulation of a 2D detail (Agl-Simulation) reads the detail with
   ;;  AggioCad.Simulation.dll:
   (if (not Agl:SimulationRead)
