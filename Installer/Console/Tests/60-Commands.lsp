@@ -16,7 +16,8 @@
 )
 
 ;;; The commands a file names in its column col that are neither commands of the Startup
-;;; Suite nor commands of AutoCAD (getcname).
+;;; Suite, nor commands defined in the drawing (the commands of the custom presets), nor
+;;; commands of AutoCAD (getcname).
 ;;; rel - the file, relative to the bundle
 ;;; col - the name of its column of commands
 ;;; Returns the names not found, nil when every name is found.
@@ -28,7 +29,13 @@
   )
   (if (not idx)
     (list (strcat "no column " col))
-    (vl-remove-if '(lambda (cmd) (or (= "" cmd) (member (strcase cmd) names) (getcname cmd)))
+    (vl-remove-if '(lambda (cmd)
+                     (or (= "" cmd)
+                         (member (strcase cmd) names)
+                         (eval (read (strcat "C:" cmd)))
+                         (getcname cmd)
+                     )
+                   )
                   (mapcar '(lambda (row) (vl-string-left-trim "Cc:" (nth idx row)))
                           (Agl:CsvRead file (length head))
                   )
