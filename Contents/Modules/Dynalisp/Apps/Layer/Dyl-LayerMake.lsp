@@ -125,12 +125,17 @@
 
 
   ;; Build data into a list of (name . description), without the names twice:
+  ;; (Maj$ and Majr are a variable major group only in the Major column, the second: Majr
+  ;; is also the minor group of the major contours, C-TOPO-MAJR)
   (foreach *row *data
-    (setq *str '())
+    (setq *str '()
+          *col 0
+    )
     (foreach *fld (Local>>FirstN 5 *row)
+      (setq *col (1+ *col))
       (cond
         ((wcmatch *fld "$$,`?`?") (setq *fld *ddr))
-        ((wcmatch *fld "Maj$,Majr") (setq *fld *maj))
+        ((and (= 2 *col) (wcmatch *fld "Maj$,Majr")) (setq *fld *maj))
         ((= *fld "0000") (setq *fld *nbr))
       )
       (setq *fld (vl-string-trim " " (vl-string-translate "?~" "  " *fld)))

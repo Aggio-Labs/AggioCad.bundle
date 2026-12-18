@@ -233,7 +233,7 @@
 ;;  shown), ldo:lst (the rows of the window of the preset shown), ldo:sel (indexes of the
 ;;  rows selected, the one shown first), ldo:sort (the sort, index in *ldo:sorts*),
 ;;  ldo:pref / ldo:dwg (the preferred preset and the preset of the drawing, nil: it uses the
-;;  preferred one), ldo:scan (what the rules give their level to, see ldo:scan),
+;;  preferred one), ldo:found (what the rules give their level to, see ldo:scan),
 ;;  ldo:dwgtypes (the object types of the drawing, see ldo:dwgitems), ldo:ents (the objects
 ;;  of each rule, see ldo:scan), ldo:defs (the default rules, counted once), ldo:msg /
 ;;  ldo:err (what the window says).
@@ -590,10 +590,10 @@
                    )
                   )
                 )
-        ldo:scan (ldo:scan ldo:lst)
-        ldo:lst (ldo:winfill ldo:lst prods ldo:scan)
+        ldo:found (ldo:scan ldo:lst)
+        ldo:lst (ldo:winfill ldo:lst prods ldo:found)
         active  (cond (ldo:dwg) (ldo:pref))
-        oth     (assoc -1 ldo:scan)
+        oth     (assoc -1 ldo:found)
   )
   (append
     (list (cons "rules/rows" ldo:lst)
@@ -686,7 +686,7 @@
 ;;; Draw Order
 ;;; Edits the draw order levels of the Dynalisp layers (annotation on top, hatches at the bottom), chooses the preferred and drawing presets and restacks the drawing.
 (defun c:Agl-DrawOrder (/ ldo:sets ldo:sets0 ldo:old ldo:pst ldo:lst ldo:sel ldo:sort ldo:pref ldo:dwg ldo:pref0 ldo:dwg0
-                        ldo:ren ldo:scan ldo:ents ldo:defs ldo:dwgtypes ldo:regen ldo:msg ldo:err ldo:zoom res sta out
+                        ldo:ren ldo:found ldo:ents ldo:defs ldo:dwgtypes ldo:regen ldo:msg ldo:err ldo:zoom res sta out
                         save err nam i x
                        )
   (setq ldo:sets  (mapcar '(lambda (s) (cons (car s) (ldo:norm (cdr s)))) (ldo:presets))

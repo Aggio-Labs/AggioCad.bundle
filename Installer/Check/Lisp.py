@@ -50,7 +50,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 BASELINE = os.path.join(HERE, 'Lisp.txt')
 # The folders read, relative to the repository:
-FOLDERS = [os.path.join('Contents', 'Resources'), os.path.join('Contents', 'Modules', 'Dynalisp')]
+FOLDERS = [
+    os.path.join('Contents', 'Resources'),
+    os.path.join('Contents', 'Modules', 'Dynalisp'),
+    os.path.join('Installer', 'Console'),
+]
 # The first lines of Lisp.txt, then the line before the names with a prefix:
 HEADER = (
     '# The variables a function sets on purpose for another one (a local of its caller, or a\n'

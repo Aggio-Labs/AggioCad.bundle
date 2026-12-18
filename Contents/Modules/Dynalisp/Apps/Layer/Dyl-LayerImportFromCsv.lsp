@@ -35,7 +35,8 @@
 ;;   M-FLOR  - Mechanical Floor Plan
 ;;   IMPORTLAYERS - Browse for any CSV (no layer state)
 ;;
-;; Preset CSV files must live in the same folder as this LSP.
+;; Preset CSV files live in the Res folder of the module (preset_*.csv):
+;; the layers of the plan in their colors, the others in gray (ACI 8).
 ;; CSV format matches the EXPORTLAYERS companion routine:
 ;;   Layer Name,Color,Lineweight,Linetype,Plot,Transparency,
 ;;   On/Off,Freeze,New VP Freeze,Description
@@ -45,14 +46,11 @@
 ;; ==================================================================
 ;; CAPTURE LSP FOLDER AT LOAD TIME
 ;; ==================================================================
+;;  The preset CSV files are in the Res folder of the module (*dyl:dylres, Dyl-Paths.lsp);
+;;  the folder of the drawing when it is missing.
 (setq *il-lsp-folder* (cond
-                        ((findfile "import_layers_from_csv.lsp")
-                         (strcat
-                           (vl-filename-directory
-                             (findfile "import_layers_from_csv.lsp")
-                           )
-                           "\\"
-                         )
+                        ((and *dyl:dylres (vl-file-directory-p *dyl:dylres))
+                         (strcat *dyl:dylres "\\")
                         )
                         (T (getvar "DWGPREFIX"))
                       )

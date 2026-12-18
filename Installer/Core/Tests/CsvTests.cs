@@ -170,5 +170,35 @@ namespace AggioCad.Core.Tests
             Assert.True(als.Rows.Count > 300);
             Assert.All(als.Rows, r => Assert.StartsWith("C:", Csv.Fit(r, 2)[1], StringComparison.OrdinalIgnoreCase));
         }
+
+        /// <summary>
+        /// A file with a byte order mark is read in the encoding of its mark, whatever the
+        /// encoding asked, as (open file "r") of AutoLISP does; a file without one in the
+        /// encoding asked.
+        /// </summary>
+        [Fact]
+        public void AFileWithAByteOrderMarkIsReadInItsEncoding()
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "AggioCad.Core.Tests", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                var bom = Path.Combine(dir, "Bom.csv");
+                File.WriteAllText(bom, "Name;Description\r\nA;Cr\u00e9er\r\n", new UTF8Encoding(true));
+                var t = Csv.ReadFile(bom, Encoding.Latin1);
+                Assert.Equal(new[] { "Name", "Description" }, t.Header);
+                Assert.Equal(new[] { "A", "Cr\u00e9er" }, t.Rows[0]);
+                var ansi = Path.Combine(dir, "Ansi.csv");
+                File.WriteAllText(ansi, "Name;Description\r\nA;Cr\u00e9er\r\n", Encoding.Latin1);
+                Assert.Equal(new[] { "A", "Cr\u00e9er" }, Csv.ReadFile(ansi, Encoding.Latin1).Rows[0]);
+                var utf8 = Path.Combine(dir, "Utf8.csv");
+                File.WriteAllText(utf8, "Name;Description\r\nA;Cr\u00e9er\r\n", new UTF8Encoding(false));
+                Assert.Equal(new[] { "A", "Cr\u00c3\u00a9er" }, Csv.ReadFile(utf8, Encoding.Latin1).Rows[0]);
+            }
+            finally
+            {
+                Directory.Delete(dir, true);
+            }
+        }
     }
 }

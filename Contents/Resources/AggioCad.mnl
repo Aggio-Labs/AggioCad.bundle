@@ -84,11 +84,25 @@
         *agl:prepcmds*   (apply 'append *agl:prepgroups*)
   )
 
-  ;;Default Autocad ActiveX variables:
-  (setq *acad:obj (vlax-get-acad-object))
-  (setq *acad:pref (vla-get-Preferences *acad:obj))
-  (setq *acad:fileprefs (vla-get-files *acad:pref))
-  (setq *acad:activedoc (vla-get-ActiveDocument *acad:obj))
+  ;;  Default Autocad ActiveX variables. Where ActiveX is missing (the AutoCAD Core Console,
+  ;;  which runs the test bench of Installer\Console: vlax-get-acad-object gives nil there),
+  ;;  they stay nil, so that the rest of the startup still runs, each step that needs them
+  ;;  stopped by its own error:
+  (if
+    (or (/= 'VLA-OBJECT (type (setq *acad:obj (vl-catch-all-apply 'vlax-get-acad-object nil))))
+        (vl-catch-all-error-p
+          (vl-catch-all-apply
+            '(lambda ()
+               (setq *acad:pref       (vla-get-Preferences *acad:obj)
+                     *acad:fileprefs  (vla-get-files *acad:pref)
+                     *acad:activedoc  (vla-get-ActiveDocument *acad:obj)
+               )
+             )
+          )
+        )
+    )
+    (setq *acad:obj nil *acad:pref nil *acad:fileprefs nil *acad:activedoc nil)
+  )
 
   ;;;  Reactor r made to run only while its drawing is in front (by default the reactors of
   ;;;  every open drawing run on the events of any drawing). Never stops a startup: an
