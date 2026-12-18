@@ -49,6 +49,9 @@ applies before each commit:
 - `dotnet test Installer/Core/Tests` and `dotnet test
   Installer/Simulation/Tests`; `dotnet build Installer/<Plugin> -c Debug` for a
   .NET plugin changed.
+- On a computer with AutoCAD 2025 or later only, not here: the console test
+  bench, `powershell -ExecutionPolicy Bypass -File Installer/Console/Run.ps1`,
+  after changing AutoLISP code or a data file (*Tests* in the conventions).
 
 ## Work and commits
 
