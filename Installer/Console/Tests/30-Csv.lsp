@@ -56,3 +56,33 @@
                (Bench:Equal (Agl:CsvHead csv) nil "Agl:CsvHead")
              )
 )
+
+;;; Agl:UserFile while the test below runs: the user copy of the aliases is the file
+;;; *bench:aliases*, any other file the one Agl:UserFile gives (*bench:userfile*).
+(defun Bench:AliasUserFile (path)
+  (if (= path *agl:alias) *bench:aliases* (*bench:userfile* path))
+)
+
+(Bench:Test "Csv" "A user copy of the aliases gets the new default aliases"
+            '(lambda (/ res)
+               ;;  Agl:AliasRead reads the user copy (User\Resources\Aliases.csv) in place of
+               ;;  the default, which a clone without User folder never shows: the copy given
+               ;;  here keeps DIAG and removed CHCOLOR (a row without command).
+               (setq *bench:aliases*  (strcat *bench:work* "\\Aliases-User.csv")
+                     *bench:userfile* Agl:UserFile
+                     Agl:UserFile     Bench:AliasUserFile
+               )
+               (Agl:CsvWrite '(("Alias" "Command") ("C:DIAG" "C:AGL-DIAGNOSTICS") ("C:CHCOLOR" "")) *bench:aliases*)
+               (setq res          (vl-catch-all-apply 'Agl:AliasRead nil)
+                     Agl:UserFile *bench:userfile*
+               )
+               (Bench:True (not (vl-catch-all-error-p res)) "Agl:AliasRead runs")
+               (if (not (vl-catch-all-error-p res))
+                 (progn
+                   (Bench:Equal (assoc "DIAG" res) '("DIAG" . "AGL-DIAGNOSTICS") "an alias of the copy kept")
+                   (Bench:Equal (assoc "CHCOLOR" res) nil "a default alias removed never comes back")
+                   (Bench:True (assoc "BATCH-INSERT" res) "a default alias the copy does not have added")
+                 )
+               )
+             )
+)
