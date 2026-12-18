@@ -38,6 +38,11 @@ commits.
   lap and joints of a preset with Custom band settings (`(and on value)`), so
   Linear and Offset stopped with *bad argument type: numberp: T*
 
+### #128 Import the rulesets with no bypass
+
+- Conventions, *Rules of GitHub*: no bypass of `main.json`, since no workflow
+  pushes to `main` here
+
 ### #121 Check the code on each push with the shared workflows
 
 - `.github/workflows/checks.yml`: the shared checks of Aggio Labs (files,

@@ -704,12 +704,11 @@ AggioCad adds:
   asks for the release, as a plain tag (`git tag v2.3 origin/main`), never an
   annotated one (`-a`): an annotated tag carries the email of its author, and
   GitHub refuses it when that email is private (GH007).
-- **Rules of GitHub**: the rulesets of the Git convention, with GitHub Actions
-  allowed to push to `main` in the copy of `main.json` of this repository
-  (`"bypass_actors"`:
-  `{ "actor_id": 15368, "actor_type": "Integration", "bypass_mode": "always" }`),
-  since its workflows push the pictures of the windows and the ribbon built
-  again.
+- **Rules of GitHub**: the rulesets of the Git convention, imported as they
+  are, with no bypass: the workflows that build the pictures of the windows and
+  the ribbon commit them to the work branch only (on `main` they are an
+  artifact of the run), and the docs workflow pushes to AggioCad.docs with its
+  deploy key.
 
 *Why: each merge is a `git pull`, an index of the Startup Suite made again and a
 test in AutoCAD for the user, so changes tried and merged in batches cost that
