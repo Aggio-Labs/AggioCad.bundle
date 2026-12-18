@@ -202,6 +202,34 @@ namespace AggioCad.Core.Tests
         }
 
         [Fact]
+        public void OverridesGiveTheColumnsTheLispPutsOverThePreset()
+        {
+            using var t = Sample();
+            var cat = Read(t);
+            var h = Presets.QuickDraw.Header;
+            var c = cat.ComponentOf("cp-Board");
+            var o = Catalog.Overrides(h, c, c.SizeOf("50 mm"));
+            Assert.Equal(new[] { (3, "mt-Xps"), (Catalog.IndexOf(h, "Width"), "50"), (Catalog.IndexOf(h, "Justify"), "Edge") }, o);
+            // Without material nor size, nothing:
+            Assert.Empty(Catalog.Overrides(h, cat.ComponentOf("cp-Stud"), null));
+            // A size that changes the material wins over the component:
+            var s = new ComponentSize { Name = "x", Values = { ("Material", "mt-Eps"), ("Group", "Other") } };
+            Assert.Equal(new[] { (3, "mt-Eps") }, Catalog.Overrides(h, c, s));
+        }
+
+        [Fact]
+        public void PresetOfReadsTheTargetOfAPresetTool()
+        {
+            using var t = Sample();
+            var cat = Read(t);
+            Assert.Equal(("QuickDraw", "qd-Concrete"), Catalog.PresetOf(cat.ToolOf("tl-Concrete")));
+            Assert.Equal(("QuickShape", "qs-X"), Catalog.PresetOf(new Tool { Kind = "preset", Target = "quickshape: qs-X" }));
+            Assert.Null(Catalog.PresetOf(new Tool { Kind = "preset", Target = "Other:qd-X" }));
+            Assert.Null(Catalog.PresetOf(new Tool { Kind = "preset", Target = "QuickDraw:" }));
+            Assert.Null(Catalog.PresetOf(null));
+        }
+
+        [Fact]
         public void TheUserLayerIsWrittenAndReset()
         {
             using var t = Sample();

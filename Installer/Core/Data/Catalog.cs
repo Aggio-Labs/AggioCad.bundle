@@ -380,14 +380,39 @@ namespace AggioCad.Core.Data
         public static string[] Apply(string[] header, string[] row, Component c, ComponentSize size)
         {
             var res = (string[])row.Clone();
+            foreach (var (i, val) in Overrides(header, c, size)) if (i < res.Length) res[i] = val;
+            return res;
+        }
+
+        // What a size puts over the row of a preset (its header, as its spec), as Apply: the
+        // index of each column it changes and its value, the material of the component first
+        // when it names one (a size may change it again). The Lisp draws a component that way
+        // (Agl:CatalogRun of AggioCad.Core.dll), on the preset it reads itself:
+        public static List<(int Index, string Value)> Overrides(string[] header, Component c, ComponentSize size)
+        {
+            var res = new List<(int, string)>();
             void Put(string col, string val)
             {
                 int i = IndexOf(header, col);
-                if (i >= 0 && i < res.Length && IndexOf(Fixed, col) < 0) res[i] = val;
+                if (i < 0 || IndexOf(Fixed, col) >= 0) return;
+                res.RemoveAll(x => x.Item1 == i);
+                res.Add((i, val ?? ""));
             }
             if (c != null && c.Material.Length > 0) Put("Material", c.Material);
             if (size != null) foreach (var (col, val) in size.Values) Put(col, val);
             return res;
+        }
+
+        // The method and the preset of a tool of kind preset (its target "<Tool>:<preset id>",
+        // QuickDraw:qd-Concrete); null when its target is not one:
+        public static (string Method, string Preset)? PresetOf(Tool t)
+        {
+            if (t == null) return null;
+            int k = t.Target.IndexOf(':', StringComparison.Ordinal);
+            if (k <= 0 || k == t.Target.Length - 1) return null;
+            string m = t.Target.Substring(0, k).Trim(), id = t.Target.Substring(k + 1).Trim();
+            if (SpecOf(m) == null || id.Length == 0) return null;
+            return (Methods.First(x => Is(x.Method, m)).Method, id);
         }
 
         // The ids of a list joined by | (or ,), spaces trimmed, empty ones left out:
