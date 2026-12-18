@@ -20,6 +20,15 @@ commits.
 
 ## Next
 
+### #134 Draw the scaled lineweights lighter when a layout opens
+
+- Scaled lineweights: solid, gradient and background hatches and polylines of
+  their own width left to AutoCAD from `WorldDraw` (`Wide.Plain`), kept
+- `Wide`: one polyline per thread for the bands (`Fresh`), no `GetPlane` per
+  draw, plot style name read only with named plot styles
+- `(Agl:ScaledLineweights "Off" "hatches"|"blocks"|"xrefs"|"ends")`: a part
+  left to AutoCAD for the session (`Parts.cs`); DIAG-RECORD times hatches apart
+
 ### #131 Fix the startup when the aliases have a user copy
 
 - `Agl:AliasRead` called `rassoc`, not in AutoLISP: with a user copy of
