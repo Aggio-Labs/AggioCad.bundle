@@ -20,6 +20,21 @@ commits.
 
 ## Next
 
+### The Components tab of the Manager
+
+- `Agl-Components` (`Apps/Draw/Agl-Components.lsp`, a row of `*agl:mgrtabs*`):
+  the components of the catalogs edited as presets in
+  `Res/Agl-Components.xaml`, shown by `(Agl:ComponentWindow file ctx)`
+  (`ComponentKind` of `PresetTabs.cs`), previews given by the Lisp at -3
+  (`("specs" (id . spec) ...)`)
+- Core: `ComponentTab` (`RowOf`, `SizesOf`, `RowCheck`, `Write` to the user's
+  layer: `PutRow`, `PutSizes`, `ResetRow`, `HideRow`); `PresetTab.Write`
+  virtual; `TabKind.FileOf` names the file in the message when a save fails;
+  `Agl:CatalogComponents`; 2 tests
+- `Agl:ToolPaletteShown`: the palette is shown again once the components are
+  saved
+- Shots: `Agl-Components.txt`, picture `Agl-Components-window.png`
+
 ### Component sizes in the drawing
 
 - A component drawn keeps `Component`, `Size` and `Piece` in the AggioCad data

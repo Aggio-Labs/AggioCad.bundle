@@ -23,6 +23,8 @@
 //   (Agl:MatWindow file ctx)     the Materials (MatTab, Res\Agl-Materials.xaml)
 //   (Agl:ShapeWindow file ctx)   Quick Shape (ShapeTab, Res\Agl-QuickShape.xaml)
 //   (Agl:QuickDrawWindow file ctx)   Quick Draw (QuickDrawTab, Res\Agl-QuickDraw.xaml)
+//   (Agl:ComponentWindow file ctx)   the Components of the catalogs (ComponentTab,
+//                                Res\Agl-Components.xaml)
 //
 // The 860 assemblies, made into rows by the Core, given to the Lisp, then by the Lisp to
 // Agl:Window, took most of the time of the tab. The Lisp (Agl:QuickDrawAsmDialog of
@@ -60,6 +62,8 @@
 //                                Groups window, ("put" (column . value) ...) values given to
 //                                the presets selected, ("addpat" . pattern) a pattern added to
 //                                the Pattern list, ("addfound" . pattern) one found once rebuilt
+//   ("specs" (id . spec) ...)    the Components: the preview of each component (its first
+//                                size), made by the Lisp (Agl:ComponentsSpecs)
 //   ("vals" (key . value) ...)   the values of Agl:WinShow: the tabs of the Manager and the
 //                                Open Docs buttons
 //
@@ -123,6 +127,9 @@ namespace AggioCad.Windows
         [LispFunction("Agl:ShapeWindow")]
         public object Shape(ResultBuffer args) => Show(args, "Agl:ShapeWindow", () => TabRun.Shape);
 
+        [LispFunction("Agl:ComponentWindow")]
+        public object Component(ResultBuffer args) => Show(args, "Agl:ComponentWindow", () => TabRun.Component);
+
         [LispFunction("Agl:QuickDrawWindow")]
         public object QuickDraw(ResultBuffer args) => Show(args, "Agl:QuickDrawWindow", () => TabRun.QuickDraw);
 
@@ -153,6 +160,7 @@ namespace AggioCad.Windows
         public static readonly TabKind Mat = new MatKind();
         public static readonly TabKind Shape = new ShapeKind();
         public static readonly TabKind QuickDraw = new QuickDrawKind();
+        public static readonly TabKind Component = new ComponentKind();
 
         public static Lisp.List Get(Lisp.List ctx, string key)
         {
@@ -334,7 +342,7 @@ namespace AggioCad.Windows
             {
                 try
                 {
-                    AcApp.ShowAlertDialog("Error: the presets could not be saved to\n" + Presets.FileW(b, t.Tool) + "\n(is it open in Excel?)");
+                    AcApp.ShowAlertDialog("Error: the presets could not be saved to\n" + k.FileOf(b, t) + "\n(is it open in Excel?)");
                 }
                 catch { }
             }
@@ -585,6 +593,11 @@ namespace AggioCad.Windows
         /// The codes that save the presets first, then go to the Lisp (Quick Shape, Open library):
         /// </summary>
         public virtual bool SavesFirst(int status) => false;
+
+        /// <summary>
+        /// The file the presets are written to, for the message when they cannot be:
+        /// </summary>
+        public virtual string FileOf(Bundle b, PresetTab t) => Presets.FileW(b, t.Tool);
     }
 
     internal sealed class AsmKind : TabKind
@@ -732,5 +745,35 @@ namespace AggioCad.Windows
             var asms = Asms(ctx);
             if (asms != null) ((QuickDrawTab)t).AsmsAre(asms);
         }
+    }
+
+    internal sealed class ComponentKind : TabKind
+    {
+        public override string What => "the Components";
+        public override string ShowSetting => "DynalispPresetShowComponent";
+
+        /// <summary>
+        /// (no pattern: the previews are made by the Lisp, given in specs)
+        /// </summary>
+        public override bool NeedsPats => false;
+
+        public override PresetTab Open(Bundle b, Units u, Lisp.List ctx, string select, out int status)
+        {
+            var specs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var sl = TabRun.Get(ctx, "specs");
+            if (sl != null)
+            {
+                foreach (var x in sl.Skip(1))
+                {
+                    if (x is Lisp.List p && p.Count > 1) specs[Lisp.Str(p[0])] = Lisp.Str(p[1]);
+                }
+            }
+
+            var t = ComponentTab.Open(b, u, select, select == null ? Last : null, TabRun.Shown(ctx), Srt, specs);
+            status = t != null ? 0 : -2;
+            return t;
+        }
+
+        public override string FileOf(Bundle b, PresetTab t) => System.IO.Path.Combine(((ComponentTab)t).UserFolder, Catalog.ComponentFile);
     }
 }

@@ -442,7 +442,7 @@ namespace AggioCad.Core.Data
         /// they changed (AliasesFailed when they cannot be): true once written, false when they
         /// cannot be (open in Excel), null when nothing changed:
         /// </summary>
-        public bool? Write()
+        public virtual bool? Write()
         {
             Lst = Presets.Ids(Lst);
             bool alsSame = Als == null || Als0 == null || (Als.Count == Als0.Count && Als.Zip(Als0, Same).All(x => x));

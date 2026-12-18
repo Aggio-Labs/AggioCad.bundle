@@ -284,6 +284,57 @@ namespace AggioCad.Core.Tests
             Assert.Equal(new[] { "2x4", "2x6" }, Read(t).ComponentOf("cp-Stud").Sizes.Select(s => s.Name));
         }
 
+        // The Components tab: a component as a row of the window and back, its sizes in one cell:
+        [Fact]
+        public void AComponentIsARowOfTheComponentsTab()
+        {
+            using var t = Sample();
+            var board = Read(t).ComponentOf("cp-Board");
+            var r = ComponentTab.RowOf(board);
+            Assert.Equal("QuickDraw:qd-RigidInsulation", r[ComponentTab.PresetCol]);
+            Assert.Equal("mt-Xps", r[ComponentTab.MaterialCol]);
+            Assert.Equal("Width", r[ComponentTab.SizeColCol]);
+            Assert.Equal("25 mm\t25\t\n50 mm\t50\tJustify=Edge", r[ComponentTab.SizesCol]);
+            var sizes = ComponentTab.SizesOf(r);
+            Assert.Equal(new[] { "25 mm", "50 mm" }, sizes.Select(x => x.Name));
+            Assert.Equal("25", sizes[0]["Width"]);
+            Assert.Equal("Edge", sizes[1]["Justify"]);
+            Assert.Equal(("QuickDraw", "qd-RigidInsulation"), ComponentTab.TargetOf(r));
+        }
+
+        // What the Components tab saves goes to the user's layer only: a component changed, one
+        // added (its id made from its name), one of AggioCad deleted (hidden), then put back:
+        [Fact]
+        public void TheComponentsTabWritesTheUserLayer()
+        {
+            using var t = Sample();
+            var tab = ComponentTab.Open(t.Bundle, new Units(), null, null, "", "Name", null);
+            Assert.Equal(2, tab.Lst.Count);
+            Assert.Null(tab.Write());
+            var stud = tab.Lst.First(r => r[0] == "cp-Stud");
+            var mine = (string[])tab.NewRow.Clone();
+            mine[2] = "My block";
+            mine[ComponentTab.SizesCol] = "Small\tShapes|Small\nLarge\tShapes|Large\tScale=2";
+            tab.Lst = new List<string[]> { Lisp.Subst(stud, 2, "Stud of mine"), mine };
+            Assert.True(tab.Write());
+            var cat = Read(t);
+            Assert.Equal("Stud of mine", cat.ComponentOf("cp-Stud").Name);
+            Assert.Equal("User", cat.ComponentOf("cp-Stud").Source);
+            Assert.Equal(new[] { "2x4", "2x6" }, cat.ComponentOf("cp-Stud").Sizes.Select(x => x.Name));
+            Assert.Null(cat.ComponentOf("cp-Board"));
+            var made = cat.ComponentOf("cp-MyBlock");
+            Assert.Equal("QuickShape", made.Method);
+            Assert.Equal("2", made.SizeOf("Large")["Scale"]);
+            // Reset: the rows of AggioCad again, the one added deleted:
+            tab = ComponentTab.Open(t.Bundle, new Units(), null, null, "", "Name", null);
+            tab.Lst = tab.Defs.ToList();
+            Assert.True(tab.Write());
+            cat = Read(t);
+            Assert.Equal("Wood Stud", cat.ComponentOf("cp-Stud").Name);
+            Assert.Equal("AggioCad", cat.ComponentOf("cp-Board").Source);
+            Assert.Null(cat.ComponentOf("cp-MyBlock"));
+        }
+
         // The catalog shipped with AggioCad: no problem, and every preset it names is a default
         // preset of its tool, its sizes giving that tool's columns:
         [Fact]

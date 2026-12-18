@@ -111,6 +111,10 @@
 //       ("command" command nil nil name "" nil), ("block" target ...), ("hatch" target ...).
 //     nil when the catalogs have no such tool, or its component or method is not found.
 //
+//   (Agl:CatalogComponents contents)
+//     The ids of the components of the catalogs (every layer, those deleted left out): those
+//     whose previews the Lisp makes for the Components tab of the Manager; nil for none.
+//
 //   (Agl:CatalogSizes contents component)
 //     The names of the sizes of the component (a cp- id), nil when it has none or is not found.
 //
@@ -432,6 +436,18 @@ namespace AggioCad.Core
             Text(t.Name);
             Text(size);
             Text(cid);
+            rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            return Result(rb);
+        }
+
+        [LispFunction("Agl:CatalogComponents")]
+        public ResultBuffer CatalogComponents(ResultBuffer args)
+        {
+            var a = Args(args);
+            var cat = CatalogOf(BundleOf(a.Count > 0 ? a[0] : null));
+            if (cat == null || cat.Components.Count == 0) return null;
+            var rb = new List<TypedValue> { new TypedValue((int)LispDataType.ListBegin) };
+            foreach (var c in cat.Components) rb.Add(new TypedValue((int)LispDataType.Text, c.Id));
             rb.Add(new TypedValue((int)LispDataType.ListEnd));
             return Result(rb);
         }

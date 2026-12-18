@@ -27,6 +27,10 @@
 //     Shows the palette set (made the first time, then filled again): the catalogs of the
 //     bundle whose Contents folder is contents, the preview of each tool id its spec (made by
 //     the Lisp, see Engine\Hatch.cs; none or "": a glyph of its kind). T when shown.
+//
+//   (Agl:ToolPaletteShown)
+//     T while the palette is shown (the Components tab of the Manager shows it again once the
+//     catalogs are saved).
 
 using System;
 using System.Collections.Generic;
@@ -64,6 +68,11 @@ namespace AggioCad.Windows
                 return null;
             }
         }
+
+        // (Agl:ToolPaletteShown): T while the palette is shown, so what changed the catalogs (the
+        // Components tab of the Manager) shows it again on them:
+        [LispFunction("Agl:ToolPaletteShown")]
+        public object Shown(ResultBuffer args) => ToolPalette.IsShown ? (object)true : null;
     }
 
     static class ToolPalette
@@ -86,6 +95,15 @@ namespace AggioCad.Windows
         static string _palette;     // the id of the palette shown
         // The size picked last for a tool (right-click), drawn by its tile for the session:
         static readonly Dictionary<string, string> _sizes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        public static bool IsShown
+        {
+            get
+            {
+                try { return _set != null && _set.Visible; }
+                catch { return false; }
+            }
+        }
 
         public static bool Show(string contents, Dictionary<string, string> specs)
         {

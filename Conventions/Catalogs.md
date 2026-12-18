@@ -67,6 +67,15 @@ of this topic is agreed, add it here, with the reason for it.
   moved and turned with the object), never as text. The Properties palette
   shows them (`Installer\Properties\Component.cs`) and draws a piece again at
   the size picked there (`Agl:ComponentSize`), where the piece is now.
+- The **Components tab** of the Manager (`Agl-Components`,
+  `Installer\Core\Data\ComponentTab.cs`) edits the components as the
+  presets of a preset window: the components of every layer, the defaults
+  (Reset) those of the layers under the user's, what is saved written to the
+  user's layer only (a component of a lower layer deleted is hidden there,
+  never taken out of its own layer). Its sizes are one cell of the window, a
+  size on each line (its name, the value of the column its sizes change, the
+  other columns as `Column=value;...`), edited as a list of rows; a new
+  component gets its id (`cp-` and its name in PascalCase) when it is saved.
 - The content of AutoCAD Architecture (its palettes, its detail component
   database, its blocks) is **imported on the user's computer**, into the user's
   layer or an office catalog, never committed to AggioCad: it is under the

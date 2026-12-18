@@ -15,8 +15,8 @@
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 ;;  The Manager: the preset windows of the drawing tools (Quick Draw, Assembly Presets, Quick
-;;  Shape, Materials, Hatch Presets) as the tabs of one window, AggioCad - Manager. Each tab
-;;  is the window of its tool as it is, shown by its function of AggioCad.Windows.dll
+;;  Shape, Materials, Hatch Presets, Components) as the tabs of one window, AggioCad - Manager.
+;;  Each tab is the window of its tool as it is, shown by its function of AggioCad.Windows.dll
 ;;  (Agl:QuickDrawWindow..., Installer\Windows\PresetTabs.cs) and run by AggioCad.Core.dll,
 ;;  the Lisp of the tool giving it what only the Lisp has: the Manager shows the window of
 ;;  the tab picked with the tabs above it (*agl:wintabs*, see the Windows region of
@@ -61,6 +61,7 @@
          ("QuickShape" "Quick Shape" "Agl-QuickShape.xaml" "AggioCad\\Apps\\Draw\\Agl-QuickShape.lsp" Agl:QuickShapeDialog Agl:QuickShapeRun)
          ("Materials" "Materials" "Agl-Materials.xaml" "AggioCad\\Apps\\Draw\\Agl-Materials.lsp" Remote>>Agl:ManagerMaterials nil)
          ("HatchPresets" "Hatch Presets" "Agl-HatchPresets.xaml" "AggioCad\\Apps\\Draw\\Agl-HatchPresets.lsp" Remote>>Agl:ManagerHatchPresets nil)
+         ("Components" "Components" "Agl-Components.xaml" "AggioCad\\Apps\\Draw\\Agl-Components.lsp" Agl:ComponentsDialog Agl:ComponentsRun)
         )
 )
 

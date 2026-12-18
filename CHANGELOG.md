@@ -82,6 +82,15 @@ name, or pick a palette with the pills. Click Tool Palette in the Draw panel, or
 type TLP. A stud, a brick or a tube already drawn keeps its size: pick another
 one in the Properties palette and it is drawn again in place.
 
+### New: Your own components and their sizes
+
+The parts of the tool palette, with their sizes, are now yours to change: a
+wood stud in 2x4, 2x6 and 2x8, an insulation board from 25 to 100 mm. Give a
+part another preset or material, add a size, or make a part of your own, and
+the tool palette draws it. Your changes are kept apart, so an update never
+overwrites them. Type Agl-Components, or pick the Components tab of the
+Manager.
+
 ### Change: Settings in pages, with a side bar and a search
 
 Agl-Settings now shows all its settings one page under the other, or one page

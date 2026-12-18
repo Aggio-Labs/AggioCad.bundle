@@ -34,6 +34,7 @@
 <li>A tile clicked sends <span class="fixw">(Agl:ToolRun "id" size)</span> to the drawing (<span class="fixw">SendStringToExecute</span>, the command running cancelled first, the focus given to the drawing); a tile of a command sends its command. The right-click menu of a component lists its sizes: the one picked is drawn and kept for the tile for the session. The right-click menu of the palette runs the command again (<em>Read the catalogs again</em>).</li>
 <li><span class="fixw">Agl:ToolRun</span> asks <span class="fixw">Agl:CatalogRun</span> again (the catalogs may have changed), loads the drawing tool of the method, puts the size over the preset read (<span class="fixw">Agl:ToolPaletteRec</span>, <span class="fixw">Remote&gt;&gt;Agl:ListSubst</span> at each index) and draws it with <span class="fixw">Agl:QuickDrawRun</span> or <span class="fixw">Agl:QuickShapeRun</span>; the presets file is not changed. A tool of kind <span class="fixw">block</span> or <span class="fixw">hatch</span> is said not to be drawn yet (a later step).</li>
 <li>The problems of the catalogs (<span class="fixw">Agl:CatalogProblems</span>, <span class="fixw">Catalog.Problems</span>) are written on the command line when the palette is shown.</li>
+<li><span class="fixw">(Agl:ToolPaletteShown)</span> is T while the palette is shown: the <a href="Agl-Components.htm">Components</a> tab shows it again once the catalogs are saved.</li>
 </ol>
 </div>
 <h2>Sizes In The Drawing</h2>
@@ -49,6 +50,7 @@
 <ul>
 <li><span class="fixw">(Agl:CatalogTools contents)</span>: the ids of the tools of the palettes, each once, in the order of the palettes.</li>
 <li><span class="fixw">(Agl:CatalogRun contents id [size])</span>, id a tool or a component (<span class="fixw">cp-</span>): <span class="fixw">("component" method preset ((index value) ...) name size component)</span> for a component (the values of <span class="fixw">Catalog.Overrides</span>: the material of the component, then the columns of the size, at their index in the header of the preset; the id of the component last), <span class="fixw">("preset" method preset nil name "" nil)</span>, <span class="fixw">("command" command nil nil name "" nil)</span>; nil when the tool, its component or its method is not found.</li>
+<li><span class="fixw">(Agl:CatalogComponents contents)</span>: the ids of the components (the previews of the <a href="Agl-Components.htm">Components</a> tab).</li>
 <li><span class="fixw">(Agl:CatalogSizes contents component)</span>: the names of the sizes of the component.</li>
 <li><span class="fixw">(Agl:CatalogProblems contents)</span>: what is wrong in the catalogs.</li>
 </ul>

@@ -68,6 +68,15 @@ groupe Dessin, ou tapez TLP. Un montant, une brique ou un tube déjà dessiné g
 sa taille : choisissez-en une autre dans la palette Propriétés et il est
 redessiné sur place.
 
+### Nouveau : Vos propres composants et leurs tailles
+
+Les pièces de la palette d'outils, avec leurs tailles, sont maintenant à vous :
+un montant de bois en 2x4, 2x6 et 2x8, un panneau isolant de 25 à 100 mm.
+Donnez à une pièce un autre préréglage ou matériau, ajoutez une taille ou créez
+votre propre pièce, et la palette d'outils la dessine. Vos changements sont
+gardés à part : une mise à jour ne les écrase jamais. Tapez Agl-Components, ou
+choisissez l'onglet Components du Manager.
+
 ### Modification : Les paramètres en pages, avec une barre latérale et une recherche
 
 Agl-Settings montre maintenant tous ses réglages, page après page, ou une seule
