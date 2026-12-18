@@ -64,7 +64,14 @@ function Read-ConsoleLog {
     param([string]$Path)
 
     if (-not (Test-Path -LiteralPath $Path)) { return '' }
-    $bytes = [IO.File]::ReadAllBytes($Path)
+    # Shared: Commands.ps1 reads the output of a console while the console writes it.
+    $stream = [IO.FileStream]::new($Path, 'Open', 'Read', 'ReadWrite')
+    try {
+        $bytes = [byte[]]::new($stream.Length)
+        $null = $stream.Read($bytes, 0, $bytes.Length)
+    } finally {
+        $stream.Dispose()
+    }
     $zeros = 0
     for ($i = 1; $i -lt [Math]::Min($bytes.Length, 4000); $i += 2) { if ($bytes[$i] -eq 0) { $zeros++ } }
     $text = if ($zeros * 4 -gt [Math]::Min($bytes.Length, 4000)) {

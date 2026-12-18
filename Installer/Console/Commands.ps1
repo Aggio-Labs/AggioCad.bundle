@@ -186,6 +186,9 @@ function Get-CommandResult {
         'ASKS', ($asked -replace '\s*BENCHINPUT.*$', '')
     } elseif ($result) {
         $result.Status, $result.Message
+    } elseif ($start -ge 0 -and ($errorLine = $lines[$start..($lines.Count - 1)] | Where-Object { $_ -match 'error' } | Select-Object -First 1)) {
+        if ($errorLine -match 'VLA-OBJECT|VLAX-') { 'SKIP', "needs ActiveX, missing in the Core Console ($errorLine)" }
+        else { 'ERROR', $errorLine }
     } elseif ($Run.TimedOut) {
         'STUCK', ("still running after {0} s; last output: {1}" -f $TimeoutSec, ($lines | Select-Object -Last 1))
     } elseif (-not $ran) {
@@ -208,8 +211,6 @@ if (-not $commands) { throw "No command of the Startup Suite matches $Command." 
 
 if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $work | Out-Null
-$empty = Join-Path $work 'empty.txt'
-Set-Content -LiteralPath $empty -Value '' -NoNewline
 $core = if ($NoCore) { 'nil' } else { 'T' }
 
 Write-Host "AggioCad commands: $exe"
@@ -261,20 +262,49 @@ while ($queue.Count -or $running.Count) {
         [IO.File]::WriteAllText($scr, ($lines -join "`r`n") + "`r`n", (New-Object Text.UTF8Encoding $false))
         $arguments = @('/i', "`"$dwg`"", '/s', "`"$scr`"", '/l', 'en-US', '/isolate', "AggioCadBench$slot", "`"$(Join-Path $work "Profile$slot")`"")
         if ($Product) { $arguments += @('/product', $Product) }
-        $process = Start-Process -FilePath $exe -ArgumentList ($arguments -join ' ') -NoNewWindow -PassThru `
-            -WorkingDirectory $dir -RedirectStandardOutput (Join-Path $dir 'console.log') `
-            -RedirectStandardError (Join-Path $dir 'console-errors.log') -RedirectStandardInput $empty
-        $null = $process.Handle
+        # Its input stays open and empty: a Core Console that reaches the end of its script
+        # and of an input already closed while a command still asks crashes (Access
+        # Violation); this one waits instead, and is stopped once it asked (Stop-Process
+        # opens no error report).
+        $info = [Diagnostics.ProcessStartInfo]::new($exe, ($arguments -join ' '))
+        $info.UseShellExecute = $false
+        $info.CreateNoWindow = $true
+        $info.WorkingDirectory = $dir
+        $info.RedirectStandardInput = $true
+        $info.RedirectStandardOutput = $true
+        $info.RedirectStandardError = $true
+        $process = [Diagnostics.Process]::Start($info)
+        # Shared for reading: the loop below reads it while the console writes it.
+        $out = [IO.FileStream]::new((Join-Path $dir 'console.log'), 'Create', 'Write', 'ReadWrite')
+        $err = [IO.FileStream]::new((Join-Path $dir 'console-errors.log'), 'Create', 'Write', 'ReadWrite')
+        $copies = @($process.StandardOutput.BaseStream.CopyToAsync($out), $process.StandardError.BaseStream.CopyToAsync($err))
         $null = $consoles.Add($process.Id)
         $running[$process.Id] = [pscustomobject]@{
             Name = $cmd.Name; Module = $cmd.Module; Dir = $dir; Slot = $slot; Process = $process
-            Start = Get-Date; TimedOut = $false; ExitCode = $null
+            Start = Get-Date; TimedOut = $false; ExitCode = $null; AskedAt = $null; Asked = $false
+            Out = $out; Err = $err; Copies = $copies; Checked = Get-Date
         }
     }
     Start-Sleep -Milliseconds 250
     $ended = $false
     foreach ($id in @($running.Keys)) {
         $run = $running[$id]
+        # A command that asked (BENCHINPUT echoed after <<BENCH RUN, no <<BENCH DONE>>) is
+        # stopped 2 s later, without waiting for the time limit:
+        if (-not $run.Process.HasExited -and ((Get-Date) - $run.Checked).TotalSeconds -ge 1) {
+            $run.Checked = Get-Date
+            $run.Out.Flush()
+            $text = Read-ConsoleLog -Path (Join-Path $run.Dir 'console.log')
+            $at = $text.IndexOf('<<BENCH RUN')
+            if ($at -ge 0 -and $text.IndexOf('BENCHINPUT', $at) -gt $at -and $text.IndexOf('<<BENCH DONE>>', $at) -lt 0) {
+                if (-not $run.AskedAt) { $run.AskedAt = Get-Date }
+                elseif (((Get-Date) - $run.AskedAt).TotalSeconds -ge 2) {
+                    Stop-Process -Id $id -Force -ErrorAction SilentlyContinue
+                    $run.Asked = $true
+                    $null = $run.Process.WaitForExit(5000)
+                }
+            }
+        }
         if (-not $run.Process.HasExited -and ((Get-Date) - $run.Start).TotalSeconds -gt $TimeoutSec) {
             Stop-Process -Id $id -Force -ErrorAction SilentlyContinue
             $run.TimedOut = $true
@@ -282,6 +312,9 @@ while ($queue.Count -or $running.Count) {
         }
         if ($run.Process.HasExited) {
             $ended = $true
+            $null = [Threading.Tasks.Task]::WaitAll([Threading.Tasks.Task[]]$run.Copies, 5000)
+            $run.Out.Dispose()
+            $run.Err.Dispose()
             $run.ExitCode = $run.Process.ExitCode
             $running.Remove($id)
             $free.Enqueue($run.Slot)
