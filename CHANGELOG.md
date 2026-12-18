@@ -79,7 +79,8 @@ with: wood studs, steel tubes, bricks, blocks, insulation boards and the
 materials of Quick Draw. Each tile shows what it draws and draws it with one
 click; right-click a stud or a board to pick another size. Search a tool by its
 name, or pick a palette with the pills. Click Tool Palette in the Draw panel, or
-type TLP.
+type TLP. A stud, a brick or a tube already drawn keeps its size: pick another
+one in the Properties palette and it is drawn again in place.
 
 ### Change: Settings in pages, with a side bar and a search
 

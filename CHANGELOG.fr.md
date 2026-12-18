@@ -64,7 +64,9 @@ panneaux d'isolant et matériaux de Quick Draw. Chaque tuile montre ce qu'elle
 dessine et le dessine d'un clic ; cliquez avec le bouton droit sur un montant
 ou un panneau pour choisir une autre taille. Cherchez un outil par son nom, ou
 choisissez une palette avec les pastilles. Cliquez sur Palette d'outils dans le
-groupe Dessin, ou tapez TLP.
+groupe Dessin, ou tapez TLP. Un montant, une brique ou un tube déjà dessiné garde
+sa taille : choisissez-en une autre dans la palette Propriétés et il est
+redessiné sur place.
 
 ### Modification : Les paramètres en pages, avec une barre latérale et une recherche
 

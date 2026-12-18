@@ -1,4 +1,4 @@
-// Plugin.cs - AggioCad.Properties: the converted area and length in the Properties palette
+// Plugin.cs - AggioCad.Properties: rows of AggioCad in the Properties palette
 // Copyright (C) 2026  Samuel Martineau
 //
 // This program is free software: you can redistribute it and/or modify
@@ -28,6 +28,11 @@
 //     getenv), never from a Lisp call made while DynALisp loads.
 //   - (Agl:ConvertedUnits) says what it did: "off", "on: ..." or why the rows could not be
 //     added (Agl-Diagnostics shows it).
+//
+// The component of the tool catalogs that drew an object and its size (Component.cs): two
+// rows of a category AggioCad, added to every entity once AutoCAD is ready, whatever the
+// settings (they show only for an object drawn by a component). (Agl:ComponentRows) says what
+// was done: "on: ..." or why they could not be added (Agl-Diagnostics shows it).
 // Built for .NET 8 (AutoCAD 2025 and 2026) and .NET 10 (AutoCAD 2027 and later), see
 // AggioCad.Properties.csproj.
 
@@ -161,6 +166,18 @@ namespace AggioCad.Properties
         private static bool _tried;
 
         /// <summary>
+        /// The rows Component and Size: added to every entity, their GUIDs never changed.
+        /// </summary>
+        private static readonly List<ComponentProperty> ComponentRows = new List<ComponentProperty>();
+        private static string _componentStatus = "not added yet";
+
+        /// <summary>
+        /// (Agl:ComponentRows): whether the rows Component and Size were added, for Agl-Diagnostics.
+        /// </summary>
+        [LispFunction("Agl:ComponentRows")]
+        public static object ComponentRowsStatus(ResultBuffer args) => _componentStatus;
+
+        /// <summary>
         /// (Agl:ConvertedUnits): what the plugin did. (Agl:ConvertedUnits "On"): the setting was
         /// just turned on, the rows are added now (once a session). Agl-Settings greys out
         /// Converted units when it is not defined (the plugin not loaded).
@@ -177,14 +194,9 @@ namespace AggioCad.Properties
 
         public void Initialize()
         {
-            try
-            {
-                if (!Settings.On) return;
-
-                // Once AutoCAD is ready: the classes of the palette are made as it starts.
-                AcApp.Idle += OnIdle;
-            }
-            catch (System.Exception ex) { _status = "not added: " + ex.Message; }
+            // Once AutoCAD is ready: the classes of the palette are made as it starts.
+            try { AcApp.Idle += OnIdle; }
+            catch (System.Exception ex) { _status = _componentStatus = "not added: " + ex.Message; }
         }
 
         public void Terminate() { }
@@ -192,7 +204,24 @@ namespace AggioCad.Properties
         private static void OnIdle(object sender, EventArgs e)
         {
             AcApp.Idle -= OnIdle;
-            Add();
+            AddComponentRows();
+            if (Settings.On) Add();
+        }
+
+        private static void AddComponentRows()
+        {
+            try
+            {
+                var name = new ComponentProperty(new Guid("6B0E2F4C-6E7B-4C2D-9C55-2E0B8B6A1D11"));
+                var size = new ComponentSizeProperty(new Guid("6B0E2F4C-6E7B-4C2D-9C55-2E0B8B6A1D12"));
+                var man = Opm.Manager("AcDbEntity");
+                man.AddProperty(name);
+                ComponentRows.Add(name);
+                man.AddProperty(size);
+                ComponentRows.Add(size);
+                _componentStatus = "on: AcDbEntity component, size";
+            }
+            catch (System.Exception ex) { _componentStatus = "not added: " + ex.Message; }
         }
 
         private static void Add()

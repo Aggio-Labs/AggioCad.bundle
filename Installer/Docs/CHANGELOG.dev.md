@@ -20,6 +20,20 @@ commits.
 
 ## Next
 
+### Component sizes in the drawing
+
+- A component drawn keeps `Component`, `Size` and `Piece` in the AggioCad data
+  of every object it makes; a piece of Quick Shape also its point and angle in
+  the extended data `AGGIOCAD_PIECE` (1011, 1013), moved with the object
+  (`Agl:QuickShapePiece`, `qs:tags` bound by `Agl:ToolRun`)
+- Properties: rows Component and Size of every entity, Size a list
+  (`IDynamicEnumProperty`, `Installer/Properties/Component.cs`, a reference to
+  `AggioCad.Core.dll`); a size picked sends `(Agl:ComponentSize handles size)`,
+  which draws each piece of Quick Shape again in place; `(Agl:ComponentRows)`
+  and its check in Agl-Diagnostics
+- Core: `Agl:CatalogRun` takes a component id and gives the id of the component
+  last; `Agl:CatalogSizes`
+
 ### #126 Add the tool catalogs and the tool palette
 
 - Core: `Catalog.cs` reads the tool catalogs (palettes, tools, components,

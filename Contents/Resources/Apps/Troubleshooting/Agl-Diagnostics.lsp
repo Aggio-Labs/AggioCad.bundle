@@ -653,6 +653,20 @@
      )
     )
   )
+  ;;  The rows Component and Size of the Properties palette (AggioCad.Properties.dll), which
+  ;;  change the size of a component drawn (Agl:ComponentSize):
+  (cond
+    ((not Agl:ComponentRows)
+     (dg:bad (strcat "The Properties palette cannot show the size of a component: "
+                     (dg:dll "AggioCad.Properties.dll")
+                     " is not loaded or is older than AggioCad (close AutoCAD, then git checkout -- the DLL)"
+             )
+     )
+    )
+    ((not (wcmatch (Agl:ComponentRows) "on:*"))
+     (dg:bad (strcat "The Properties palette cannot show the size of a component: " (Agl:ComponentRows)))
+    )
+  )
   ;;  The simulation of a 2D detail (Agl-Simulation) reads the detail with
   ;;  AggioCad.Simulation.dll:
   (if (not Agl:SimulationRead)

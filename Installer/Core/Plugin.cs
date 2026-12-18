@@ -100,14 +100,19 @@
 //     previews the Lisp makes for the tool palette (Agl-ToolPalette); nil for none.
 //
 //   (Agl:CatalogRun contents id [size])
-//     How the Lisp draws the tool id of the catalogs (size: the name of a size of its
-//     component, else the size of the tool, else its first):
-//       ("component" method preset ((index value) ...) name size): the preset of Quick Draw or
-//         Quick Shape (method "QuickDraw" or "QuickShape") whose row gets each value at its
-//         index (Catalog.Overrides: the material of the component, the columns of the size);
-//       ("preset" method preset nil name ""): the preset as it is;
-//       ("command" command nil nil name ""), ("block" target ...), ("hatch" target ...).
+//     How the Lisp draws the tool id of the catalogs, or the component id (a cp- id: a
+//     component drawn again at another size, Agl:ComponentSize); size: the name of a size of
+//     its component, else the size of the tool, else its first:
+//       ("component" method preset ((index value) ...) name size component): the preset of
+//         Quick Draw or Quick Shape (method "QuickDraw" or "QuickShape") whose row gets each
+//         value at its index (Catalog.Overrides: the material of the component, the columns
+//         of the size), the id of the component last;
+//       ("preset" method preset nil name "" nil): the preset as it is;
+//       ("command" command nil nil name "" nil), ("block" target ...), ("hatch" target ...).
 //     nil when the catalogs have no such tool, or its component or method is not found.
+//
+//   (Agl:CatalogSizes contents component)
+//     The names of the sizes of the component (a cp- id), nil when it has none or is not found.
 //
 //   (Agl:CatalogProblems contents)
 //     What is wrong in the catalogs (Catalog.Problems), for the command line; nil for none.
@@ -372,9 +377,12 @@ namespace AggioCad.Core
             var a = Args(args);
             var cat = CatalogOf(BundleOf(a.Count > 0 ? a[0] : null));
             if (cat == null || a.Count < 2 || !(a[1] is string id)) return null;
+            // A component id: drawn as a tool of that component with no size of its own.
             var t = cat.ToolOf(id);
+            var comp = t == null ? cat.ComponentOf(id) : null;
+            if (comp != null) t = new Tool { Kind = "component", Target = comp.Id, Name = comp.Name };
             if (t == null) return null;
-            string kind = t.Kind.ToLowerInvariant(), method = null, preset = null, size = "";
+            string kind = t.Kind.ToLowerInvariant(), method = null, preset = null, size = "", cid = null;
             List<(int Index, string Value)> over = null;
             switch (kind)
             {
@@ -387,6 +395,7 @@ namespace AggioCad.Core
                     method = Catalog.Methods.First(m => string.Equals(m.Method, c.Method, StringComparison.OrdinalIgnoreCase)).Method;
                     preset = c.Preset;
                     size = s?.Name ?? "";
+                    cid = c.Id;
                     over = Catalog.Overrides(spec.Header, c, s);
                     break;
                 case "preset":
@@ -422,6 +431,20 @@ namespace AggioCad.Core
             }
             Text(t.Name);
             Text(size);
+            Text(cid);
+            rb.Add(new TypedValue((int)LispDataType.ListEnd));
+            return Result(rb);
+        }
+
+        [LispFunction("Agl:CatalogSizes")]
+        public ResultBuffer CatalogSizes(ResultBuffer args)
+        {
+            var a = Args(args);
+            var cat = CatalogOf(BundleOf(a.Count > 0 ? a[0] : null));
+            var c = cat == null || a.Count < 2 || !(a[1] is string id) ? null : cat.ComponentOf(id);
+            if (c == null || c.Sizes.Count == 0) return null;
+            var rb = new List<TypedValue> { new TypedValue((int)LispDataType.ListBegin) };
+            foreach (var s in c.Sizes) rb.Add(new TypedValue((int)LispDataType.Text, s.Name));
             rb.Add(new TypedValue((int)LispDataType.ListEnd));
             return Result(rb);
         }
