@@ -20,6 +20,12 @@ commits.
 
 ## Next
 
+### #131 Fix the startup when the aliases have a user copy
+
+- `Agl:AliasRead` called `rassoc`, not in AutoLISP: with a user copy of
+  `Aliases.csv` the startup stopped there; now `member` on the commands
+- Bench test: `Agl:AliasRead` with a user copy of the aliases
+
 ### #127 Add the console test bench (accoreconsole)
 
 - New `Installer/Console`: `Run.ps1` runs AggioCad in the AutoCAD Core Console
