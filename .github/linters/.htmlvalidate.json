@@ -1,0 +1,17 @@
+{
+  "$schema": "https://html-validate.org/schemas/config.json",
+  "extends": ["html-validate:standard"],
+  "rules": {
+    "no-trailing-whitespace": "error",
+    "void-style": ["error", { "style": "omit" }],
+    "attr-quotes": ["error", { "style": "double" }],
+    "attr-case": ["error", { "style": "lowercase" }],
+    "element-case": ["error", { "style": "lowercase" }],
+    "doctype-style": ["error", { "style": "uppercase" }],
+    "wcag/h30": "error",
+    "wcag/h37": "error",
+    "wcag/h63": "error",
+    "no-inline-style": "error",
+    "prefer-tbody": "off"
+  }
+}

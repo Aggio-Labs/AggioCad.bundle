@@ -20,6 +20,14 @@ commits.
 
 ## Next
 
+### #115 Copy the shared settings of Aggio Labs
+
+- Settings: `.editorconfig`, `.gitattributes` and `.github/linters` copied from
+  Aggio-Labs/.github, with the exceptions of AggioCad; `Sample.pat` stored LF
+- VS Code: the AutoLISP formatter, the linters and the recommended extensions
+- Conventions: *Code And Files* added, *Git* and *Markdown* point to Aggio
+  Labs; BuildSite.py gives AggioCad.docs its settings
+
 ### #125 Choose the display of layer 0 and of the non-plotting layers
 
 - Display colors: `Rule` (Core `Modes.cs`: the colour of the mode, own, or a
