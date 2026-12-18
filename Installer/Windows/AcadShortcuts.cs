@@ -38,7 +38,9 @@ namespace AggioCad.Windows
 {
     internal static class AcadShortcuts
     {
-        // The keys AutoCAD handles itself (not in a CUIx), as the box writes them:
+        /// <summary>
+        /// The keys AutoCAD handles itself (not in a CUIx), as the box writes them:
+        /// </summary>
         private static readonly (string Key, string Use)[] Fixed =
         {
             ("F1", "Help"), ("F2", "Text window"), ("F3", "Object snap"), ("F4", "3D object snap"),
@@ -54,8 +56,10 @@ namespace AggioCad.Windows
 
         private static Task<Dictionary<string, string>> _all;
 
-        // The use AutoCAD has for a shortcut ("Ctrl+W", as the box writes it), null: none. Called
-        // on the thread of AutoCAD (it lists the menu groups); answered once the files are read.
+        /// <summary>
+        /// The use AutoCAD has for a shortcut ("Ctrl+W", as the box writes it), null: none. Called
+        /// on the thread of AutoCAD (it lists the menu groups); answered once the files are read.
+        /// </summary>
         public static Task<string> Of(string shortcut)
         {
             string k = Norm(shortcut);
@@ -70,8 +74,10 @@ namespace AggioCad.Windows
                                      TaskScheduler.Default);
         }
 
-        // A shortcut in one spelling: "CTRL+SHIFT+ALT+KEY" (the modifiers in that order, the key
-        // in capitals, as the CUIx write them); null for none:
+        /// <summary>
+        /// A shortcut in one spelling: "CTRL+SHIFT+ALT+KEY" (the modifiers in that order, the key
+        /// in capitals, as the CUIx write them); null for none:
+        /// </summary>
         internal static string Norm(string text)
         {
             if (string.IsNullOrWhiteSpace(text) || text.Trim().Equals(WheelItems.NoKey, StringComparison.OrdinalIgnoreCase)) return null;
@@ -89,7 +95,9 @@ namespace AggioCad.Windows
             return (ctrl ? "CTRL+" : "") + (shift ? "SHIFT+" : "") + (alt ? "ALT+" : "") + key;
         }
 
-        // The CUIx files of the menu groups loaded (the COM of AutoCAD, read on its thread):
+        /// <summary>
+        /// The CUIx files of the menu groups loaded (the COM of AutoCAD, read on its thread):
+        /// </summary>
         private static List<string> Files()
         {
             var res = new List<string>();
@@ -117,8 +125,10 @@ namespace AggioCad.Windows
         private static object Get(object o, string name) =>
             o.GetType().InvokeMember(name, BindingFlags.GetProperty, null, o, null, CultureInfo.InvariantCulture);
 
-        // Each shortcut (Norm) and its use: "Selection Cycling (ACA.cuix)", the uses of a key in
-        // more than one file together:
+        /// <summary>
+        /// Each shortcut (Norm) and its use: "Selection Cycling (ACA.cuix)", the uses of a key in
+        /// more than one file together:
+        /// </summary>
         private static Dictionary<string, string> Read(List<string> files)
         {
             var macros = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

@@ -31,8 +31,10 @@ namespace AggioCad.DisplayColors
 {
     public static class Explain
     {
-        // The colour the object at the end of the path is shown in, and why; null while off.
-        // rgb: that colour as 0xRRGGBB, -1 when it keeps its own.
+        /// <summary>
+        /// The colour the object at the end of the path is shown in, and why; null while off.
+        /// rgb: that colour as 0xRRGGBB, -1 when it keeps its own.
+        /// </summary>
         public static string Shown(ObjectId[] path, out int rgb)
         {
             rgb = -1;
@@ -73,11 +75,15 @@ namespace AggioCad.DisplayColors
             return null;
         }
 
-        // A mode as the Display window names it.
+        /// <summary>
+        /// A mode as the Display window names it.
+        /// </summary>
         private static string Name(Mode mode) =>
             mode == Mode.PlotStyle ? "Plot style" : mode == Mode.MajorGroup ? "Major group" : mode.ToString();
 
-        // A colour: its index, or r,g,b.
+        /// <summary>
+        /// A colour: its index, or r,g,b.
+        /// </summary>
         private static string Text(Paint p) =>
             p.True ? string.Format(CultureInfo.InvariantCulture, "{0},{1},{2}", p.R, p.G, p.B)
                    : p.Aci.ToString(CultureInfo.InvariantCulture);

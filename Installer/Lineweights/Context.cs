@@ -54,9 +54,11 @@ namespace AggioCad.Lineweights
             finally { Pop(); }
         }
 
-        // The block content of a multileader: an object on layer 0 takes the layer of the
-        // multileader, ByBlock its block colour and its lineweight; its block scale and overall
-        // scale are counted when the transform of the draw does not hold them.
+        /// <summary>
+        /// The block content of a multileader: an object on layer 0 takes the layer of the
+        /// multileader, ByBlock its block colour and its lineweight; its block scale and overall
+        /// scale are counted when the transform of the draw does not hold them.
+        /// </summary>
         internal static void Content(MLeader ml, State s, double k, ref Wide.Props r)
         {
             if (ml.ContentType != ContentType.BlockContent || ml.BlockContentId.IsNull) return;

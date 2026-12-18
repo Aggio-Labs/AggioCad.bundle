@@ -74,7 +74,9 @@ using ResultBuffer = Autodesk.AutoCAD.DatabaseServices.ResultBuffer;
 
 namespace AggioCad.Windows
 {
-    // The choices of the segments, shared by the wheel and the Settings window (SettingsMore.cs):
+    /// <summary>
+    /// The choices of the segments, shared by the wheel and the Settings window (SettingsMore.cs):
+    /// </summary>
     public static class WheelItems
     {
         public const string Key = "DynalispDisplayWheelKey";
@@ -83,27 +85,37 @@ namespace AggioCad.Windows
         public const string Empty = "-";
         public const string DefaultPhases = "E,D,N,T,F";
 
-        // The shortcut while the user has not set one (Samuel, 2026-12-16; it wins over Ctrl+W of
-        // AutoCAD, Selection cycling), and the value written when the user clears it:
+        /// <summary>
+        /// The shortcut while the user has not set one (Samuel, 2026-12-16; it wins over Ctrl+W of
+        /// AutoCAD, Selection cycling), and the value written when the user clears it:
+        /// </summary>
         public const string DefaultKey = "Ctrl+W";
         public const string NoKey = "None";
 
-        // The places of the 8 segments, clockwise from the top (4 segments: 0, 2, 4, 6):
+        /// <summary>
+        /// The places of the 8 segments, clockwise from the top (4 segments: 0, 2, 4, 6):
+        /// </summary>
         public static readonly string[] Places = { "Top", "Top right", "Right", "Bottom right", "Bottom", "Bottom left", "Left", "Top left" };
 
-        // What each one holds when it is not set: the four menus at the top, right, bottom and
-        // left, values used often between them:
+        /// <summary>
+        /// What each one holds when it is not set: the four menus at the top, right, bottom and
+        /// left, values used often between them:
+        /// </summary>
         public static readonly string[] Defaults = { "dcl", "dcl:PlotStyle", "slw", "slw:PlotStyle", "phs", "dcl:Phase", "aph", "lwm" };
 
-        // The values of Scaled lineweights and Display colors ("" not set), as their lists of the
-        // Display section:
+        /// <summary>
+        /// The values of Scaled lineweights and Display colors ("" not set), as their lists of the
+        /// Display section:
+        /// </summary>
         public static List<(string Key, string Label)> Lineweights =>
             new[] { ("", "Not set") }.Concat(Settings.Lineweights).ToList();
 
         public static List<(string Key, string Label)> Colors =>
             new[] { ("", "Not set") }.Concat(Settings.DisplayColors).ToList();
 
-        // The shortcut set ("None": none):
+        /// <summary>
+        /// The shortcut set ("None": none):
+        /// </summary>
         public static string KeyText()
         {
             string t = StartPage.Env(Key);
@@ -112,8 +124,10 @@ namespace AggioCad.Windows
 
         public static string SlotEnv(int i) => "DynalispDisplayWheelSlot" + (i + 1).ToString(CultureInfo.InvariantCulture);
 
-        // Every choice of a segment (key, label), for the lists of the Settings window; phases:
-        // (code description) of Phase.csv:
+        /// <summary>
+        /// Every choice of a segment (key, label), for the lists of the Settings window; phases:
+        /// (code description) of Phase.csv:
+        /// </summary>
         public static List<(string Key, string Label)> Catalog(List<string[]> phases)
         {
             var res = new List<(string, string)> { (Empty, "(Empty)"), ("slw", "Scaled lineweights (menu)") };
@@ -128,18 +142,24 @@ namespace AggioCad.Windows
             return res;
         }
 
-        // The codes of DynalispDisplayWheelPhases (capitals, each once):
+        /// <summary>
+        /// The codes of DynalispDisplayWheelPhases (capitals, each once):
+        /// </summary>
         public static List<string> PhaseCodes(string text) =>
             (string.IsNullOrWhiteSpace(text) ? DefaultPhases : text)
                 .Split(new[] { ',', ' ', ';' }, StringSplitOptions.RemoveEmptyEntries)
                 .Select(c => c.Trim().ToUpperInvariant()).Where(c => c.Length > 0).Distinct(StringComparer.Ordinal).ToList();
     }
 
-    // The Lisp function, its types those of this assembly only:
+    /// <summary>
+    /// The Lisp function, its types those of this assembly only:
+    /// </summary>
     public class WheelLisp
     {
-        // (Agl:DisplayWheel): the ring shown at the cursor (Agl-DisplayWheel). T when shown.
-        // (Agl:DisplayWheel "Status"): what the shortcut is, for Agl-Diagnostics.
+        /// <summary>
+        /// (Agl:DisplayWheel): the ring shown at the cursor (Agl-DisplayWheel). T when shown.
+        /// (Agl:DisplayWheel "Status"): what the shortcut is, for Agl-Diagnostics.
+        /// </summary>
         [LispFunction("Agl:DisplayWheel")]
         public object Open(ResultBuffer args)
         {
@@ -157,24 +177,34 @@ namespace AggioCad.Windows
 
     internal static class Wheel
     {
-        // The geometry of the ring, in pixels of 96 dpi: its outer and inner radius, the margin
-        // around it:
+        /// <summary>
+        /// The geometry of the ring, in pixels of 96 dpi: its outer and inner radius, the margin
+        /// around it:
+        /// </summary>
         private const double Outer = 150;
 
-        // The geometry of the ring, in pixels of 96 dpi: its outer and inner radius, the margin
-        // around it:
+        /// <summary>
+        /// The geometry of the ring, in pixels of 96 dpi: its outer and inner radius, the margin
+        /// around it:
+        /// </summary>
         private const double Inner = 46;
 
-        // The geometry of the ring, in pixels of 96 dpi: its outer and inner radius, the margin
-        // around it:
+        /// <summary>
+        /// The geometry of the ring, in pixels of 96 dpi: its outer and inner radius, the margin
+        /// around it:
+        /// </summary>
         private const double Margin = 4;
 
-        // The geometry of the ring, in pixels of 96 dpi: its outer and inner radius, the margin
-        // around it:
+        /// <summary>
+        /// The geometry of the ring, in pixels of 96 dpi: its outer and inner radius, the margin
+        /// around it:
+        /// </summary>
         private const double Size = 2 * (Outer + Margin);
 
-        // The geometry of the ring, in pixels of 96 dpi: its outer and inner radius, the margin
-        // around it:
+        /// <summary>
+        /// The geometry of the ring, in pixels of 96 dpi: its outer and inner radius, the margin
+        /// around it:
+        /// </summary>
         private const double C = Outer + Margin;
         private const string IconFont = "Segoe Fluent Icons, Segoe MDL2 Assets";
 
@@ -194,9 +224,11 @@ namespace AggioCad.Windows
         private const string GlyphAuto = "";
         private const string GlyphMonitor = "";
 
-        // The name of a phase in a word or two, to fit in a segment ("New Work" -> "New"): the
-        // phases of Phase.csv by their code, in the language of its descriptions; another phase
-        // (added by the user): its description without Work / Travaux, else its first word.
+        /// <summary>
+        /// The name of a phase in a word or two, to fit in a segment ("New Work" -&gt; "New"): the
+        /// phases of Phase.csv by their code, in the language of its descriptions; another phase
+        /// (added by the user): its description without Work / Travaux, else its first word.
+        /// </summary>
         private static readonly Dictionary<string, (string En, string Fr)> Shorts = new Dictionary<string, (string, string)>(StringComparer.OrdinalIgnoreCase)
         {
             ["E"] = ("Existing", "Existant"), ["D"] = ("Demolish", "Démolir"), ["N"] = ("New", "Neuf"),
@@ -233,7 +265,9 @@ namespace AggioCad.Windows
 
         // ===== Starting, the shortcut =====
 
-        // At the start of the plugin: the shortcut read, followed while it is on.
+        /// <summary>
+        /// At the start of the plugin: the shortcut read, followed while it is on.
+        /// </summary>
         public static void Init()
         {
             ShortcutBox.Clash = AcadShortcuts.Of;
@@ -241,14 +275,18 @@ namespace AggioCad.Windows
             try { AcApp.DocumentManager.DocumentToBeDeactivated += (s, e) => Close(); } catch { }
         }
 
-        // The settings read again (the Settings window saved them):
+        /// <summary>
+        /// The settings read again (the Settings window saved them):
+        /// </summary>
         public static void Reload()
         {
             _key = Parse(WheelItems.KeyText());
             Hook();
         }
 
-        // What the shortcut is (Agl-Diagnostics):
+        /// <summary>
+        /// What the shortcut is (Agl-Diagnostics):
+        /// </summary>
         public static string Status()
         {
             string text = WheelItems.KeyText();
@@ -267,7 +305,9 @@ namespace AggioCad.Windows
 
         // ===== The ring =====
 
-        // Shown at the cursor (byKey: opened by the shortcut). False with no drawing.
+        /// <summary>
+        /// Shown at the cursor (byKey: opened by the shortcut). False with no drawing.
+        /// </summary>
         public static bool Open(bool byKey)
         {
             var doc = AcApp.DocumentManager.MdiActiveDocument;
@@ -312,7 +352,9 @@ namespace AggioCad.Windows
             Hook();
         }
 
-        // PreTranslateMessage followed while a shortcut is set or the ring is open:
+        /// <summary>
+        /// PreTranslateMessage followed while a shortcut is set or the ring is open:
+        /// </summary>
         private static void Hook()
         {
             bool need = _key != null || (_w != null && _w.IsVisible);
@@ -327,8 +369,10 @@ namespace AggioCad.Windows
             catch (System.Exception e) { _hookError = e.Message; }
         }
 
-        // "Ctrl+Shift+W", "F9", "Mouse Back", "Ctrl+Mouse Middle" (Win.Shortcut of the Settings
-        // window) as a shortcut, null when it is not one:
+        /// <summary>
+        /// "Ctrl+Shift+W", "F9", "Mouse Back", "Ctrl+Mouse Middle" (Win.Shortcut of the Settings
+        /// window) as a shortcut, null when it is not one:
+        /// </summary>
         private static Shortcut Parse(string text)
         {
             if (string.IsNullOrWhiteSpace(text) || text.Trim().Equals(WheelItems.NoKey, StringComparison.OrdinalIgnoreCase)) return null;
@@ -370,14 +414,18 @@ namespace AggioCad.Windows
             return k.Vk != 0 || k.Button != 0 ? k : null;
         }
 
-        // The modifiers held now match those of the shortcut:
+        /// <summary>
+        /// The modifiers held now match those of the shortcut:
+        /// </summary>
         private static bool Mods(Shortcut k)
         {
             bool Down(int vk) => (GetKeyState(vk) & 0x8000) != 0;
             return Down(0x11) == k.Ctrl && Down(0x10) == k.Shift && Down(0x12) == k.Alt;
         }
 
-        // A message of the main window of AutoCAD (or of a window inside it), with no dialog open:
+        /// <summary>
+        /// A message of the main window of AutoCAD (or of a window inside it), with no dialog open:
+        /// </summary>
         private static bool InAutoCad(nint hwnd)
         {
             var main = Bridge.MainWindow();
@@ -454,7 +502,9 @@ namespace AggioCad.Windows
             catch { }
         }
 
-        // The shortcut released: held 300 ms or more over a segment, that segment picked.
+        /// <summary>
+        /// The shortcut released: held 300 ms or more over a segment, that segment picked.
+        /// </summary>
         private static void Released()
         {
             bool held = _held;
@@ -464,7 +514,9 @@ namespace AggioCad.Windows
             if (_hover != null) Pick(_hover);
         }
 
-        // The middle, Escape, a right click: back to the ring from a menu, else closed.
+        /// <summary>
+        /// The middle, Escape, a right click: back to the ring from a menu, else closed.
+        /// </summary>
         private static void Back()
         {
             if (_menu == null) { Close(); return; }
@@ -473,7 +525,9 @@ namespace AggioCad.Windows
             Fill();
         }
 
-        // The window, made once, its brushes those of the theme of AutoCAD when it opens.
+        /// <summary>
+        /// The window, made once, its brushes those of the theme of AutoCAD when it opens.
+        /// </summary>
         private static void Make()
         {
             bool dark = Bridge.DarkTheme();
@@ -512,7 +566,9 @@ namespace AggioCad.Windows
 
         private static Brush B(string key) => _brushes != null && _brushes.Contains("Dyl." + key) ? (Brush)_brushes["Dyl." + key] : Brushes.Gray;
 
-        // The segments of the ring, or of the menu shown, drawn again.
+        /// <summary>
+        /// The segments of the ring, or of the menu shown, drawn again.
+        /// </summary>
         private static void Fill()
         {
             var segs = _menu == null ? Ring() : Menu(_menu);
@@ -523,7 +579,9 @@ namespace AggioCad.Windows
             DrawMiddle();
         }
 
-        // One segment, from angle a0 to a1 (degrees, clockwise from the top):
+        /// <summary>
+        /// One segment, from angle a0 to a1 (degrees, clockwise from the top):
+        /// </summary>
         private static void Draw(Seg s, double a0, double a1, double step)
         {
             var path = new Path
@@ -558,7 +616,9 @@ namespace AggioCad.Windows
             path.MouseLeftButtonUp += (o, e) => { e.Handled = true; Pick(s); };
         }
 
-        // Its glyph, title and line under it, as wide as the segment allows:
+        /// <summary>
+        /// Its glyph, title and line under it, as wide as the segment allows:
+        /// </summary>
         private static FrameworkElement Label(Seg s, double step)
         {
             double width = Math.Min(104, (2 * ((Inner + Outer) / 2) * Math.Sin(Math.PI * step / 360)) - 6);
@@ -590,7 +650,9 @@ namespace AggioCad.Windows
             return panel;
         }
 
-        // The middle: closes the ring, or goes back from a menu (its name under the arrow).
+        /// <summary>
+        /// The middle: closes the ring, or goes back from a menu (its name under the arrow).
+        /// </summary>
         private static void DrawMiddle()
         {
             var circle = new Ellipse
@@ -625,18 +687,24 @@ namespace AggioCad.Windows
             _canvas.Children.Add(panel);
         }
 
-        // ===== What the segments show =====
+        /// <summary>
+        /// ===== What the segments show =====
+        /// </summary>
         private static string Env(string name) => StartPage.Env(name);
 
-        // In a few words, why the tab shown has no plot style table (it is shown as Not set in
-        // Plot style), null: it has one (PlotStyleCheck.cs):
+        /// <summary>
+        /// In a few words, why the tab shown has no plot style table (it is shown as Not set in
+        /// Plot style), null: it has one (PlotStyleCheck.cs):
+        /// </summary>
         private static string NoTable()
         {
             PlotStyleCheck.Missing(_doc ?? AcApp.DocumentManager.MdiActiveDocument, out var brief);
             return brief;
         }
 
-        // The segments of the ring: those of the settings, 4 or 8 of them.
+        /// <summary>
+        /// The segments of the ring: those of the settings, 4 or 8 of them.
+        /// </summary>
         private static List<Seg> Ring()
         {
             bool four = Env(WheelItems.Segments) == "4";
@@ -657,7 +725,9 @@ namespace AggioCad.Windows
 
         private static string LabelOf(List<(string Key, string Label)> lst, string key) => lst.FirstOrDefault(v => v.Key == key).Label ?? key;
 
-        // The active phase of the drawing ("" none), null when it is not known yet:
+        /// <summary>
+        /// The active phase of the drawing ("" none), null when it is not known yet:
+        /// </summary>
         private static string Phase()
         {
             var doc = _doc ?? AcApp.DocumentManager.MdiActiveDocument;
@@ -703,8 +773,10 @@ namespace AggioCad.Windows
             return words.Count == 0 ? desc : words.Count <= 2 && string.Join(" ", words).Length <= 14 ? string.Join(" ", words) : words[0];
         }
 
-        // The Lineweight monitor is on (Monitor.On of AggioCad.Lineweights.dll, by reflection: no
-        // reference between the plugins), null when that plugin has none:
+        /// <summary>
+        /// The Lineweight monitor is on (Monitor.On of AggioCad.Lineweights.dll, by reflection: no
+        /// reference between the plugins), null when that plugin has none:
+        /// </summary>
         private static bool? Monitor()
         {
             try
@@ -721,7 +793,9 @@ namespace AggioCad.Windows
 
         private static string MenuTitle(string menu) => menu == "slw" ? "Lineweights" : menu == "dcl" ? "Colors" : "Phase";
 
-        // The segment of a choice of the settings:
+        /// <summary>
+        /// The segment of a choice of the settings:
+        /// </summary>
         private static Seg SegOf(string a)
         {
             string what = a, val = null;
@@ -759,7 +833,9 @@ namespace AggioCad.Windows
             }
         }
 
-        // The values of a menu, the current one marked:
+        /// <summary>
+        /// The values of a menu, the current one marked:
+        /// </summary>
         private static List<Seg> Menu(string menu)
         {
             var res = new List<Seg>();
@@ -790,7 +866,9 @@ namespace AggioCad.Windows
             return res;
         }
 
-        // ===== A choice picked =====
+        /// <summary>
+        /// ===== A choice picked =====
+        /// </summary>
         private static void Pick(Seg s)
         {
             string a = s?.Action;
@@ -815,8 +893,10 @@ namespace AggioCad.Windows
             Run("(if Agl:WheelDo (Agl:WheelDo \"" + what + "\" \"" + val + "\"))");
         }
 
-        // The Lisp sent to the drawing: at once when AutoCAD waits for a command, else when the
-        // command running ends.
+        /// <summary>
+        /// The Lisp sent to the drawing: at once when AutoCAD waits for a command, else when the
+        /// command running ends.
+        /// </summary>
         private static void Run(string expr)
         {
             var doc = _doc ?? AcApp.DocumentManager.MdiActiveDocument;
@@ -858,14 +938,18 @@ namespace AggioCad.Windows
             if (expr != null) doc.SendStringToExecute(expr + "\n", true, false, false);
         }
 
-        // ===== Geometry =====
+        /// <summary>
+        /// ===== Geometry =====
+        /// </summary>
         private static Point At(double r, double deg)
         {
             double a = deg * Math.PI / 180;
             return new Point(C + (r * Math.Sin(a)), C - (r * Math.Cos(a)));
         }
 
-        // A ring segment between two radii and two angles:
+        /// <summary>
+        /// A ring segment between two radii and two angles:
+        /// </summary>
         private static Geometry Sector(double r0, double r1, double a0, double a1)
         {
             if (a1 - a0 >= 359.9)
@@ -880,7 +964,9 @@ namespace AggioCad.Windows
             return g;
         }
 
-        // An arc of a circle (the mark of the current value):
+        /// <summary>
+        /// An arc of a circle (the mark of the current value):
+        /// </summary>
         private static Geometry Arc(double r, double a0, double a1)
         {
             if (a1 - a0 >= 359) a1 = a0 + 359;
@@ -932,8 +1018,10 @@ public int Bottom; }
         private struct MONITORINFO { public int cbSize; public RECT rcMonitor;
 public RECT rcWork; public uint dwFlags; }
 
-        // A segment shown: its glyph, its title, the line under it, what it does, greyed out or
-        // not, marked (the current value, a choice that is on):
+        /// <summary>
+        /// A segment shown: its glyph, its title, the line under it, what it does, greyed out or
+        /// not, marked (the current value, a choice that is on):
+        /// </summary>
         private sealed class Seg
         {
             public string Glyph;
@@ -944,7 +1032,9 @@ public RECT rcWork; public uint dwFlags; }
             public bool Current;
         }
 
-        // The shortcut read from the settings (DynalispDisplayWheelKey), null: none:
+        /// <summary>
+        /// The shortcut read from the settings (DynalispDisplayWheelKey), null: none:
+        /// </summary>
         private sealed class Shortcut
         {
             public int Vk;          // a key (virtual key code), or

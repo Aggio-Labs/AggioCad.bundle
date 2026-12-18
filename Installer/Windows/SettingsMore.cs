@@ -61,7 +61,9 @@ namespace AggioCad.Windows
         private const string ModeRule = "0";
         private const string OwnRule = "1";
         private const string ColorRule = "2";
-        // A text: its default when the setting is not set:
+        /// <summary>
+        /// A text: its default when the setting is not set:
+        /// </summary>
         private static readonly (string Tile, string Env, string Default)[] Texts =
         {
             ("psk", "DynalispPhaseSkip", Phases.Skip),
@@ -72,17 +74,21 @@ namespace AggioCad.Windows
             ("whp", WheelItems.PhasesEnv, WheelItems.DefaultPhases),
         };
 
-        // The lineweights of AutoCAD (hundredths of mm), as its Lineweight list shows them:
+        /// <summary>
+        /// The lineweights of AutoCAD (hundredths of mm), as its Lineweight list shows them:
+        /// </summary>
         private static readonly int[] Lineweights =
             {
                 0, 5, 9, 13, 15, 18, 20, 25, 30, 35, 40, 50, 53, 60, 70, 80, 90, 100, 106, 120, 140, 158, 200, 211
             };
 
-        // What Display colors shows layer 0 and the layers that do not plot in (Rule of
-        // Installer\DisplayColors\Core\Modes.cs): the list (Items: the colour of the mode,
-        // their own, a colour chosen), the box of the colour chosen, the setting of their own
-        // colour ("1"; DynalispDisplayColorsNoPlot is also Keep non-plotting layers of the Lisp,
-        // st:dcn) and the setting of the colour, the colour the box shows while none is chosen:
+        /// <summary>
+        /// What Display colors shows layer 0 and the layers that do not plot in (Rule of
+        /// Installer\DisplayColors\Core\Modes.cs): the list (Items: the colour of the mode,
+        /// their own, a colour chosen), the box of the colour chosen, the setting of their own
+        /// colour ("1"; DynalispDisplayColorsNoPlot is also Keep non-plotting layers of the Lisp,
+        /// st:dcn) and the setting of the colour, the colour the box shows while none is chosen:
+        /// </summary>
         private static readonly (string Tile, string ColorTile, string Own, string Color, string Default)[] Rules =
         {
             ("dz0", "dzc", "DynalispDisplayColorsLayer0", "DynalispDisplayColorsLayer0Color", "7"),
@@ -91,7 +97,9 @@ namespace AggioCad.Windows
 
         private static readonly List<string> RuleItems = new List<string> { "Color of the mode", "Own color", "Color chosen" };
 
-        // The values (tile: text, or key of the list) read from the user settings:
+        /// <summary>
+        /// The values (tile: text, or key of the list) read from the user settings:
+        /// </summary>
         public static Dictionary<string, string> Read(Func<string, string> env, Bundle b)
         {
             var v = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -114,7 +122,9 @@ namespace AggioCad.Windows
             return v;
         }
 
-        // The values given to the window:
+        /// <summary>
+        /// The values given to the window:
+        /// </summary>
         public static void Give(Session s, Dictionary<string, string> cur, Bundle b)
         {
             foreach (var (tile, _, _) in Texts) s.Values[tile] = cur[tile];
@@ -134,7 +144,9 @@ namespace AggioCad.Windows
             }
         }
 
-        // The values got back from the window (a list of commands left empty: its default):
+        /// <summary>
+        /// The values got back from the window (a list of commands left empty: its default):
+        /// </summary>
         public static Dictionary<string, string> Got(Session s, Dictionary<string, string> was, Bundle b)
         {
             var v = new Dictionary<string, string>(was, StringComparer.Ordinal);
@@ -156,8 +168,10 @@ namespace AggioCad.Windows
             return v;
         }
 
-        // The user settings to write for the values changed (value null: the setting removed),
-        // and the slots to give the Lisp:
+        /// <summary>
+        /// The user settings to write for the values changed (value null: the setting removed),
+        /// and the slots to give the Lisp:
+        /// </summary>
         public static (List<(string Name, string Value)> Writes, List<string> Slots) Changes(Dictionary<string, string> old, Dictionary<string, string> cur, Bundle b)
         {
             var w = new List<(string, string)>();
@@ -234,8 +248,10 @@ namespace AggioCad.Windows
             catch { return new List<T>(); }
         }
 
-        // A list: its choices (the key written, the label shown), the key shown when the setting
-        // is not one of them, the slot given to the Lisp when it changes (null: none):
+        /// <summary>
+        /// A list: its choices (the key written, the label shown), the key shown when the setting
+        /// is not one of them, the slot given to the Lisp when it changes (null: none):
+        /// </summary>
         private sealed class Choice
         {
             public string Tile;

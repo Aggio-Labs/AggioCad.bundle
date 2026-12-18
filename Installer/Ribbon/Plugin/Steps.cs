@@ -54,7 +54,9 @@ namespace AggioCad.Diagnostics
         [ThreadStatic]
         private static int _depth;
 
-        // A step, its name as the recording shows it ("display colors: colours given"):
+        /// <summary>
+        /// A step, its name as the recording shows it ("display colors: colours given"):
+        /// </summary>
         public static int Name(string name)
         {
             lock (Lock)
@@ -64,7 +66,9 @@ namespace AggioCad.Diagnostics
             }
         }
 
-        // The plugin offers its steps to the recording (once, as it loads):
+        /// <summary>
+        /// The plugin offers its steps to the recording (once, as it loads):
+        /// </summary>
         public static void Publish(string source)
         {
             try
@@ -77,7 +81,9 @@ namespace AggioCad.Diagnostics
             catch { }
         }
 
-        // The start of a step: 0 when nothing is timed, -1 inside another step.
+        /// <summary>
+        /// The start of a step: 0 when nothing is timed, -1 inside another step.
+        /// </summary>
         public static long Begin()
         {
             if (!_on) return 0;
@@ -103,7 +109,9 @@ namespace AggioCad.Diagnostics
             }
         }
 
-        // A step of one time (a regeneration asked, a command ended):
+        /// <summary>
+        /// A step of one time (a regeneration asked, a command ended):
+        /// </summary>
         public static void Time(int step, Action a)
         {
             long t0 = Begin();
@@ -117,7 +125,9 @@ namespace AggioCad.Diagnostics
             s.Burst = 0;
         }
 
-        // For the recorder: on (true) or off (false), and what was timed since the last call.
+        /// <summary>
+        /// For the recorder: on (true) or off (false), and what was timed since the last call.
+        /// </summary>
         private static object Take(bool on)
         {
             lock (Lock)

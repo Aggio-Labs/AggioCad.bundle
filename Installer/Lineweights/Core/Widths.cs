@@ -46,14 +46,18 @@ namespace AggioCad.Lineweights.Core
         public static double? Millimetres(int lineweight) =>
             lineweight >= 0 && lineweight <= 211 ? lineweight / 100.0 : (double?)null;
 
-        // The lineweight chosen for layer 0 or for the layers that do not plot
-        // (DynalispScaledLineweightsLayer0, ...NoPlot: hundredths of a millimetre, "0" to
-        // "211"); null when not set or not one: their own lineweight.
+        /// <summary>
+        /// The lineweight chosen for layer 0 or for the layers that do not plot
+        /// (DynalispScaledLineweightsLayer0, ...NoPlot: hundredths of a millimetre, "0" to
+        /// "211"); null when not set or not one: their own lineweight.
+        /// </summary>
         public static int? Chosen(string setting) =>
             int.TryParse((setting ?? "").Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int v) && v >= 0 && v <= 211
                 ? v : (int?)null;
 
-        // A layer that never plots, whatever its Plot says: Defpoints (an xref's too).
+        /// <summary>
+        /// A layer that never plots, whatever its Plot says: Defpoints (an xref's too).
+        /// </summary>
         public static bool NeverPlots(string layer)
         {
             if (string.IsNullOrEmpty(layer)) return false;

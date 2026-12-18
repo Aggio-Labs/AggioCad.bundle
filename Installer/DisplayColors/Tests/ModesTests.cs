@@ -99,8 +99,10 @@ public class ModesTests
             Assert.True(t.Of(m).ContainsKey(Modes.Other), m + " has its row *");
     }
 
-    // A true colour as the Display colors window writes it, in a file of commas (Agl:CsvWrite
-    // quotes the cell):
+    /// <summary>
+    /// A true colour as the Display colors window writes it, in a file of commas (Agl:CsvWrite
+    /// quotes the cell):
+    /// </summary>
     [Fact]
     public void ReadsATrueColourQuoted()
     {
@@ -133,7 +135,9 @@ public class ModesTests
     public void ShowsTheColourPlotted(int? pen, int rgb, bool aci7, bool gray, int screen, string expected) =>
         Assert.Equal(expected, Modes.Plotted(pen, rgb, aci7, gray, screen).ToString());
 
-    // The colours of a plot style table: color -1 or 0xC3FFFFFF the object's, else mode_color.
+    /// <summary>
+    /// The colours of a plot style table: color -1 or 0xC3FFFFFF the object's, else mode_color.
+    /// </summary>
     [Fact]
     public void ReadsThePensOfATable()
     {
@@ -149,7 +153,9 @@ public class ModesTests
         Assert.Equal("128,128,128", Modes.Plotted(t.OfColor(8).Rgb, 0xFFFF00, false, t.OfColor(8).Grayscale, t.OfColor(8).Screen).ToString());
     }
 
-    // The colours shipped: Agl Standard.ctb plots colour 8 and 9 screened (grey), 1 black.
+    /// <summary>
+    /// The colours shipped: Agl Standard.ctb plots colour 8 and 9 screened (grey), 1 black.
+    /// </summary>
     [Fact]
     public void ReadsTheStandardPlotStyle()
     {
@@ -162,9 +168,11 @@ public class ModesTests
         Assert.InRange(grey.R, 64, 224);
     }
 
-    // Layer 0 and the layers that do not plot (DynalispDisplayColorsLayer0, ...NoPlot and their
-    // ...Color): "1" their own colour, as Keep non-plotting layers wrote it; else the colour
-    // chosen; else the colour of the mode.
+    /// <summary>
+    /// Layer 0 and the layers that do not plot (DynalispDisplayColorsLayer0, ...NoPlot and their
+    /// ...Color): "1" their own colour, as Keep non-plotting layers wrote it; else the colour
+    /// chosen; else the colour of the mode.
+    /// </summary>
     [Fact]
     public void ReadsTheRulesOfLayer0AndNonPlottingLayers()
     {

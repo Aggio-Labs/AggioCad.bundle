@@ -41,11 +41,15 @@ namespace AggioCad.Windows
 {
     internal static class ShortcutBox
     {
-        // The use AutoCAD has for a shortcut, null: none (set by the plugin, AcadShortcuts.Of):
+        /// <summary>
+        /// The use AutoCAD has for a shortcut, null: none (set by the plugin, AcadShortcuts.Of):
+        /// </summary>
         public static Func<string, Task<string>> Clash;
 
-        // The box wired; error shows why a shortcut is refused (null: it is taken); note: the
-        // text that says a clash with AutoCAD, null when the window has none:
+        /// <summary>
+        /// The box wired; error shows why a shortcut is refused (null: it is taken); note: the
+        /// text that says a clash with AutoCAD, null when the window has none:
+        /// </summary>
         public static void Wire(TextBox x, Action<string> error, Func<TextBlock> note = null)
         {
             if (note != null)
@@ -93,7 +97,9 @@ namespace AggioCad.Windows
             };
         }
 
-        // The note under the box: the use AutoCAD has for its shortcut, once it is known:
+        /// <summary>
+        /// The note under the box: the use AutoCAD has for its shortcut, once it is known:
+        /// </summary>
         private static void Check(TextBox x, TextBlock note)
         {
             if (note == null) return;
@@ -135,7 +141,9 @@ namespace AggioCad.Windows
             k == Key.LeftCtrl || k == Key.RightCtrl || k == Key.LeftShift || k == Key.RightShift
             || k == Key.LeftAlt || k == Key.RightAlt || k == Key.LWin || k == Key.RWin || k == Key.System;
 
-        // A key that types a character in the command line of AutoCAD:
+        /// <summary>
+        /// A key that types a character in the command line of AutoCAD:
+        /// </summary>
         private static bool Types(Key k) =>
             (k >= Key.A && k <= Key.Z) || (k >= Key.D0 && k <= Key.D9) || (k >= Key.NumPad0 && k <= Key.Divide)
             || (k >= Key.Oem1 && k <= Key.OemBackslash) || k == Key.Space || k == Key.Back || k == Key.Delete;

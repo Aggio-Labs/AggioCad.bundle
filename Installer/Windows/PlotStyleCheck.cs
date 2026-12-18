@@ -40,7 +40,9 @@ namespace AggioCad.Windows
 {
     public class PlotStyleLisp
     {
-        // (Agl:PlotStyleTable): why the tab shown has no plot style table, nil when it has one.
+        /// <summary>
+        /// (Agl:PlotStyleTable): why the tab shown has no plot style table, nil when it has one.
+        /// </summary>
         [LispFunction("Agl:PlotStyleTable")]
         public object Missing(ResultBuffer args) => PlotStyleCheck.Missing(AcApp.DocumentManager.MdiActiveDocument, out _);
     }
@@ -59,7 +61,9 @@ namespace AggioCad.Windows
             catch { }
         }
 
-        // Whether Scaled lineweights or Display colors shows the plot styles now:
+        /// <summary>
+        /// Whether Scaled lineweights or Display colors shows the plot styles now:
+        /// </summary>
         public static bool InUse()
         {
             Func<string, string> env = StartPage.Env;
@@ -113,7 +117,9 @@ namespace AggioCad.Windows
             catch { return true; }
         }
 
-        // Said once at the command line for a drawing, its tab and its table:
+        /// <summary>
+        /// Said once at the command line for a drawing, its tab and its table:
+        /// </summary>
         private static void Tell(Document doc)
         {
             try

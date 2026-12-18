@@ -60,7 +60,9 @@ namespace AggioCad.Windows
 
         private bool Four => _count?.SelectedItem is string t && t.StartsWith("4", StringComparison.Ordinal);
 
-        // An item of the list in the two lines of a segment, and its icon:
+        /// <summary>
+        /// An item of the list in the two lines of a segment, and its icon:
+        /// </summary>
         internal static (string Glyph, string Title, string Sub) Parts(string label)
         {
             if (string.IsNullOrEmpty(label) || label.StartsWith("(", StringComparison.Ordinal)) return (null, "Empty", "");
@@ -80,8 +82,10 @@ namespace AggioCad.Windows
             return (glyph, value, Short(label.Substring(0, c)));
         }
 
-        // Drawn at its first layout too: the pictures of the docs (Shots) lay the content of a
-        // window out without showing it, so it is never Loaded.
+        /// <summary>
+        /// Drawn at its first layout too: the pictures of the docs (Shots) lay the content of a
+        /// window out without showing it, so it is never Loaded.
+        /// </summary>
         protected override Size MeasureOverride(Size constraint)
         {
             if (!_wired && Wire()) Draw();
@@ -95,7 +99,9 @@ namespace AggioCad.Windows
                 foreach (var c in Named(child)) yield return c;
         }
 
-        // The menu of the items of a list, the one picked set in it:
+        /// <summary>
+        /// The menu of the items of a list, the one picked set in it:
+        /// </summary>
         private static void Pick(ComboBox list, FrameworkElement at)
         {
             if (list == null || !list.IsEnabled) return;
@@ -123,7 +129,9 @@ namespace AggioCad.Windows
             return t;
         }
 
-        // A sector of the ring between two angles (degrees clockwise from the top):
+        /// <summary>
+        /// A sector of the ring between two angles (degrees clockwise from the top):
+        /// </summary>
         private static Geometry Sector(double c, double a0, double a1)
         {
             Point P(double r, double a) => new Point(c + (r * Math.Sin(a * Math.PI / 180)), c - (r * Math.Cos(a * Math.PI / 180)));
@@ -142,8 +150,10 @@ namespace AggioCad.Windows
             return g;
         }
 
-        // The lists found in the window (the top of the logical tree), followed; false when
-        // they are not there yet:
+        /// <summary>
+        /// The lists found in the window (the top of the logical tree), followed; false when
+        /// they are not there yet:
+        /// </summary>
         private bool Wire()
         {
             if (_wired) return true;

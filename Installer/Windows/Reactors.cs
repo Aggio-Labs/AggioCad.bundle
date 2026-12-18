@@ -73,38 +73,58 @@ namespace AggioCad.Windows
     {
         private static readonly Dictionary<Document, State> _docs = new Dictionary<Document, State>();
 
-        // The active phase of each drawing, as the Lisp gave it (null: none):
+        /// <summary>
+        /// The active phase of each drawing, as the Lisp gave it (null: none):
+        /// </summary>
         private static readonly Dictionary<Database, string> _phase = new Dictionary<Database, string>();
 
-        // The draw order preset saved in each drawing, as the Lisp gave it (null: none):
+        /// <summary>
+        /// The draw order preset saved in each drawing, as the Lisp gave it (null: none):
+        /// </summary>
         private static readonly Dictionary<Database, string> _preset = new Dictionary<Database, string>();
 
-        // The steps timed for DIAG-RECORD (Steps.cs):
+        /// <summary>
+        /// The steps timed for DIAG-RECORD (Steps.cs):
+        /// </summary>
         private static readonly int Started = Steps.Name("reactors: command started");
 
-        // The steps timed for DIAG-RECORD (Steps.cs):
+        /// <summary>
+        /// The steps timed for DIAG-RECORD (Steps.cs):
+        /// </summary>
         private static readonly int Added = Steps.Name("reactors: objects added noted");
 
-        // The steps timed for DIAG-RECORD (Steps.cs):
+        /// <summary>
+        /// The steps timed for DIAG-RECORD (Steps.cs):
+        /// </summary>
         private static readonly int Ended = Steps.Name("reactors: end of command (keys, phase, draw order)");
 
-        // The steps timed for DIAG-RECORD (Steps.cs):
+        /// <summary>
+        /// The steps timed for DIAG-RECORD (Steps.cs):
+        /// </summary>
         private static readonly int Restacked = Steps.Name("reactors: end of command, space restacked (a command that changes layers)");
 
-        // The steps timed for DIAG-RECORD (Steps.cs):
+        /// <summary>
+        /// The steps timed for DIAG-RECORD (Steps.cs):
+        /// </summary>
         private static readonly int Regenerated = Steps.Name("reactors: regeneration after draw order");
 
-        // The steps timed for DIAG-RECORD (Steps.cs):
+        /// <summary>
+        /// The steps timed for DIAG-RECORD (Steps.cs):
+        /// </summary>
         private static readonly int Switched = Steps.Name("reactors: drawing switched (settings sync)");
 
         private static string _fail;
         private static int _runs;
         private static int _moved;
-        // Once AutoCAD waits for a command in the drawing in front, its Agl:SetSync runs (only
-        // what changed is applied: DS:synced, SV:synced, *agl:prepsynced* of AggioCad.mnl):
+        /// <summary>
+        /// Once AutoCAD waits for a command in the drawing in front, its Agl:SetSync runs (only
+        /// what changed is applied: DS:synced, SV:synced, *agl:prepsynced* of AggioCad.mnl):
+        /// </summary>
         private static bool _idle;
 
-        // ---- the count of Pst-DiagnosticsReactorEvents ----
+        /// <summary>
+        /// ---- the count of Pst-DiagnosticsReactorEvents ----
+        /// </summary>
         private static Document _evDoc;
 
         private static Dictionary<string, int> _evCounts;
@@ -124,9 +144,11 @@ namespace AggioCad.Windows
             catch (System.Exception e) { _fail = "starting: " + e.Message; }
         }
 
-        // (Agl:ReactorEvents "Start"): count the events of the drawing in front from now on (T).
-        // (Agl:ReactorEvents "Stop"): stop, (ms ("event" . count) ...), nil when no count ran.
-        // (Agl:ReactorEvents): T while a count runs in the drawing in front.
+        /// <summary>
+        /// (Agl:ReactorEvents "Start"): count the events of the drawing in front from now on (T).
+        /// (Agl:ReactorEvents "Stop"): stop, (ms ("event" . count) ...), nil when no count ran.
+        /// (Agl:ReactorEvents): T while a count runs in the drawing in front.
+        /// </summary>
         [LispFunction("Agl:ReactorEvents")]
         public object ReactorEvents(ResultBuffer args)
         {
@@ -159,8 +181,10 @@ namespace AggioCad.Windows
             }
         }
 
-        // (Agl:ReactorsPhase code): the active phase of the drawing the Lisp runs in (nil or "":
-        // none), given by Remote>>Agl:PhaseStatus each time it shows it:
+        /// <summary>
+        /// (Agl:ReactorsPhase code): the active phase of the drawing the Lisp runs in (nil or "":
+        /// none), given by Remote&gt;&gt;Agl:PhaseStatus each time it shows it:
+        /// </summary>
         [LispFunction("Agl:ReactorsPhase")]
         public object ReactorsPhase(ResultBuffer args)
         {
@@ -171,9 +195,11 @@ namespace AggioCad.Windows
             return true;
         }
 
-        // (Agl:ReactorsDrawOrder name): the draw order preset saved in the drawing the Lisp runs
-        // in (nil or "": none), given when a drawing starts and when it changes
-        // (Remote>>Agl:DrawOrderPresetSet):
+        /// <summary>
+        /// (Agl:ReactorsDrawOrder name): the draw order preset saved in the drawing the Lisp runs
+        /// in (nil or "": none), given when a drawing starts and when it changes
+        /// (Remote&gt;&gt;Agl:DrawOrderPresetSet):
+        /// </summary>
         [LispFunction("Agl:ReactorsDrawOrder")]
         public object ReactorsDrawOrder(ResultBuffer args)
         {
@@ -184,9 +210,11 @@ namespace AggioCad.Windows
             return true;
         }
 
-        // (Agl:Reactors): what the observer did, for Agl-Diagnostics: ("drawings" n) ("runs" n)
-        // ("moved" n) ("depth" n) ("collected" n) ("phase" code) ("preset" name) ("sync" state)
-        // ("error" text):
+        /// <summary>
+        /// (Agl:Reactors): what the observer did, for Agl-Diagnostics: ("drawings" n) ("runs" n)
+        /// ("moved" n) ("depth" n) ("collected" n) ("phase" code) ("preset" name) ("sync" state)
+        /// ("error" text):
+        /// </summary>
         [LispFunction("Agl:Reactors")]
         public ResultBuffer State_(ResultBuffer args)
         {
@@ -216,7 +244,9 @@ namespace AggioCad.Windows
             return rb;
         }
 
-        // The active phase of a drawing as the Lisp last gave it (the Display wheel, Wheel.cs):
+        /// <summary>
+        /// The active phase of a drawing as the Lisp last gave it (the Display wheel, Wheel.cs):
+        /// </summary>
         internal static string PhaseOf(Database db) => Phase(db);
 
         private static string Env(string name) => StartPage.Env(name);
@@ -263,8 +293,10 @@ namespace AggioCad.Windows
 
         // ---- the commands ----
 
-        // (Agl:CmdTop-p cmd): no other command runs (CMDNAMES empty, or cmd alone), so a count
-        // left above 0 by an end not received starts again:
+        /// <summary>
+        /// (Agl:CmdTop-p cmd): no other command runs (CMDNAMES empty, or cmd alone), so a count
+        /// left above 0 by an end not received starts again:
+        /// </summary>
         private static bool Top(string cmd)
         {
             string cur = "";
@@ -303,7 +335,9 @@ namespace AggioCad.Windows
             Run(doc, st, keys);
         }
 
-        // The settings of the reactors (all off while the DynALisp reactors are):
+        /// <summary>
+        /// The settings of the reactors (all off while the DynALisp reactors are):
+        /// </summary>
         private static void ReadSettings(State st)
         {
             bool on = ReactorsOn();
@@ -312,8 +346,10 @@ namespace AggioCad.Windows
             st.OrderAuto = on && On("DynalispDrawOrderAuto");
         }
 
-        // A Lisp command: its objects are left to the Apps by Auto layer keys, and go to their
-        // phase when it ends:
+        /// <summary>
+        /// A Lisp command: its objects are left to the Apps by Auto layer keys, and go to their
+        /// phase when it ends:
+        /// </summary>
         private static void LispStart(Document doc)
         {
             if (!_docs.TryGetValue(doc, out var st)) return;
@@ -333,7 +369,9 @@ namespace AggioCad.Windows
             Run(doc, st, false);
         }
 
-        // The drawing watched for the objects added only while a command runs:
+        /// <summary>
+        /// The drawing watched for the objects added only while a command runs:
+        /// </summary>
         private static void Watch(Document doc, State st, bool on)
         {
             if (st.Watching == on) return;
@@ -365,7 +403,9 @@ namespace AggioCad.Windows
             finally { Steps.End(Added, t0); }
         }
 
-        // ---- the end of a command: everything in one go ----
+        /// <summary>
+        /// ---- the end of a command: everything in one go ----
+        /// </summary>
         private static void Run(Document doc, State st, bool keys)
         {
             var keyIds = keys && st.KeysAuto ? st.Keys.ToList() : new List<ObjectId>();
@@ -417,8 +457,10 @@ namespace AggioCad.Windows
             foreach (var m in msgs) doc.Editor.WriteMessage("\n" + m);
         }
 
-        // The entity of id, null when erased or not in model space or a layout (a block
-        // definition, Reactor>>Dyl:PhaseInSpace-p):
+        /// <summary>
+        /// The entity of id, null when erased or not in model space or a layout (a block
+        /// definition, Reactor&gt;&gt;Dyl:PhaseInSpace-p):
+        /// </summary>
         private static Entity InSpace(Ctx c, ObjectId id)
         {
             if (id.IsNull || id.IsErased || !id.IsValid) return null;
@@ -441,7 +483,9 @@ namespace AggioCad.Windows
             catch { return false; }
         }
 
-        // ---- Auto layer keys (Reactor>>Dyl:ObjectKeysRun) ----
+        /// <summary>
+        /// ---- Auto layer keys (Reactor&gt;&gt;Dyl:ObjectKeysRun) ----
+        /// </summary>
         private static void ObjectKeysRun(Ctx c, List<ObjectId> ids, List<string[]> kinds)
         {
             var lays = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -465,7 +509,9 @@ namespace AggioCad.Windows
             _moved += n;
         }
 
-        // ---- the layers of the keys (Remote>>Agl:LayerKeyLayer, from a reactor) ----
+        /// <summary>
+        /// ---- the layers of the keys (Remote&gt;&gt;Agl:LayerKeyLayer, from a reactor) ----
+        /// </summary>
         private static LayerTable Layers(Ctx c) => (LayerTable)c.Tr.GetObject(c.Db.LayerTableId, OpenMode.ForRead);
 
         private static LayerTableRecord Layer(Ctx c, string name, OpenMode mode = OpenMode.ForRead)
@@ -474,11 +520,13 @@ namespace AggioCad.Windows
             return lt.Has(name) ? (LayerTableRecord)c.Tr.GetObject(lt[name], mode) : null;
         }
 
-        // The layer of a key, made with its values when the drawing does not have it, in the
-        // active phase while auto-phase is on; an existing layer that differs from its key
-        // updated only when that answer is remembered (no window from here); thawed and turned
-        // on. The current layer when it cannot be made. An AEC key as shipped is given its own
-        // layer: the layer key style of the drawing needs a command (Remote>>Agl:LayerKeyAecLayer):
+        /// <summary>
+        /// The layer of a key, made with its values when the drawing does not have it, in the
+        /// active phase while auto-phase is on; an existing layer that differs from its key
+        /// updated only when that answer is remembered (no window from here); thawed and turned
+        /// on. The current layer when it cannot be made. An AEC key as shipped is given its own
+        /// layer: the layer key style of the drawing needs a command (Remote&gt;&gt;Agl:LayerKeyAecLayer):
+        /// </summary>
         private static string KeyLayer(Ctx c, string key)
         {
             var def = LayerKeys.Get(c.Keys, key);
@@ -500,8 +548,10 @@ namespace AggioCad.Windows
             return lay;
         }
 
-        // (Remote>>Agl:LayerKeyProps lay rec): the colour, linetype (loaded from acad.lin or
-        // acadiso.lin when the drawing does not have it), lineweight and plot of the key:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:LayerKeyProps lay rec): the colour, linetype (loaded from acad.lin or
+        /// acadiso.lin when the drawing does not have it), lineweight and plot of the key:
+        /// </summary>
         private static void Props(Ctx c, LayerTableRecord ltr, string[] rec)
         {
             var lts = (LinetypeTable)c.Tr.GetObject(c.Db.LinetypeTableId, OpenMode.ForRead);
@@ -522,7 +572,9 @@ namespace AggioCad.Windows
             ltr.IsPlottable = rec[5] == "1";
         }
 
-        // (Remote>>Agl:LayerKeyMake rec):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:LayerKeyMake rec):
+        /// </summary>
         private static void Make(Ctx c, string[] rec)
         {
             try
@@ -539,11 +591,15 @@ namespace AggioCad.Windows
             catch { }
         }
 
-        // (Remote>>Agl:LayerKeyChecked rec):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:LayerKeyChecked rec):
+        /// </summary>
         private static string Checked(string[] rec) =>
             string.Join("\u001f", L.StrCase(rec[1]), rec[2], L.StrCase(rec[3]), rec[4], rec[5]);
 
-        // (Remote>>Agl:LayerKeyDiffs rec), only whether it differs:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:LayerKeyDiffs rec), only whether it differs:
+        /// </summary>
         private static bool Differs(Ctx c, string[] rec)
         {
             var ltr = Layer(c, rec[1]);
@@ -557,8 +613,10 @@ namespace AggioCad.Windows
                 || (ltr.IsPlottable ? "1" : "0") != rec[5];
         }
 
-        // (Agl:LayerKeyCheck rec) from a reactor: a layer that differs from its key is
-        // updated or kept as the answer remembered says, else left to be asked by an App:
+        /// <summary>
+        /// (Agl:LayerKeyCheck rec) from a reactor: a layer that differs from its key is
+        /// updated or kept as the answer remembered says, else left to be asked by an App:
+        /// </summary>
         private static void Check(Ctx c, string[] rec)
         {
             string nam = Checked(rec);
@@ -574,7 +632,9 @@ namespace AggioCad.Windows
             catch { c.Msgs.Add("--> The layer " + rec[1] + " could not be updated to its layer key " + rec[0] + "."); }
         }
 
-        // (Remote>>Agl:LayerKeyThaw lay), without the regeneration (from a reactor):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:LayerKeyThaw lay), without the regeneration (from a reactor):
+        /// </summary>
         private static void Thaw(Ctx c, string lay)
         {
             var ltr = Layer(c, lay);
@@ -593,7 +653,9 @@ namespace AggioCad.Windows
             if (fx.Count > 0) c.Msgs.Add("Layer " + lay + " " + string.Join(" and ", fx) + " to draw on it.");
         }
 
-        // ---- Auto-phase (Reactor>>Dyl:PhaseRun) ----
+        /// <summary>
+        /// ---- Auto-phase (Reactor&gt;&gt;Dyl:PhaseRun) ----
+        /// </summary>
         private static void PhaseRun(Ctx c, List<ObjectId> ids, List<string[]> codes)
         {
             var bases = new HashSet<string>(LayerKeys.Phased(c.Keys), StringComparer.Ordinal);
@@ -631,8 +693,10 @@ namespace AggioCad.Windows
             _moved += n;
         }
 
-        // (Reactor>>Dyl:PhaseMove obj ...): the layer of ent in the active phase, made when
-        // missing; the new layer, null when it stays on its layer:
+        /// <summary>
+        /// (Reactor&gt;&gt;Dyl:PhaseMove obj ...): the layer of ent in the active phase, made when
+        /// missing; the new layer, null when it stays on its layer:
+        /// </summary>
         private static string PhaseMove(Ctx c, Entity ent, List<string[]> codes, HashSet<string> bases)
         {
             string lay = ent.Layer;
@@ -641,9 +705,11 @@ namespace AggioCad.Windows
             return null;
         }
 
-        // (Remote>>Agl:PhaseMake src new from to): the layer made from its source when missing
-        // (the colour of the phase, or of its key when it keeps it; the linetype, lineweight,
-        // plot and description of the source); true when the drawing has it:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:PhaseMake src new from to): the layer made from its source when missing
+        /// (the colour of the phase, or of its key when it keeps it; the linetype, lineweight,
+        /// plot and description of the source); true when the drawing has it:
+        /// </summary>
         private static bool PhaseMake(Ctx c, string src, string name, string from, string to)
         {
             if (Layer(c, name) != null) return true;
@@ -671,11 +737,13 @@ namespace AggioCad.Windows
 
         // ---- Auto draw order (was Reactor>>Dyl:DrawOrderRun) ----
 
-        // The new objects go to their level in their space (a layout, or a block definition
-        // restacked: Remote>>Agl:DrawOrderBlock-p) without moving the objects already stacked
-        // (Remote>>Agl:DrawOrderPlace), the levels of their side stacked again when they cannot
-        // be placed; after a command that changes layers, the current space is stacked again.
-        // True when a block definition changed (the drawing is regenerated):
+        /// <summary>
+        /// The new objects go to their level in their space (a layout, or a block definition
+        /// restacked: Remote&gt;&gt;Agl:DrawOrderBlock-p) without moving the objects already stacked
+        /// (Remote&gt;&gt;Agl:DrawOrderPlace), the levels of their side stacked again when they cannot
+        /// be placed; after a command that changes layers, the current space is stacked again.
+        /// True when a block definition changed (the drawing is regenerated):
+        /// </summary>
         private static bool DrawOrderRun(Ctx c, List<ObjectId> ids, bool refresh, List<DrawOrder.Rule> rules)
         {
             var spaces = new List<(ObjectId Btr, List<ObjectId> Ids)>();
@@ -734,8 +802,10 @@ namespace AggioCad.Windows
 
         private static bool Layout(BlockTableRecord b) => L.Wcmatch(L.StrCase(b.Name), "`*MODEL_SPACE,`*PAPER_SPACE*");
 
-        // (Remote>>Agl:DrawOrderBlock-p blk): a block definition restacked: not a layout, an
-        // xref or a block of one, nor an anonymous block but those of the dynamic blocks (*U):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:DrawOrderBlock-p blk): a block definition restacked: not a layout, an
+        /// xref or a block of one, nor an anonymous block but those of the dynamic blocks (*U):
+        /// </summary>
         private static bool BlockP(BlockTableRecord b)
         {
             string nam = L.StrCase(b.Name);
@@ -746,9 +816,11 @@ namespace AggioCad.Windows
 
         private static bool In(int o, int? lo, int? hi) => (lo == null || lo <= o) && (hi == null || o <= hi);
 
-        // The objects of the space whose level is between lo and hi, by level
-        // (Remote>>Agl:DrawOrderLevels, Remote>>Agl:DrawOrderBlockLevels; the viewports of a
-        // layout left out):
+        /// <summary>
+        /// The objects of the space whose level is between lo and hi, by level
+        /// (Remote&gt;&gt;Agl:DrawOrderLevels, Remote&gt;&gt;Agl:DrawOrderBlockLevels; the viewports of a
+        /// layout left out):
+        /// </summary>
         private static Dictionary<int, ObjectIdCollection> Levels(Ctx c, BlockTableRecord space, int? lo, int? hi, List<DrawOrder.Rule> rules)
         {
             var res = new Dictionary<int, ObjectIdCollection>();
@@ -766,16 +838,20 @@ namespace AggioCad.Windows
             return res;
         }
 
-        // The draw order table of the space, made when missing:
+        /// <summary>
+        /// The draw order table of the space, made when missing:
+        /// </summary>
         private static DrawOrderTable Table(Ctx c, BlockTableRecord space)
         {
             if (!space.IsWriteEnabled) space.UpgradeOpen();
             return (DrawOrderTable)c.Tr.GetObject(space.DrawOrderTableId, OpenMode.ForWrite);
         }
 
-        // (Remote>>Agl:DrawOrderStack tab top bot rules): the levels above top moved to the top
-        // (the lowest first), those at bot and below to the bottom (the highest first); null:
-        // that side left. The number of objects moved:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:DrawOrderStack tab top bot rules): the levels above top moved to the top
+        /// (the lowest first), those at bot and below to the bottom (the highest first); null:
+        /// that side left. The number of objects moved:
+        /// </summary>
         private static int Stack(Ctx c, BlockTableRecord space, int? top, int? bot, List<DrawOrder.Rule> rules)
         {
             int n = 0;
@@ -801,9 +877,11 @@ namespace AggioCad.Windows
             return n;
         }
 
-        // (Remote>>Agl:DrawOrderPlace tab lst rules): the new objects of each level, the highest
-        // first, put right below the lowest object of the levels above it (left on top when
-        // there is none). The number of objects moved; an error is thrown to the caller:
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:DrawOrderPlace tab lst rules): the new objects of each level, the highest
+        /// first, put right below the lowest object of the levels above it (left on top when
+        /// there is none). The number of objects moved; an error is thrown to the caller:
+        /// </summary>
         private static int Place(Ctx c, BlockTableRecord space, List<ObjectId> lst, List<DrawOrder.Rule> rules)
         {
             var groups = new Dictionary<int, ObjectIdCollection>();
@@ -839,8 +917,10 @@ namespace AggioCad.Windows
             return n;
         }
 
-        // (Remote>>Agl:DrawOrderBounds lst rules): the lowest level >= 0 of the new objects, and
-        // the highest below 0 (null: none on that side):
+        /// <summary>
+        /// (Remote&gt;&gt;Agl:DrawOrderBounds lst rules): the lowest level &gt;= 0 of the new objects, and
+        /// the highest below 0 (null: none on that side):
+        /// </summary>
         private static (int?, int?) Bounds(Ctx c, List<ObjectId> lst, List<DrawOrder.Rule> rules)
         {
             int? top = null, bot = null;
@@ -857,7 +937,9 @@ namespace AggioCad.Windows
 
         // ---- Settings sync ----
 
-        // Every Dynalisp* user setting, as one text: it changes with any of them.
+        /// <summary>
+        /// Every Dynalisp* user setting, as one text: it changes with any of them.
+        /// </summary>
         private static string Stamp()
         {
             try
@@ -874,8 +956,10 @@ namespace AggioCad.Windows
             catch { return null; }
         }
 
-        // A drawing made current: settings changed since it was last in front are applied by
-        // the Lisp, when Settings sync is on (else it is behind until they are):
+        /// <summary>
+        /// A drawing made current: settings changed since it was last in front are applied by
+        /// the Lisp, when Settings sync is on (else it is behind until they are):
+        /// </summary>
         private static void SyncCurrent(Document doc)
         {
             if (doc == null || !_docs.TryGetValue(doc, out var st)) return;
@@ -892,8 +976,10 @@ namespace AggioCad.Windows
             }
         }
 
-        // A drawing that leaves the front: what changed while it was in front was its own
-        // (saved there), unless it is behind:
+        /// <summary>
+        /// A drawing that leaves the front: what changed while it was in front was its own
+        /// (saved there), unless it is behind:
+        /// </summary>
         private static void SyncLeave(Document doc)
         {
             if (doc == null || !_docs.TryGetValue(doc, out var st) || st.Behind || st.Pending) return;
@@ -969,7 +1055,9 @@ namespace AggioCad.Windows
             AcApp.SystemVariableChanged += EvSysVar;
         }
 
-        // The time and the counts, the most frequent first (null: no count ran):
+        /// <summary>
+        /// The time and the counts, the most frequent first (null: no count ran):
+        /// </summary>
         private static (int, List<KeyValuePair<string, int>>)? EvStop()
         {
             if (_evDoc == null) return null;
@@ -993,10 +1081,14 @@ namespace AggioCad.Windows
 
         // ---- the Lisp side ----
 
-        // The active phase of the drawing of db (null: none):
+        /// <summary>
+        /// The active phase of the drawing of db (null: none):
+        /// </summary>
         private static string Phase(Database db) => db != null && _phase.TryGetValue(db, out var p) ? p : null;
 
-        // What is followed of each drawing:
+        /// <summary>
+        /// What is followed of each drawing:
+        /// </summary>
         private sealed class State
         {
             public readonly List<ObjectId> Keys = new List<ObjectId>(), Phase = new List<ObjectId>(), Order = new List<ObjectId>();

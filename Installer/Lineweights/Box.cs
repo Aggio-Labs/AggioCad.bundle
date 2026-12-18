@@ -52,7 +52,9 @@ namespace AggioCad.Lineweights
         private static Brush _text;
         private static Brush _muted;
 
-        // The monitor turned on: the check that hides the box when the cursor leaves the drawing.
+        /// <summary>
+        /// The monitor turned on: the check that hides the box when the cursor leaves the drawing.
+        /// </summary>
         public static void Start()
         {
             if (_timer != null) return;
@@ -61,7 +63,9 @@ namespace AggioCad.Lineweights
             _timer.Start();
         }
 
-        // The monitor turned off: the box closed.
+        /// <summary>
+        /// The monitor turned off: the box closed.
+        /// </summary>
         public static void Stop()
         {
             _timer?.Stop();
@@ -72,20 +76,26 @@ namespace AggioCad.Lineweights
             _shown = null;
         }
 
-        // A move of the PointMonitor: where the cursor is now.
+        /// <summary>
+        /// A move of the PointMonitor: where the cursor is now.
+        /// </summary>
         public static void Moved()
         {
             GetCursorPos(out _last);
             _lastTime = DateTime.UtcNow;
         }
 
-        // No object under the cursor, a command running, or the cursor out of the drawing.
+        /// <summary>
+        /// No object under the cursor, a command running, or the cursor out of the drawing.
+        /// </summary>
         public static void Hide()
         {
             if (_w != null && _w.IsVisible) _w.Hide();
         }
 
-        // Shows the reading beside the cursor (its content redone only when it changed).
+        /// <summary>
+        /// Shows the reading beside the cursor (its content redone only when it changed).
+        /// </summary>
         public static void Show(Monitor.Reading r)
         {
             if (_w == null) Make();
@@ -113,7 +123,9 @@ namespace AggioCad.Lineweights
             Place();
         }
 
-        // Every 150 ms while the monitor is on.
+        /// <summary>
+        /// Every 150 ms while the monitor is on.
+        /// </summary>
         private static void Check()
         {
             if (_w == null || !_w.IsVisible) return;
@@ -123,7 +135,9 @@ namespace AggioCad.Lineweights
             if ((p.X != _last.X || p.Y != _last.Y) && (DateTime.UtcNow - _lastTime).TotalMilliseconds > 120) Hide();
         }
 
-        // The window, made once while the monitor is on, in the theme of AutoCAD then.
+        /// <summary>
+        /// The window, made once while the monitor is on, in the theme of AutoCAD then.
+        /// </summary>
         private static void Make()
         {
             bool dark = true;
@@ -176,8 +190,10 @@ namespace AggioCad.Lineweights
             SetWindowLong(_hwnd, GWL_EXSTYLE, GetWindowLong(_hwnd, GWL_EXSTYLE) | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE);
         }
 
-        // The brushes of the windows of AggioCad (AggioCad.Windows.Theme.Brushes), null when
-        // that plugin is not loaded.
+        /// <summary>
+        /// The brushes of the windows of AggioCad (AggioCad.Windows.Theme.Brushes), null when
+        /// that plugin is not loaded.
+        /// </summary>
         private static ResourceDictionary Brushes(bool dark)
         {
             try
@@ -189,7 +205,9 @@ namespace AggioCad.Lineweights
             catch { return null; }
         }
 
-        // The swatch, the title and a row per property.
+        /// <summary>
+        /// The swatch, the title and a row per property.
+        /// </summary>
         private static void Fill(Monitor.Reading r)
         {
             _title.Text = r.Title;
@@ -220,8 +238,10 @@ namespace AggioCad.Lineweights
             }
         }
 
-        // Beside the cursor, below and right of it, kept on its screen (above or left of it
-        // near an edge).
+        /// <summary>
+        /// Beside the cursor, below and right of it, kept on its screen (above or left of it
+        /// near an edge).
+        /// </summary>
         private static void Place()
         {
             if (_hwnd == nint.Zero) return;
@@ -230,8 +250,10 @@ namespace AggioCad.Lineweights
             SetWindowPos(_hwnd, nint.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
         }
 
-        // Where the box goes, in screen pixels: beside the cursor, on the other side near an
-        // edge of the screen.
+        /// <summary>
+        /// Where the box goes, in screen pixels: beside the cursor, on the other side near an
+        /// edge of the screen.
+        /// </summary>
         private static (int X, int Y) Where()
         {
             GetCursorPos(out var p);

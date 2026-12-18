@@ -52,8 +52,10 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace AggioCad.Windows
 {
-    // The Lisp function, its types those of this assembly only: a AggioCad.Core.dll not loaded
-    // fails the call (caught), never the plugin:
+    /// <summary>
+    /// The Lisp function, its types those of this assembly only: a AggioCad.Core.dll not loaded
+    /// fails the call (caught), never the plugin:
+    /// </summary>
     public class SettingsLisp
     {
         [LispFunction("Agl:SettingsWindow")]
@@ -80,34 +82,50 @@ namespace AggioCad.Windows
         private const string Pending = "DynalispSettingsPending";
         private const string NoDrawing = "Open a drawing to use this.";
 
-        // The button that resets the sizes and places of the windows (Win.Close 20):
+        /// <summary>
+        /// The button that resets the sizes and places of the windows (Win.Close 20):
+        /// </summary>
         private const int ResetPlaces = 20;
 
-        // The buttons that close the window to run a command (Win.Close 4 to 8):
+        /// <summary>
+        /// The buttons that close the window to run a command (Win.Close 4 to 8):
+        /// </summary>
         private static readonly string[] Commands = { "lph", "ldo", "svm", "lol", "rvm", "ufl", "sui", "lkw", "lkp", "lko" };
 
-        // The values when the window opened and those being edited, kept while the Lisp runs the
-        // command of an open button:
+        /// <summary>
+        /// The values when the window opened and those being edited, kept while the Lisp runs the
+        /// command of an open button:
+        /// </summary>
         private static SettingsValues _old;
 
-        // The values when the window opened and those being edited, kept while the Lisp runs the
-        // command of an open button:
+        /// <summary>
+        /// The values when the window opened and those being edited, kept while the Lisp runs the
+        /// command of an open button:
+        /// </summary>
         private static SettingsValues _cur;
 
-        // The colours of Display colors when the window opened and being edited (mode key, code,
-        // color; SettingsColors.cs), kept the same way:
+        /// <summary>
+        /// The colours of Display colors when the window opened and being edited (mode key, code,
+        /// color; SettingsColors.cs), kept the same way:
+        /// </summary>
         private static List<string[]> _colorsOld;
 
-        // The colours of Display colors when the window opened and being edited (mode key, code,
-        // color; SettingsColors.cs), kept the same way:
+        /// <summary>
+        /// The colours of Display colors when the window opened and being edited (mode key, code,
+        /// color; SettingsColors.cs), kept the same way:
+        /// </summary>
         private static List<string[]> _colorsCur;
 
-        // The settings of SettingsMore.cs, kept the same way; the page shown (win/page); the
-        // settings to read again when the window comes back (after User Files):
+        /// <summary>
+        /// The settings of SettingsMore.cs, kept the same way; the page shown (win/page); the
+        /// settings to read again when the window comes back (after User Files):
+        /// </summary>
         private static Dictionary<string, string> _moreOld;
 
-        // The settings of SettingsMore.cs, kept the same way; the page shown (win/page); the
-        // settings to read again when the window comes back (after User Files):
+        /// <summary>
+        /// The settings of SettingsMore.cs, kept the same way; the page shown (win/page); the
+        /// settings to read again when the window comes back (after User Files):
+        /// </summary>
         private static Dictionary<string, string> _moreCur;
         private static string _page;
         private static bool _reread;
@@ -121,7 +139,9 @@ namespace AggioCad.Windows
 
         private static string Prep => Path.Combine(Res, "PrepSuite.csv");
 
-        // The window from c:Agl-Settings: (status), (5 ("ado" . "1")) for the Draw Order button:
+        /// <summary>
+        /// The window from c:Agl-Settings: (status), (5 ("ado" . "1")) for the Draw Order button:
+        /// </summary>
         public static ResultBuffer FromLisp(bool resume, HashSet<string> loaded)
         {
             Func<string, bool> have = loaded.Contains;
@@ -161,8 +181,10 @@ namespace AggioCad.Windows
             return rb;
         }
 
-        // The window from the Start page, without a drawing: saved, its settings applied by the
-        // first drawing that opens (StartPage.cs):
+        /// <summary>
+        /// The window from the Start page, without a drawing: saved, its settings applied by the
+        /// first drawing that opens (StartPage.cs):
+        /// </summary>
         public static void ShowAlone()
         {
             var have = Alone();
@@ -177,7 +199,9 @@ namespace AggioCad.Windows
             finally { _old = _cur = null; _colorsOld = _colorsCur = null; _moreOld = _moreCur = null; _page = null; }
         }
 
-        // (getenv name), (setenv name value):
+        /// <summary>
+        /// (getenv name), (setenv name value):
+        /// </summary>
         private static string Env(string name)
         {
             try
@@ -194,14 +218,18 @@ namespace AggioCad.Windows
                 key?.SetValue(name, value ?? "");
         }
 
-        // A setting removed (its default applies):
+        /// <summary>
+        /// A setting removed (its default applies):
+        /// </summary>
         private static void Unset(string name)
         {
             using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(EnvKey))
                 key?.DeleteValue(name, false);
         }
 
-        // The current profile of AutoCAD (the default value of its Profiles key):
+        /// <summary>
+        /// The current profile of AutoCAD (the default value of its Profiles key):
+        /// </summary>
         private static string Profile()
         {
             try
@@ -218,18 +246,24 @@ namespace AggioCad.Windows
             catch { return 0; }
         }
 
-        // The colours of Display colors (Res\DisplayColors.csv, its user copy):
+        /// <summary>
+        /// The colours of Display colors (Res\DisplayColors.csv, its user copy):
+        /// </summary>
         private static List<string[]> ReadColors() => SettingsColors.Read(Bundle, Bundle.UserFile(SettingsColors.File(Res)));
 
-        // The code of the language of AggioCad ("en", "fr"):
+        /// <summary>
+        /// The code of the language of AggioCad ("en", "fr"):
+        /// </summary>
         private static string LangCode()
         {
             string lang = Settings.Lang(Env, ProductKey);
             return Settings.Langs.Where(l => l.Key == lang).Select(l => l.Code).FirstOrDefault() ?? "en";
         }
 
-        // The parts loaded without a drawing (no Lisp to ask): a Remote file of the host is loaded
-        // in every drawing, a plugin when AutoCAD loaded it; no command can run:
+        /// <summary>
+        /// The parts loaded without a drawing (no Lisp to ask): a Remote file of the host is loaded
+        /// in every drawing, a plugin when AutoCAD loaded it; no command can run:
+        /// </summary>
         private static Func<string, bool> Alone()
         {
             string remote = Path.Combine(Contents, "Resources", "Remote");
@@ -259,8 +293,10 @@ namespace AggioCad.Windows
         private static SettingsValues Read(Func<string, bool> have) =>
             Settings.Read(Env, have, Bundle.Read(Bundle.UserFile(Prep)), ProductKey, Dimzin());
 
-        // The window shown on _cur; Save writes what changed. Returns the button that closed it
-        // (shown again after Reset of the window places):
+        /// <summary>
+        /// The window shown on _cur; Save writes what changed. Returns the button that closed it
+        /// (shown again after Reset of the window places):
+        /// </summary>
         private static int Show(Func<string, bool> have, bool drawing)
         {
             while (true)
@@ -321,8 +357,10 @@ namespace AggioCad.Windows
             return status;
         }
 
-        // The Open Docs buttons of the window and of its sub-windows (their Win.Docs): the page on
-        // the docs website, in the language of DynALisp when it has it there (DocsPages.txt):
+        /// <summary>
+        /// The Open Docs buttons of the window and of its sub-windows (their Win.Docs): the page on
+        /// the docs website, in the language of DynALisp when it has it there (DocsPages.txt):
+        /// </summary>
         private static IEnumerable<(string, string)> Docs()
         {
             const string web = "https://aggio-labs.github.io/AggioCad.docs/";
@@ -338,8 +376,10 @@ namespace AggioCad.Windows
             }
         }
 
-        // The user settings changed written, PrepSuite.csv when its steps changed, and the values
-        // changed added to those the Lisp applies (DynalispSettingsPending):
+        /// <summary>
+        /// The user settings changed written, PrepSuite.csv when its steps changed, and the values
+        /// changed added to those the Lisp applies (DynalispSettingsPending):
+        /// </summary>
         private static void Save(bool drawing)
         {
             var changed = Settings.Changed(_old, _cur);

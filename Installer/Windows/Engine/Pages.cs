@@ -56,21 +56,27 @@ namespace AggioCad.Windows
 {
     internal sealed class PagesView
     {
-        // The main page: every section, one page under the other.
+        /// <summary>
+        /// The main page: every section, one page under the other.
+        /// </summary>
         private const string All = "*";
 
         private readonly View _view;
 
         private readonly List<RadioButton> _items;
         private readonly List<Section> _sections = new List<Section>();
-        // the name of each page above its first section, shown on the main page:
+        /// <summary>
+        /// the name of each page above its first section, shown on the main page:
+        /// </summary>
         private readonly Dictionary<string, TextBlock> _heads = new Dictionary<string, TextBlock>(StringComparer.Ordinal);
 
         private readonly TextBox _search;
         private readonly List<TextBlock> _titles;
         private readonly Dictionary<RadioButton, (TextBlock Label, Border Badge, TextBlock Count)> _parts =
             new Dictionary<RadioButton, (TextBlock, Border, TextBlock)>();
-        // the texts marked by a search, with what they were:
+        /// <summary>
+        /// the texts marked by a search, with what they were:
+        /// </summary>
         private readonly Dictionary<FrameworkElement, object> _marked = new Dictionary<FrameworkElement, object>();
 
         private string _page;
@@ -134,7 +140,9 @@ namespace AggioCad.Windows
             Pick(first);
         }
 
-        // A window of pages: one RadioButton at least with a Win.Page.
+        /// <summary>
+        /// A window of pages: one RadioButton at least with a Win.Page.
+        /// </summary>
         internal static PagesView Of(View view, IEnumerable<FrameworkElement> all)
         {
             var list = all.ToList();
@@ -142,7 +150,9 @@ namespace AggioCad.Windows
             return items.Count == 0 ? null : new PagesView(view, items, list);
         }
 
-        // The page or the search on the sections, after the rules (View.Refresh):
+        /// <summary>
+        /// The page or the search on the sections, after the rules (View.Refresh):
+        /// </summary>
         internal void Apply()
         {
             Unmark();
@@ -186,7 +196,9 @@ namespace AggioCad.Windows
                 t.Text = searching ? (found.Count > 0 ? Win.GetPageTitle(t) : "Nothing found") : PageName(_page);
         }
 
-        // The page of an element (a section drawn alone by Shots), shown:
+        /// <summary>
+        /// The page of an element (a section drawn alone by Shots), shown:
+        /// </summary>
         internal void ShowOf(FrameworkElement e)
         {
             for (DependencyObject o = e; o != null; o = LogicalTreeHelper.GetParent(o) ?? VisualTreeHelper.GetParent(o))
@@ -195,9 +207,11 @@ namespace AggioCad.Windows
 
         private static bool Named(FrameworkElement e) => !string.IsNullOrEmpty(e.Name);
 
-        // The hint of a row on its labels only, never over its lists and boxes: shown once the
-        // mouse has stayed a second on the text, even while the row is greyed out. A switch keeps
-        // it (its label is its own):
+        /// <summary>
+        /// The hint of a row on its labels only, never over its lists and boxes: shown once the
+        /// mouse has stayed a second on the text, even while the row is greyed out. A switch keeps
+        /// it (its label is its own):
+        /// </summary>
         private static void HintOnLabels(FrameworkElement row)
         {
             if (row is ContentControl) { Hint(row); return; }
@@ -225,9 +239,11 @@ namespace AggioCad.Windows
         private static bool Desc(FrameworkElement e) =>
             e is TextBlock t && ReferenceEquals(t.Style, t.TryFindResource("Dyl.Desc"));
 
-        // The texts of an element as the user reads them: its labels and descriptions, the
-        // labels of its switches and buttons, its hint (its tooltip); never what a list holds or
-        // a box was given:
+        /// <summary>
+        /// The texts of an element as the user reads them: its labels and descriptions, the
+        /// labels of its switches and buttons, its hint (its tooltip); never what a list holds or
+        /// a box was given:
+        /// </summary>
         private static IEnumerable<string> Texts(FrameworkElement e) => Texts(e, true);
 
         private static IEnumerable<string> Texts(FrameworkElement e, bool tips)
@@ -244,8 +260,10 @@ namespace AggioCad.Windows
                 foreach (var s in Texts(c, tips)) yield return s;
         }
 
-        // The search box given the keyboard focus once the window is shown and active, so a
-        // search can be typed at once (as in the Gallery):
+        /// <summary>
+        /// The search box given the keyboard focus once the window is shown and active, so a
+        /// search can be typed at once (as in the Gallery):
+        /// </summary>
         private void FocusSearch(Window w)
         {
             if (_search == null || w == null) return;
@@ -264,7 +282,9 @@ namespace AggioCad.Windows
             if (w.IsActive) Later();
         }
 
-        // A section: its title (its header, the texts of a header that holds a switch), its rows:
+        /// <summary>
+        /// A section: its title (its header, the texts of a header that holds a switch), its rows:
+        /// </summary>
         private Section Read(GroupBox g)
         {
             var s = new Section { Box = g, Page = Win.GetPage(g) };
@@ -320,7 +340,9 @@ namespace AggioCad.Windows
             return s;
         }
 
-        // ---- The page shown, the search ----
+        /// <summary>
+        /// ---- The page shown, the search ----
+        /// </summary>
         private void Pick(string page)
         {
             _page = page;
@@ -365,7 +387,9 @@ namespace AggioCad.Windows
 
         private bool Rule(FrameworkElement e) => !(Win.GetVisibleBy(e) is string vb) || _view.Holds(vb);
 
-        // Every word typed in the texts of the elements:
+        /// <summary>
+        /// Every word typed in the texts of the elements:
+        /// </summary>
         private bool Holds(IEnumerable<FrameworkElement> es)
         {
             string hay = string.Join("\n", es.SelectMany(Texts).Select(View.Fold));
@@ -374,8 +398,10 @@ namespace AggioCad.Windows
 
         // ---- The words found, marked ----
 
-        // The words found in a row (or the title of a section) marked; when they are only in its
-        // hint (its tooltip), its label marked whole:
+        /// <summary>
+        /// The words found in a row (or the title of a section) marked; when they are only in its
+        /// hint (its tooltip), its label marked whole:
+        /// </summary>
         private void MarkPart(List<FrameworkElement> part)
         {
             bool seen = part.SelectMany(e => Texts(e, false)).Any(t => Hits(t).Any());
@@ -385,7 +411,9 @@ namespace AggioCad.Windows
                 if (MarkWhole(e)) return;
         }
 
-        // The first text of an element, its label, marked whole:
+        /// <summary>
+        /// The first text of an element, its label, marked whole:
+        /// </summary>
         private bool MarkWhole(FrameworkElement e)
         {
             switch (e)
@@ -457,8 +485,10 @@ namespace AggioCad.Windows
             if (at < text.Length) t.Inlines.Add(new Run(text.Substring(at)));
         }
 
-        // Where each word typed is in a text (start, end in the text), its folded letters mapped
-        // back to the letters of the text:
+        /// <summary>
+        /// Where each word typed is in a text (start, end in the text), its folded letters mapped
+        /// back to the letters of the text:
+        /// </summary>
         private IEnumerable<(int, int)> Hits(string text)
         {
             var folded = new System.Text.StringBuilder();
@@ -495,7 +525,9 @@ namespace AggioCad.Windows
             public TextBlock Crumb;
             public List<FrameworkElement> Heads = new List<FrameworkElement>();
 
-            // its rows, each with the descriptions that follow it:
+            /// <summary>
+            /// its rows, each with the descriptions that follow it:
+            /// </summary>
             public List<List<FrameworkElement>> Rows = new List<List<FrameworkElement>>();
         }
     }

@@ -125,8 +125,10 @@ public class PlotStylesTests
         Assert.Null(Widths.Millimetres(-3));
     }
 
-    // The lineweight chosen for layer 0 or for the layers that do not plot (hundredths of mm),
-    // null when not set: their own.
+    /// <summary>
+    /// The lineweight chosen for layer 0 or for the layers that do not plot (hundredths of mm),
+    /// null when not set: their own.
+    /// </summary>
     [Theory]
     [InlineData("13", 13)]
     [InlineData(" 0 ", 0)]
