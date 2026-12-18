@@ -13,8 +13,8 @@ Run each command of AggioCad once in the AutoCAD Core Console, and list what eac
 
 .DESCRIPTION
 Reads the commands of Contents\Resources\StartupSuite.csv whose module is committed with
-the bundle (AggioCad, Dynalisp, LeeMac), then starts a Core Console per command, several
-at once, each in a folder and an isolated profile of its own, on a copy of the template of
+the bundle (AggioCad, Dynalisp, LeeMac), then starts a Core Console per command, one at
+a time by default, each in a folder and an isolated profile of its own, on a copy of the template of
 the bundle. Each console starts AggioCad, then runs the command (Bench:CmdRun of
 Commands.lsp). A command ends as:
   PASS   it ran to its end without asking anything;
@@ -42,7 +42,12 @@ The commands never run, patterns of -like: by default those that print or publis
 those that write the registry of the AutoCAD of the user (file preferences).
 
 .PARAMETER Jobs
-How many Core Consoles run at once, 4 by default.
+How many Core Consoles run at once: 1 by default, 4 at most (each crash opens an error
+report of AutoCAD until it is closed).
+
+.PARAMETER MaxCrashes
+The run stops once this many consoles crashed (5 by default): the commands not run yet
+are left out of the list.
 
 .PARAMETER TimeoutSec
 The time a command may take, startup included, in seconds: past it, its console is
@@ -70,8 +75,9 @@ param(
     [string]$AutoCAD,
     [string]$Command = '*',
     [string[]]$Exclude = @('*PLOT*', 'PUBLISH*', 'AGL-SETFILEPREFS*', 'DYL-DICTIONARY*'),
-    [ValidateRange(1, 16)]
-    [int]$Jobs = 4,
+    [ValidateRange(1, 4)]
+    [int]$Jobs = 1,
+    [int]$MaxCrashes = 5,
     [int]$TimeoutSec = 45,
     [string]$Product,
     [switch]$NoCore
@@ -119,21 +125,28 @@ function Stop-BenchWindow {
 
     .PARAMETER Consoles
     The ids of the consoles started by the run.
+
+    .OUTPUTS
+    The number of error reports closed.
     #>
     [CmdletBinding(SupportsShouldProcess)]
+    [OutputType([int])]
     param([string]$Work, [Collections.Generic.HashSet[int]]$Consoles)
 
-    if (-not (Get-Command -Name Get-CimInstance -ErrorAction SilentlyContinue)) { return }
+    if (-not (Get-Command -Name Get-CimInstance -ErrorAction SilentlyContinue)) { return 0 }
     $all = @(Get-CimInstance -ClassName Win32_Process -ErrorAction SilentlyContinue)
     $stray = $all | Where-Object {
         (($_.Name -eq 'cer_dialog.exe') -and ("$($_.CommandLine)" -like "*$Work*")) -or
         ($Consoles.Contains([int]$_.ParentProcessId) -and $_.Name -notin 'accoreconsole.exe', 'conhost.exe')
     }
+    $reports = 0
     foreach ($process in $stray) {
         if ($PSCmdlet.ShouldProcess("$($process.Name) $($process.ProcessId)", 'Stop')) {
             Stop-Process -Id $process.ProcessId -Force -ErrorAction SilentlyContinue
+            if ($process.Name -eq 'cer_dialog.exe') { $reports++ }
         }
     }
+    return $reports
 }
 
 function Get-CommandResult {
@@ -201,7 +214,8 @@ $core = if ($NoCore) { 'nil' } else { 'T' }
 
 Write-Host "AggioCad commands: $exe"
 Write-Host "Bundle: $bundle"
-Write-Host ("{0} commands, {1} at once, {2} s each at most" -f $commands.Count, $Jobs, $TimeoutSec)
+Write-Host ("{0} commands, {1} at once, {2} s each at most, stopped after {3} crashes" -f
+    $commands.Count, $Jobs, $TimeoutSec, $MaxCrashes)
 $started = Get-Date
 
 # Each command in its folder; the consoles of one job slot share its isolated profile:
@@ -211,6 +225,7 @@ $running = @{}
 $runs = [Collections.Generic.List[object]]::new()
 $free = [Collections.Generic.Queue[int]]::new()
 $consoles = [Collections.Generic.HashSet[int]]::new()
+$crashes = 0
 for ($slot = 1; $slot -le $Jobs; $slot++) {
     $free.Enqueue($slot)
     New-Item -ItemType Directory -Force -Path (Join-Path $work "Profile$slot") | Out-Null
@@ -274,10 +289,14 @@ while ($queue.Count -or $running.Count) {
             Write-Progress -Activity 'AggioCad commands' -Status $run.Name -PercentComplete (100 * $runs.Count / $commands.Count)
         }
     }
-    if ($ended) { Stop-BenchWindow -Work $work -Consoles $consoles }
+    if ($ended) { $crashes += Stop-BenchWindow -Work $work -Consoles $consoles }
+    if ($crashes -ge $MaxCrashes -and $queue.Count) {
+        Write-Host ("Stopped after {0} crashes: {1} commands not run." -f $crashes, $queue.Count) -ForegroundColor Red
+        $queue.Clear()
+    }
 }
 Start-Sleep -Seconds 2
-Stop-BenchWindow -Work $work -Consoles $consoles
+$null = Stop-BenchWindow -Work $work -Consoles $consoles
 Write-Progress -Activity 'AggioCad commands' -Completed
 $seconds = [int]((Get-Date) - $started).TotalSeconds
 
