@@ -1,0 +1,268 @@
+# Commands.ps1 - run every command of AggioCad once, in the AutoCAD Core Console
+# Copyright (C) 2026  Samuel Martineau, GNU General Public License v3
+#
+#   powershell -ExecutionPolicy Bypass -File Installer\Console\Commands.ps1 [-AutoCAD 2027] [-Command "AGL-*"]
+#
+# A Core Console per command of the Startup Suite (Bench.lsp, then Commands.lsp): AggioCad
+# starts as in a drawing that opens, the command runs, and the line BENCHINPUT answers its
+# first question. Works in Windows PowerShell 5.1 and PowerShell 7, with AutoCAD 2025 or later.
+
+<#
+.SYNOPSIS
+Run each command of AggioCad once in the AutoCAD Core Console, and list what each did.
+
+.DESCRIPTION
+Reads the commands of Contents\Resources\StartupSuite.csv whose module is committed with
+the bundle (AggioCad, Dynalisp, LeeMac), then starts a Core Console per command, several
+at once, each in a folder and an isolated profile of its own, on a copy of the template of
+the bundle. Each console starts AggioCad, then runs the command (Bench:CmdRun of
+Commands.lsp). A command ends as:
+  PASS   it ran to its end without asking anything;
+  ASKS   it asked a question (the bench answers BENCHINPUT; the prompt is shown);
+  SKIP   it needs ActiveX, which the Core Console does not have;
+  ERROR  it stopped on an error, or the bench or the startup did;
+  STUCK  the console was still running at the time limit, or quit, without a question seen.
+The list is written to commands.txt in %TEMP%\AggioCad\Commands, with each folder of a
+command (script, results, console.log). The exit code is 0 when no command ended in ERROR
+or STUCK, 1 otherwise. The commands run in the clone of the bundle: they may change its
+User folder and its data files, never the AutoCAD installed nor its settings.
+
+.PARAMETER AutoCAD
+The year of the AutoCAD to run (2027), or the full path of an accoreconsole.exe. By
+default, the most recent AutoCAD 2025 or later installed in Program Files\Autodesk.
+
+.PARAMETER Command
+The commands to run, a pattern of -like on their name without C: ("AGL-*", "DYL-LAYER*").
+Every command by default.
+
+.PARAMETER Exclude
+The commands never run, patterns of -like: by default those that print or publish, and
+those that write the registry of the AutoCAD of the user (file preferences).
+
+.PARAMETER Jobs
+How many Core Consoles run at once, 4 by default.
+
+.PARAMETER TimeoutSec
+The time a command may take, startup included, in seconds: past it, its console is
+stopped. 45 by default.
+
+.PARAMETER Product
+The product of AutoCAD to start, given to /product (ARCH for AutoCAD Architecture).
+
+.PARAMETER NoCore
+Do not load AggioCad.Core.dll.
+
+.EXAMPLE
+powershell -ExecutionPolicy Bypass -File Installer\Console\Commands.ps1
+
+Every command, in the most recent AutoCAD.
+
+.EXAMPLE
+powershell -ExecutionPolicy Bypass -File Installer\Console\Commands.ps1 -Command "DYL-LAYER*" -Jobs 2
+
+The layer commands of the Dynalisp module, two consoles at once.
+#>
+
+[CmdletBinding()]
+param(
+    [string]$AutoCAD,
+    [string]$Command = '*',
+    [string[]]$Exclude = @('*PLOT*', 'PUBLISH*', 'AGL-SETFILEPREFS*', 'DYL-DICTIONARY*'),
+    [ValidateRange(1, 16)]
+    [int]$Jobs = 4,
+    [int]$TimeoutSec = 45,
+    [string]$Product,
+    [switch]$NoCore
+)
+
+$ErrorActionPreference = 'Stop'
+$bundle = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+$work = Join-Path $env:TEMP 'AggioCad\Commands'
+
+# Find-CoreConsole, ConvertTo-LispString, Read-ConsoleLog:
+. (Join-Path $PSScriptRoot 'Common.ps1')
+
+function Get-SuiteCommand {
+    <#
+    .SYNOPSIS
+    The commands of the Startup Suite of the bundle whose module is committed with it.
+
+    .PARAMETER Bundle
+    The folder of the bundle.
+    #>
+    param([string]$Bundle)
+
+    $roots = @{ AggioCad = 'Contents\Resources'; Dynalisp = 'Contents\Modules\Dynalisp'; LeeMac = 'Contents\Modules\LeeMac' }
+    $seen = @{}
+    Import-Csv -LiteralPath (Join-Path $Bundle 'Contents\Resources\StartupSuite.csv') -Delimiter ';' | ForEach-Object {
+        $root = $roots[$_.Module]
+        $name = ($_.Command -replace '^[Cc]:', '').ToUpperInvariant()
+        if ($root -and ($_.Command -match '^[Cc]:') -and -not $seen[$name]) {
+            $seen[$name] = $true
+            $rel = $_.Path.Substring($_.Module.Length).TrimStart('\')
+            [pscustomobject]@{ Name = $name; Module = $_.Module; File = (Join-Path (Join-Path $Bundle $root) $rel) }
+        }
+    }
+}
+
+function Get-CommandResult {
+    <#
+    .SYNOPSIS
+    What a command did, from the results and the output of its console.
+
+    .PARAMETER Run
+    The run of the command: Name, Module, Dir, TimedOut, ExitCode.
+    #>
+    param($Run)
+
+    $rows = @()
+    $results = Join-Path $Run.Dir 'results.txt'
+    if (Test-Path -LiteralPath $results) {
+        $rows = @(Get-Content -LiteralPath $results -Encoding UTF8 | Where-Object { $_ } | ForEach-Object {
+                $cells = $_ -split "`t", 5
+                [pscustomobject]@{ Status = $cells[0]; Group = $cells[1]; Ms = $cells[3]; Message = $cells[4] }
+            })
+    }
+    $text = Read-ConsoleLog -Path (Join-Path $Run.Dir 'console.log')
+    $lines = @($text -split "`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $start = [array]::FindIndex([string[]]$lines, [Predicate[string]] { param($l) $l -like '<<BENCH RUN *' })
+    $done = [array]::FindIndex([string[]]$lines, [Predicate[string]] { param($l) $l -eq '<<BENCH DONE>>' })
+    $last = if ($done -ge 0) { $done } else { $lines.Count }
+    $asked = $null
+    if ($start -ge 0) {
+        $asked = $lines[($start + 1)..([Math]::Max($start + 1, $last - 1))] | Where-Object { $_ -match 'BENCHINPUT' } |
+            Select-Object -First 1
+    }
+    $result = $rows | Where-Object { $_.Group -eq 'Command' -and $_.Status -in 'PASS', 'ERROR', 'SKIP' } | Select-Object -Last 1
+    $ran = [bool]($rows | Where-Object { $_.Status -eq 'RUN' })
+    $status, $message = if ($asked -and $start -lt $last) {
+        'ASKS', ($asked -replace '\s*BENCHINPUT.*$', '')
+    } elseif ($result) {
+        $result.Status, $result.Message
+    } elseif ($Run.TimedOut) {
+        'STUCK', ("still running after {0} s; last output: {1}" -f $TimeoutSec, ($lines | Select-Object -Last 1))
+    } elseif (-not $ran) {
+        'ERROR', ("did not start (exit code {0}); last output: {1}" -f $Run.ExitCode, ($lines | Select-Object -Last 1))
+    } else {
+        'STUCK', ("the console quit (exit code {0}); last output: {1}" -f $Run.ExitCode, ($lines | Select-Object -Last 1))
+    }
+    $ms = if ($result) { $result.Ms } else { '' }
+    [pscustomobject]@{ Status = $status; Name = $Run.Name; Module = $Run.Module; Ms = $ms; Message = "$message".Trim() }
+}
+
+# The Core Console, the drawing and the commands:
+$exe = Find-CoreConsole -Version $AutoCAD
+$drawing = Join-Path $bundle 'Contents\Resources\Res\Templates\Model\Acad (Metric Ctb).dwt'
+$commands = @(Get-SuiteCommand -Bundle $bundle | Where-Object {
+        $name = $_.Name
+        ($name -like $Command) -and -not ($Exclude | Where-Object { $name -like $_ })
+    })
+if (-not $commands) { throw "No command of the Startup Suite matches $Command." }
+
+if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $work | Out-Null
+$empty = Join-Path $work 'empty.txt'
+Set-Content -LiteralPath $empty -Value '' -NoNewline
+$core = if ($NoCore) { 'nil' } else { 'T' }
+
+Write-Host "AggioCad commands: $exe"
+Write-Host "Bundle: $bundle"
+Write-Host ("{0} commands, {1} at once, {2} s each at most" -f $commands.Count, $Jobs, $TimeoutSec)
+$started = Get-Date
+
+# Each command in its folder; the consoles of one job slot share its isolated profile:
+$queue = [Collections.Generic.Queue[object]]::new()
+foreach ($cmd in $commands) { $queue.Enqueue($cmd) }
+$running = @{}
+$runs = [Collections.Generic.List[object]]::new()
+$free = [Collections.Generic.Queue[int]]::new()
+for ($slot = 1; $slot -le $Jobs; $slot++) {
+    $free.Enqueue($slot)
+    New-Item -ItemType Directory -Force -Path (Join-Path $work "Profile$slot") | Out-Null
+}
+while ($queue.Count -or $running.Count) {
+    while ($queue.Count -and $free.Count) {
+        $cmd = $queue.Dequeue()
+        $slot = $free.Dequeue()
+        $dir = Join-Path $work ('Cmd\' + ($cmd.Name -replace '[^A-Za-z0-9_.+-]', '_'))
+        New-Item -ItemType Directory -Force -Path $dir | Out-Null
+        $dwg = Join-Path $dir 'Bench.dwg'
+        Copy-Item -LiteralPath $drawing -Destination $dwg
+        $values = @(
+            (ConvertTo-LispString $bundle)
+            (ConvertTo-LispString $dir)
+            (ConvertTo-LispString (Join-Path $dir 'results.txt'))
+            $core
+        )
+        $lines = @(
+            '(setvar "CMDECHO" 0)'
+            '(setvar "FILEDIA" 0)'
+            '(setvar "SECURELOAD" 0)'
+            '(setvar "APPAUTOLOAD" 0)'
+            ('(setq *bench:root* {0} *bench:work* {1} *bench:out* {2} *bench:filter* "*" *bench:core* {3})' -f $values)
+            ('(load {0})' -f (ConvertTo-LispString (Join-Path $PSScriptRoot 'Bench.lsp')))
+            ('(load {0})' -f (ConvertTo-LispString (Join-Path $PSScriptRoot 'Commands.lsp')))
+            ('(Bench:CmdRun {0})' -f (ConvertTo-LispString $cmd.Name))
+            'BENCHINPUT'
+            '_.QUIT'
+            '_Y'
+        )
+        $scr = Join-Path $dir 'Bench.scr'
+        [IO.File]::WriteAllText($scr, ($lines -join "`r`n") + "`r`n", (New-Object Text.UTF8Encoding $false))
+        $arguments = @('/i', "`"$dwg`"", '/s', "`"$scr`"", '/l', 'en-US', '/isolate', "AggioCadBench$slot", "`"$(Join-Path $work "Profile$slot")`"")
+        if ($Product) { $arguments += @('/product', $Product) }
+        $process = Start-Process -FilePath $exe -ArgumentList ($arguments -join ' ') -NoNewWindow -PassThru `
+            -WorkingDirectory $dir -RedirectStandardOutput (Join-Path $dir 'console.log') `
+            -RedirectStandardError (Join-Path $dir 'console-errors.log') -RedirectStandardInput $empty
+        $null = $process.Handle
+        $running[$process.Id] = [pscustomobject]@{
+            Name = $cmd.Name; Module = $cmd.Module; Dir = $dir; Slot = $slot; Process = $process
+            Start = Get-Date; TimedOut = $false; ExitCode = $null
+        }
+    }
+    Start-Sleep -Milliseconds 250
+    foreach ($id in @($running.Keys)) {
+        $run = $running[$id]
+        if (-not $run.Process.HasExited -and ((Get-Date) - $run.Start).TotalSeconds -gt $TimeoutSec) {
+            Stop-Process -Id $id -Force -ErrorAction SilentlyContinue
+            $run.TimedOut = $true
+            $null = $run.Process.WaitForExit(5000)
+        }
+        if ($run.Process.HasExited) {
+            $run.ExitCode = $run.Process.ExitCode
+            $running.Remove($id)
+            $free.Enqueue($run.Slot)
+            $runs.Add($run)
+            Write-Progress -Activity 'AggioCad commands' -Status $run.Name -PercentComplete (100 * $runs.Count / $commands.Count)
+        }
+    }
+}
+Write-Progress -Activity 'AggioCad commands' -Completed
+$seconds = [int]((Get-Date) - $started).TotalSeconds
+
+# The list, in the order of the Startup Suite:
+$order = @{}
+for ($i = 0; $i -lt $commands.Count; $i++) { $order[$commands[$i].Name] = $i }
+$list = @($runs | ForEach-Object { Get-CommandResult -Run $_ } | Sort-Object -Property { $order[$_.Name] })
+$file = Join-Path $work 'commands.txt'
+$list | ForEach-Object { ($_.Status, $_.Name, $_.Module, $_.Ms, $_.Message) -join "`t" } |
+    Set-Content -LiteralPath $file -Encoding UTF8
+
+Write-Host ''
+foreach ($row in $list | Where-Object { $_.Status -in 'ERROR', 'STUCK' }) {
+    Write-Host ("{0,-5} {1} ({2})" -f $row.Status, $row.Name, $row.Module) -ForegroundColor Red
+    Write-Host ("      {0}" -f $row.Message)
+}
+$skips = @($list | Where-Object { $_.Status -eq 'SKIP' })
+if ($skips) {
+    Write-Host ''
+    Write-Host ("SKIP  {0} command(s) need ActiveX: {1}" -f $skips.Count, (($skips | ForEach-Object { $_.Name }) -join ', ')) -ForegroundColor Yellow
+}
+$count = @{}
+foreach ($status in 'PASS', 'ASKS', 'SKIP', 'ERROR', 'STUCK') { $count[$status] = @($list | Where-Object { $_.Status -eq $status }).Count }
+Write-Host ''
+$color = if ($count.ERROR -or $count.STUCK) { 'Red' } else { 'Green' }
+Write-Host ("{0} ran to their end, {1} asked a question, {2} skipped, {3} errors, {4} stuck, in {5} s" -f
+    $count.PASS, $count.ASKS, $count.SKIP, $count.ERROR, $count.STUCK, $seconds) -ForegroundColor $color
+Write-Host "List: $file"
+if ($color -eq 'Green') { exit 0 } else { exit 1 }

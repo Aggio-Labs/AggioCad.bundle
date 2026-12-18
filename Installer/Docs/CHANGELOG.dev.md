@@ -33,6 +33,10 @@ commits.
 - `AggioCad.Core.dll` reads a file with a byte order mark in its encoding, as
   `open` does in AutoCAD 2027 (the French texts of UTF-8 files no longer
   differ between the core and the Lisp)
+- `Commands.ps1` runs every command of the Startup Suite once, a Core Console
+  per command (PASS, ASKS, SKIP, ERROR, STUCK); `60-Commands.lsp` checks that
+  every command, alias and ribbon button exists; `Common.ps1` holds what both
+  scripts share
 - Conventions: *Tests*; `AGENTS.md`; `Lisp.py` reads `Installer/Console`
 
 ### #121 Check the code on each push with the shared workflows

@@ -864,6 +864,18 @@ seeing it first.*
   (`*acad:obj` nil), each step that needs it stopped by its own error. Code
   that needs neither (reading the data files, the paths, the settings, the
   objects through `entget` and `entmake`) is tested there.
+- **Every command** is run once by `Installer\Console\Commands.ps1`: a Core
+  Console per command of the Startup Suite (AggioCad, Dynalisp, LeeMac),
+  several at once, AggioCad started first; the line `BENCHINPUT` answers its
+  first question. It lists each command as PASS (ran to its end), ASKS (asked
+  a question, its prompt shown), SKIP (needs ActiveX), ERROR or STUCK (still
+  running at the time limit) in `%TEMP%\AggioCad\Commands\commands.txt`
+  (`-Command "AGL-*"` for some of them). The commands that print, publish or
+  write the registry of the user's AutoCAD are left out (`-Exclude`). Run it
+  after a change that many commands share (the startup, a Remote file), in a
+  clone of its own: the commands may change its `User` folder and data files.
+  `60-Commands.lsp` checks that every command of the Startup Suite, alias and
+  ribbon button names a command that exists.
 - A fix of Lisp code that can run in the Core Console adds the test that would
   have caught it, in the file of its topic; a new data file, a new reader or a new
   function of the core is tested there too (`40-Core.lsp` compares what the core

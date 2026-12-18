@@ -175,6 +175,73 @@
   )
 )
 
+;;-------------------------=={ Commands }==----------------------------;;
+
+;;; The commands of the Startup Suite of the bundle (Contents\Resources\StartupSuite.csv)
+;;; whose module is committed with it: AggioCad, Dynalisp and LeeMac (MyTools is the module
+;;; of the user, never committed). Read with Agl:CsvRead: the startup must have run.
+;;; Returns a list of (name file module), name without its C:, file its full path, in the
+;;; order of the file; kept in *bench:suite* for the run.
+(defun Bench:SuiteCommands ()
+  (if *bench:suite*
+    *bench:suite*
+    (setq *bench:suite* (Bench:SuiteRead))
+  )
+)
+
+;;; The commands of Bench:SuiteCommands, read from the file.
+;;; Returns them, as Bench:SuiteCommands.
+(defun Bench:SuiteRead (/ roots root)
+  (setq roots '(("AGGIOCAD" . "Contents\\Resources")
+                ("DYNALISP" . "Contents\\Modules\\Dynalisp")
+                ("LEEMAC" . "Contents\\Modules\\LeeMac")
+               )
+  )
+  (vl-remove nil
+             (mapcar '(lambda (row)
+                        (if (and (setq root (cdr (assoc (strcase (nth 5 row)) roots)))
+                                 (wcmatch (strcase (nth 1 row)) "C:*")
+                            )
+                          (list (strcase (substr (nth 1 row) 3))
+                                (Bench:Path (strcat root (substr (nth 8 row) (1+ (strlen (nth 5 row))))))
+                                (nth 5 row)
+                          )
+                        )
+                      )
+                     (Agl:CsvRead (Bench:Path "Contents\\Resources\\StartupSuite.csv") 9)
+             )
+  )
+)
+
+;;; The function of the command name, its file of the Startup Suite loaded first when it is
+;;; not defined yet (an error of the file is left to the caller to see: it stays undefined).
+;;; name - the command, without its C: ("AGL-SETTINGS")
+;;; Returns the symbol of its function (C:AGL-SETTINGS), nil when it is still not defined.
+(defun Bench:CmdFunction (name / sym file)
+  (setq sym (read (strcat "C:" name)))
+  (if (and (not (eval sym)) (setq file (cadr (assoc (strcase name) (Bench:SuiteCommands)))))
+    (vl-catch-all-apply 'load (list file))
+  )
+  (if (eval sym) sym)
+)
+
+;;; Start AggioCad as a drawing that opens: load AggioCad.mnl of the bundle, then run its
+;;; startup (what 10-Startup.lsp checks).
+;;; Returns nil when the startup ran to its end, else what stopped it.
+(defun Bench:Startup (/ res)
+  (cond
+    ((vl-catch-all-error-p
+       (setq res (vl-catch-all-apply 'load (list (Bench:Path "Contents\\Resources\\AggioCad.mnl"))))
+     )
+     (strcat "AggioCad.mnl: " (vl-catch-all-error-message res))
+    )
+    ((not dyl:startup) "AggioCad.mnl did not define dyl:startup")
+    ((vl-catch-all-error-p (setq res (vl-catch-all-apply 'dyl:startup nil)))
+     (vl-catch-all-error-message res)
+    )
+  )
+)
+
 ;;--------------------------=={ The run }==-----------------------------;;
 
 ;;; T when ActiveX works here: in the Core Console, vlax-get-acad-object gives nil (or
