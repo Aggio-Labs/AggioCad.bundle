@@ -100,6 +100,11 @@ all of them.
 In every window, Open Docs is now a small link at the bottom left, away from
 the buttons that close the window.
 
+### Fix: New aliases did not reach your own aliases
+
+Once you had changed an alias, the new aliases of AggioCad, such as TLP, never
+came; they come now, and an alias you removed stays removed.
+
 ### Fix: Quick Draw stopped on a preset with its own band settings
 
 Rigid Insulation, and any preset whose ends or corners are its own, stopped with

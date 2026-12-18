@@ -37,6 +37,9 @@ commits.
 - Quick Draw: `Agl:QuickDrawBandOpts` gave `T` for the end angle, miter limit,
   lap and joints of a preset with Custom band settings (`(and on value)`), so
   Linear and Offset stopped with *bad argument type: numberp: T*
+- Aliases: the user copy of `Aliases.csv` gets the new default aliases
+  (`Agl:AliasRows`/`Agl:AliasRead`, `Aliases.Rows`/`Read`); a default alias the
+  user removed is written as a row with an empty command, so it stays removed
 
 ### #128 Import the rulesets with no bypass
 

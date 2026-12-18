@@ -87,6 +87,11 @@ toutes.
 Dans chaque fenêtre, Open Docs est maintenant un petit lien en bas à gauche,
 loin des boutons qui ferment la fenêtre.
 
+### Correction : Les nouveaux alias n'arrivaient pas dans les vôtres
+
+Dès que vous aviez changé un alias, les nouveaux alias d'AggioCad, comme TLP,
+n'arrivaient jamais ; ils arrivent maintenant, et un alias retiré le reste.
+
 ### Correction : Quick Draw s'arrêtait sur un préréglage à bande personnalisée
 
 Rigid Insulation, et tout préréglage dont les extrémités ou les coins sont les
