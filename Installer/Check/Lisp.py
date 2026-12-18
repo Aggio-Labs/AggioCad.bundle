@@ -30,6 +30,7 @@ Run it before each commit that changes AutoLISP code, as Boundary.py; it reads t
 and changes nothing but Lisp.txt (--write). Needs Python 3.
 """
 
+import argparse
 import os
 import re
 import sys
@@ -131,7 +132,7 @@ def read(path):
 
 
 def leaks():
-    """Every leak: {(file, function, variable)}, file relative to the repository with /."""
+    """Return every leak: {(file, function, variable)}, file relative to the repository with /."""
     out = set()
     for folder in FOLDERS:
         for root, _, files in os.walk(os.path.join(REPO, folder)):
@@ -148,9 +149,20 @@ def leaks():
 
 
 def main():
-    """Print the leaks not listed in Lisp.txt and those listed that are gone."""
+    """Print the leaks not listed in Lisp.txt and those listed that are gone.
+
+    Return 1 when a leak is new, else 0.
+    """
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        '--write', action='store_true', help='write Lisp.txt again from the leaks found'
+    )
+    parser.add_argument('--all', action='store_true', help='print every leak found')
+    args = parser.parse_args()
     found = leaks()
-    if '--write' in sys.argv:
+    if args.write:
         with open(BASELINE, 'w', encoding='utf-8', newline='\n') as f:
             f.write(HEADER + ''.join('\t'.join(x) + '\n' for x in sorted(found)))
         print(f'{len(found)} leaks written to Lisp.txt')
@@ -164,7 +176,7 @@ def main():
                 if line.strip() and not line.startswith('#')
             }
     new, gone = sorted(found - known), sorted(known - found)
-    for x in sorted(found) if '--all' in sys.argv else new:
+    for x in sorted(found) if args.all else new:
         print('{}  {}  sets {} without declaring it'.format(*x))
     for x in gone:
         print('gone: {}  {}  {} (--write takes it out of Lisp.txt)'.format(*x))
