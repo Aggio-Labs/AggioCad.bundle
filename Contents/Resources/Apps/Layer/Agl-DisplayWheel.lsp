@@ -23,9 +23,8 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Display Wheel
-;; Shows a ring of display choices at the cursor: Scaled lineweights, Display colors, the active phase and Auto-phase, picked with one click.
-
+;;; Display Wheel
+;;; Shows a ring of display choices at the cursor: Scaled lineweights, Display colors, the active phase and Auto-phase, picked with one click.
 (defun c:Agl-DisplayWheel ()
   (cond
     ((not Agl:DisplayWheel)

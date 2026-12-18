@@ -53,19 +53,19 @@
 <h2>Program Description</h2>
 <p>This program allows the user to dynamically construct two circles connected with a pair of lines meeting the circumference of each
                 circle at a tangent, resulting in a belt or cam shape.</p>
-<p>Upon issuing the command syntax <span class="fixw">ctan</span> at the AutoCAD command-line, the program will issue four 
-                successive prompts: the user is prompted to specify the center of the first circle and the radius of the first circle, 
+<p>Upon issuing the command syntax <span class="fixw">ctan</span> at the AutoCAD command-line, the program will issue four
+                successive prompts: the user is prompted to specify the center of the first circle and the radius of the first circle,
                 followed by the center &amp; radius of the second circle.</p>
 <p>During each of these prompts, the circles and adjoining lines are displayed dynamically in real-time relative to the
                 position of the AutoCAD cursor.</p>
 <p>Following valid responses to all prompts, the program will construct the resulting shape using a 2D polyline (LWPolyline).</p>
 <p>However, if the radius of the second circle is greater than the combination of the distance between the circle centers &amp;
-                radius of the first circle, the program will instead construct a circle centered at the second given center, with radius equal 
+                radius of the first circle, the program will instead construct a circle centered at the second given center, with radius equal
                 to this maximum limit.</p>
-<p>Similarly, if the distance between the two circle centers is less than the radius of the first circle, the program will 
+<p>Similarly, if the distance between the two circle centers is less than the radius of the first circle, the program will
                 construct only the first circle.</p>
-<p>Although the dynamic visual effect is dependent on heavy use of the AutoLISP <span class="fixw">grread</span> function, 
-                this program utilises my <a href="https://lee-mac.com/grsnap.html" target="_blank">GrSnap</a> utility to enable full Object Snap functionality during the 
+<p>Although the dynamic visual effect is dependent on heavy use of the AutoLISP <span class="fixw">grread</span> function,
+                this program utilises my <a href="https://lee-mac.com/grsnap.html" target="_blank">GrSnap</a> utility to enable full Object Snap functionality during the
                 dynamic prompts. Furthermore, this program has been designed to perform successfully under all UCS &amp; View settings.</p>
 <div class="cent">
 <h2>Demonstration</h2>

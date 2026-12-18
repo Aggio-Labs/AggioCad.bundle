@@ -46,35 +46,35 @@
 
 ;;-------------------------=={ Profiles }==------------------------;;
 
-;;  Default folder of the profiles:
+;;;  Default folder of the profiles:
 (defun Remote>>Agl:SysVarDefaultDir ()
   (strcat *agl:res "\\SysVars")
 )
 
-;;  Folder of the profiles: the user copy once the profiles were saved, else the default
-;;  folder (see Agl:UserDir in AggioCad.mnl):
+;;;  Folder of the profiles: the user copy once the profiles were saved, else the default
+;;;  folder (see Agl:UserDir in AggioCad.mnl):
 (defun Remote>>Agl:SysVarDir ()
   (Agl:UserDir (Remote>>Agl:SysVarDefaultDir))
 )
 
-;;  Folder where the profiles are saved: the user copy, made from the default profiles the
-;;  first time:
+;;;  Folder where the profiles are saved: the user copy, made from the default profiles the
+;;;  first time:
 (defun Remote>>Agl:SysVarDirW ()
   (Agl:UserDirW (Remote>>Agl:SysVarDefaultDir))
 )
 
-;;  CSV file of the profile name:
+;;;  CSV file of the profile name:
 (defun Remote>>Agl:SysVarFile (name)
   (strcat (Remote>>Agl:SysVarDir) "\\" name ".csv")
 )
 
-;;  Names of the profiles (their file names), sorted:
+;;;  Names of the profiles (their file names), sorted:
 (defun Remote>>Agl:SysVarProfiles ()
   (acad_strlsort (mapcar 'vl-filename-base (vl-directory-files (Remote>>Agl:SysVarDir) "*.csv" 1)))
 )
 
-;;  Active profile: the one chosen when its file exists, else Default, else the first one
-;;  (nil: there is none):
+;;;  Active profile: the one chosen when its file exists, else Default, else the first one
+;;;  (nil: there is none):
 (defun Remote>>Agl:SysVarProfile (/ p)
   (cond
     ((and (setq p (getenv "DynalispSysVarProfile")) (/= "" p) (findfile (Remote>>Agl:SysVarFile p))) p)
@@ -83,13 +83,13 @@
   )
 )
 
-;;  Make name the active profile:
+;;;  Make name the active profile:
 (defun Remote>>Agl:SysVarProfileSet (name)
   (setenv "DynalispSysVarProfile" (cond (name) ("")))
 )
 
-;;  Rows of the profile name: (("VARIABLE" "value") ...) in file order, the names in upper
-;;  case, the empty or repeated names skipped:
+;;;  Rows of the profile name: (("VARIABLE" "value") ...) in file order, the names in upper
+;;;  case, the empty or repeated names skipped:
 (defun Remote>>Agl:SysVarRead (name / fle var lst)
   (if (and name Agl:CsvRead (findfile (setq fle (Remote>>Agl:SysVarFile name))))
     (foreach r (Agl:CsvRead fle 2)
@@ -109,12 +109,12 @@
 ;;  AggioCad.mnl), outside the profiles folder so it is not a profile. An empty value: the
 ;;  variable is protected only (no profile changes it, it is not set).
 
-;;  Default file of the protected variables:
+;;;  Default file of the protected variables:
 (defun Remote>>Agl:SysVarKeepFile ()
   (strcat *agl:res "\\SysVarsProtected.csv")
 )
 
-;;  Rows of the protected variables: (("VARIABLE" "value") ...), sorted by name:
+;;;  Rows of the protected variables: (("VARIABLE" "value") ...), sorted by name:
 (defun Remote>>Agl:SysVarKeep (/ var lst)
   (if Agl:CsvRead
     (foreach r (Agl:CsvRead (Agl:UserFile (Remote>>Agl:SysVarKeepFile)) 2)
@@ -124,16 +124,16 @@
   (vl-sort lst '(lambda (a b) (< (car a) (car b))))
 )
 
-;;  Save rows ((variable value) ...) as the protected variables. T on success, nil when the
-;;  file cannot be written:
+;;;  Save rows ((variable value) ...) as the protected variables. T on success, nil when the
+;;;  file cannot be written:
 (defun Remote>>Agl:SysVarKeepWrite (rows)
   (Agl:CsvWrite (cons *sv:header* rows) (Agl:UserFileW (Remote>>Agl:SysVarKeepFile)))
 )
 
 ;;-------------------------=={ Values }==------------------------;;
 
-;;  Value of the text str for the system variable var, of the type of its current value.
-;;  nil when var is not a system variable or str is not a valid value for it:
+;;;  Value of the text str for the system variable var, of the type of its current value.
+;;;  nil when var is not a system variable or str is not a valid value for it:
 (defun Remote>>Agl:SysVarValue (var str / cur v)
   (setq cur (getvar var)
         str (vl-string-trim " " str)
@@ -151,8 +151,8 @@
   )
 )
 
-;;  Text of a value: a whole number, a real without its trailing zeros, a text, a point
-;;  "x,y" or "x,y,z" (nil: ""):
+;;;  Text of a value: a whole number, a real without its trailing zeros, a text, a point
+;;;  "x,y" or "x,y,z" (nil: ""):
 (defun Remote>>Agl:SysVarText (val / s)
   (cond
     ((= 'STR (type val)) val)
@@ -166,20 +166,20 @@
   )
 )
 
-;;  T when the system variable var already has the value val (texts in any case):
+;;;  T when the system variable var already has the value val (texts in any case):
 (defun Remote>>Agl:SysVarSame-p (var val / cur)
   (setq cur (getvar var))
   (if (= 'STR (type cur)) (= (strcase cur) (strcase val)) (equal cur val 1e-6))
 )
 
-;;  T when the system variable var can be set (not read-only): its own value set back:
+;;;  T when the system variable var can be set (not read-only): its own value set back:
 (defun Remote>>Agl:SysVarWritable-p (var)
   (not (vl-catch-all-error-p (vl-catch-all-apply 'setvar (list var (getvar var)))))
 )
 
-;;  Set the system variables of rows ((var text) ...) that differ from their preferred
-;;  value, but the protected ones (keep: their names). Returns (set failed): the names
-;;  set, the names that could not be (unknown variable, value not valid, read-only):
+;;;  Set the system variables of rows ((var text) ...) that differ from their preferred
+;;;  value, but the protected ones (keep: their names). Returns (set failed): the names
+;;;  set, the names that could not be (unknown variable, value not valid, read-only):
 (defun Remote>>Agl:SysVarSet (rows keep / val done bad)
   (foreach r rows
     (cond
@@ -193,8 +193,8 @@
   (list (reverse done) (reverse bad))
 )
 
-;;  Set the protected variables keep ((var text) ...: those with a value) and the rows of a
-;;  profile (its protected variables skipped). Returns (set failed) as Remote>>Agl:SysVarSet:
+;;;  Set the protected variables keep ((var text) ...: those with a value) and the rows of a
+;;;  profile (its protected variables skipped). Returns (set failed) as Remote>>Agl:SysVarSet:
 (defun Remote>>Agl:SysVarSetAll (rows keep / a b)
   (setq a (Remote>>Agl:SysVarSet (vl-remove-if '(lambda (r) (= "" (cadr r))) keep) nil)
         b (Remote>>Agl:SysVarSet rows (mapcar 'car keep))
@@ -204,25 +204,27 @@
 
 ;;-------------------------=={ Override }==------------------------;;
 
-;;  T when the preferred values are set in every drawing (System variables in Agl-Settings,
-;;  DynalispSysVarOn user setting, off by default):
+;;;  T when the preferred values are set in every drawing (System variables in Agl-Settings,
+;;;  DynalispSysVarOn user setting, off by default):
 (defun Remote>>Agl:SysVarOn-p ()
   (= "1" (getenv "DynalispSysVarOn"))
 )
 
-;;  Turn the override on or off (the drawings already open follow, see the stamp):
+;;;  Turn the override on or off (the drawings already open follow, see the stamp):
 (defun Remote>>Agl:SysVarOnSet (on)
   (setenv "DynalispSysVarOn" (if on "1" "0"))
   (Remote>>Agl:SysVarStampSet)
 )
 
-;;  Stamp of the last change saved (override, active profile or its values): a drawing
-;;  already open applies the profile again when it changed (see Agl:SetSync):
+;;;  Stamp of the last change saved (override, active profile or its values): a drawing
+;;;  already open applies the profile again when it changed (see Agl:SetSync):
 (defun Remote>>Agl:SysVarStamp () (getenv "DynalispSysVarStamp"))
+
+;;;  Stamp a change now (CDATE), so the drawings already open apply the profile again.
 (defun Remote>>Agl:SysVarStampSet () (setenv "DynalispSysVarStamp" (rtos (getvar "CDATE") 2 8)))
 
-;;  Set the preferred values of the active profile in the current drawing while the
-;;  override is on. The drawing is not marked as modified by it. Returns a status line:
+;;;  Set the preferred values of the active profile in the current drawing while the
+;;;  override is on. The drawing is not marked as modified by it. Returns a status line:
 (defun Remote>>Agl:SysVarApply (/ pro res)
   (cond
     ((not (Remote>>Agl:SysVarOn-p)) "off (see Agl-Settings)")

@@ -1,55 +1,68 @@
-;;; ==========================================================================
-;;; Agl-RebuildPat.lsp
-;;;
-;;; Rebuilds missing hatch pattern files (.pat) from the pattern data stored
-;;; inside the hatches of the current drawing, and saves them in a folder of
-;;; the support file search path so they can be reused and edited.
-;;;
-;;; How it works:
-;;;   Every hatch keeps a copy of its pattern definition (DXF codes 53, 43,
-;;;   44, 45, 46, 79, 49). Those values are already transformed by the hatch
-;;;   scale, angle and origin. This routine reverses that transformation to
-;;;   recover the original definition (scale 1.0, angle 0) and writes it in
-;;;   the standard .pat format: one pattern per file, file name = pattern name.
-;;;
-;;; Scope:
-;;;   - Selected hatches only, or (Enter at the prompt) every hatch in
-;;;     model space, all layouts and all block definitions.
-;;;   - External references (xrefs) and xref-dependent blocks are ignored.
-;;;   - Solid fills, gradients and user-defined hatches are ignored
-;;;     (they do not rely on a .pat file).
-;;;   - A pattern is "missing" when no <name>.pat is found and the name is
-;;;     absent from acad.pat and acadiso.pat. Missing patterns are always
-;;;     rebuilt in the target folder.
-;;;   - Existing patterns:
-;;;       * Selection mode : the user chooses Replace, Rename or Cancel
-;;;                          (Replace is not offered for a pattern stored
-;;;                          inside acad.pat / acadiso.pat).
-;;;       * Whole drawing  : left untouched, no prompt.
-;;;
-;;; Commands:
-;;;   Agl-RebuildPat - rebuilds the missing .pat files
-;;;   RPAT           - alias of Agl-RebuildPat
-;;;   OPENPATS       - opens the pattern folder in Windows Explorer (child Pst-OpenPats)
-;;;
-;;; Target folder (found automatically, nothing hard coded):
-;;;   1. A folder named "pats" already listed in the support file search
-;;;      path (e.g. the one AutoCAD Architecture installs by default).
-;;;   2. Otherwise <ROAMABLEROOTPREFIX>\Support\pats, which resolves to the
-;;;      roaming folder of the running product, release and language
-;;;      (AutoCAD, ACA, etc.). It is created if needed.
-;;;
-;;; Used by other files:
-;;;   rpat:rebuild-hatch - rebuilds the pattern of one hatch, without asking;
-;;;                        the Pick hatch... button of the Materials window
-;;;                        loads this file to call it (see
-;;;                        Remote>>Agl:MaterialPatRebuild).
-;;;
-;;; Notes:
-;;;   - The drawing itself is not modified.
-;;;   - If the target folder is not in the support file search path, it is
-;;;     added to the current profile.
-;;; ==========================================================================
+;; Agl-RebuildPat - Rebuild the missing .pat files from the hatches of the drawing
+;; Copyright (C) 2026  Samuel Martineau
+;;
+;; This program is free software: you can redistribute it and/or modify
+;; it under the terms of the GNU General Public License as published by
+;; the Free Software Foundation, either version 3 of the License, or
+;; (at your option) any later version.
+;;
+;; This program is distributed in the hope that it will be useful,
+;; but WITHOUT ANY WARRANTY; without even the implied warranty of
+;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+;; GNU General Public License for more details.
+;;
+;; You should have received a copy of the GNU General Public License
+;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
+;;
+;; Rebuilds missing hatch pattern files (.pat) from the pattern data stored
+;; inside the hatches of the current drawing, and saves them in a folder of
+;; the support file search path so they can be reused and edited.
+;;
+;; How it works:
+;;   Every hatch keeps a copy of its pattern definition (DXF codes 53, 43,
+;;   44, 45, 46, 79, 49). Those values are already transformed by the hatch
+;;   scale, angle and origin. This routine reverses that transformation to
+;;   recover the original definition (scale 1.0, angle 0) and writes it in
+;;   the standard .pat format: one pattern per file, file name = pattern name.
+;;
+;; Scope:
+;;   - Selected hatches only, or (Enter at the prompt) every hatch in
+;;     model space, all layouts and all block definitions.
+;;   - External references (xrefs) and xref-dependent blocks are ignored.
+;;   - Solid fills, gradients and user-defined hatches are ignored
+;;     (they do not rely on a .pat file).
+;;   - A pattern is "missing" when no <name>.pat is found and the name is
+;;     absent from acad.pat and acadiso.pat. Missing patterns are always
+;;     rebuilt in the target folder.
+;;   - Existing patterns:
+;;       * Selection mode : the user chooses Replace, Rename or Cancel
+;;                          (Replace is not offered for a pattern stored
+;;                          inside acad.pat / acadiso.pat).
+;;       * Whole drawing  : left untouched, no prompt.
+;;
+;; Commands:
+;;   Agl-RebuildPat - rebuilds the missing .pat files
+;;   RPAT           - alias of Agl-RebuildPat
+;;   OPENPATS       - opens the pattern folder in Windows Explorer (child Pst-OpenPats)
+;;
+;; Target folder (found automatically, nothing hard coded):
+;;   1. A folder named "pats" already listed in the support file search
+;;      path (e.g. the one AutoCAD Architecture installs by default).
+;;   2. Otherwise <ROAMABLEROOTPREFIX>\Support\pats, which resolves to the
+;;      roaming folder of the running product, release and language
+;;      (AutoCAD, ACA, etc.). It is created if needed.
+;;
+;; Used by other files:
+;;   rpat:rebuild-hatch - rebuilds the pattern of one hatch, without asking;
+;;                        the Pick hatch... button of the Materials window
+;;                        loads this file to call it (see
+;;                        Remote>>Agl:MaterialPatRebuild).
+;;
+;; Notes:
+;;   - The drawing itself is not modified.
+;;   - If the target folder is not in the support file search path, it is
+;;     added to the current profile.
+;;-------------------------=={ End of Licence }==------------------------;;
 
 (vl-load-com)
 
@@ -85,8 +98,8 @@
 ;;;               delim - delimiter string
 ;;;   Returns   : list of substrings
 ;;; --------------------------------------------------------------------------
-(defun rpat:split (str delim / pos result) 
-  (while (setq pos (vl-string-search delim str)) 
+(defun rpat:split (str delim / pos result)
+  (while (setq pos (vl-string-search delim str))
     (setq result (cons (substr str 1 pos) result)
           str    (substr str (+ pos 1 (strlen delim)))
     )
@@ -101,9 +114,9 @@
 ;;;               delim - delimiter string
 ;;;   Returns   : single string
 ;;; --------------------------------------------------------------------------
-(defun rpat:join (items delim / result) 
+(defun rpat:join (items delim / result)
   (setq result (car items))
-  (foreach item (cdr items) 
+  (foreach item (cdr items)
     (setq result (strcat result delim item))
   )
   result
@@ -117,10 +130,10 @@
 ;;;   Arguments : value - real number
 ;;;   Returns   : string
 ;;; --------------------------------------------------------------------------
-(defun rpat:num->str (value / str) 
+(defun rpat:num->str (value / str)
   (if (equal value 0.0 rpat:*fuzz*) (setq value 0.0))
   (setq str (rtos value 2 rpat:*precision*))
-  (if (vl-string-search "." str) 
+  (if (vl-string-search "." str)
     (setq str (vl-string-right-trim "." (vl-string-right-trim "0" str)))
   )
   (if (= str "-0") (setq str "0"))
@@ -132,6 +145,8 @@
 ;;;   Angle unit conversions.
 ;;; --------------------------------------------------------------------------
 (defun rpat:deg->rad (deg) (* pi (/ deg 180.0)))
+
+;;;  Return the angle rad (radians) in degrees.
 (defun rpat:rad->deg (rad) (* 180.0 (/ rad pi)))
 
 ;;; --------------------------------------------------------------------------
@@ -140,7 +155,7 @@
 ;;;   Arguments : deg - angle in degrees
 ;;;   Returns   : normalized angle in degrees
 ;;; --------------------------------------------------------------------------
-(defun rpat:normalize-angle (deg) 
+(defun rpat:normalize-angle (deg)
   (setq deg (rem deg 360.0))
   (if (< deg 0.0) (setq deg (+ deg 360.0)))
   (if (equal deg 360.0 1e-6) (setq deg 0.0))
@@ -154,11 +169,11 @@
 ;;;               ang  - rotation angle in radians (counterclockwise)
 ;;;   Returns   : list (x' y')
 ;;; --------------------------------------------------------------------------
-(defun rpat:rotate-2d (x y ang / c s) 
+(defun rpat:rotate-2d (x y ang / c s)
   (setq c (cos ang)
         s (sin ang)
   )
-  (list (- (* x c) (* y s)) 
+  (list (- (* x c) (* y s))
         (+ (* x s) (* y c))
   )
 )
@@ -172,7 +187,7 @@
 ;;;               cursor - current position (a tail of the entget list)
 ;;;   Returns   : new cursor (tail starting at the found pair) or nil
 ;;; --------------------------------------------------------------------------
-(defun rpat:next-group (code cursor / tail) 
+(defun rpat:next-group (code cursor / tail)
   (setq tail (cdr cursor))
   (member (assoc code tail) tail)
 )
@@ -181,7 +196,7 @@
 ;;; rpat:today
 ;;;   Returns the current date formatted as YYYY-MM-DD.
 ;;; --------------------------------------------------------------------------
-(defun rpat:today () 
+(defun rpat:today ()
   (menucmd "M=$(edtime,$(getvar,date),YYYY-MO-DD)")
 )
 
@@ -195,11 +210,11 @@
 ;;;   Returns the support file search path of the current profile as a
 ;;;   list of folders (empty entries removed).
 ;;; --------------------------------------------------------------------------
-(defun rpat:get-support-paths () 
-  (vl-remove "" 
-             (mapcar '(lambda (p) (vl-string-trim " " p)) 
-                     (rpat:split 
-                       (vla-get-SupportPath 
+(defun rpat:get-support-paths ()
+  (vl-remove ""
+             (mapcar '(lambda (p) (vl-string-trim " " p))
+                     (rpat:split
+                       (vla-get-SupportPath
                          (vla-get-Files (vla-get-Preferences (vlax-get-acad-object)))
                        )
                        ";"
@@ -215,13 +230,13 @@
 ;;;   Arguments : subfolder - folder name to look for
 ;;;   Returns   : first matching folder path, or nil
 ;;; --------------------------------------------------------------------------
-(defun rpat:find-support-subfolder (subfolder / pattern) 
+(defun rpat:find-support-subfolder (subfolder / pattern)
   (setq pattern (strcat "*\\" (strcase subfolder)))
-  (vl-some 
-    '(lambda (p / clean) 
+  (vl-some
+    '(lambda (p / clean)
        (setq clean (vl-string-right-trim "\\/" p))
-       (if 
-         (and (wcmatch (strcase clean) pattern) 
+       (if
+         (and (wcmatch (strcase clean) pattern)
               (vl-file-directory-p clean)
          )
          clean
@@ -242,12 +257,12 @@
 ;;;        ROAMABLEROOTPREFIX already points to the roaming folder of the
 ;;;        running product, release and language
 ;;; --------------------------------------------------------------------------
-(defun rpat:get-target-folder (/ folder) 
-  (setq folder (cond 
+(defun rpat:get-target-folder (/ folder)
+  (setq folder (cond
                  (rpat:*target-folder*)
                  ((rpat:find-support-subfolder rpat:*subfolder*))
                  (T
-                  (strcat (vl-string-right-trim "\\" (getvar "ROAMABLEROOTPREFIX")) 
+                  (strcat (vl-string-right-trim "\\" (getvar "ROAMABLEROOTPREFIX"))
                           "\\Support\\"
                           rpat:*subfolder*
                   )
@@ -263,13 +278,13 @@
 ;;;   Arguments : folder - folder path
 ;;;   Returns   : T if the folder exists after the call, nil otherwise
 ;;; --------------------------------------------------------------------------
-(defun rpat:ensure-folder (folder / clean parent pos) 
+(defun rpat:ensure-folder (folder / clean parent pos)
   (setq clean (vl-string-right-trim "\\" folder))
-  (if (not (vl-file-directory-p clean)) 
-    (progn 
+  (if (not (vl-file-directory-p clean))
+    (progn
       ;; Create the parent first (recursive), then this folder
-      (if (setq pos (vl-string-position (ascii "\\") clean nil T)) 
-        (progn 
+      (if (setq pos (vl-string-position (ascii "\\") clean nil T))
+        (progn
           (setq parent (substr clean 1 pos))
           (if (wcmatch parent "*?*") (rpat:ensure-folder parent))
         )
@@ -287,18 +302,18 @@
 ;;;   Arguments : folder - folder path
 ;;;   Returns   : T if the folder was added, nil if already present
 ;;; --------------------------------------------------------------------------
-(defun rpat:ensure-in-support-path (folder / files paths clean) 
+(defun rpat:ensure-in-support-path (folder / files paths clean)
   (setq files (vla-get-Files (vla-get-Preferences (vlax-get-acad-object)))
         paths (vla-get-SupportPath files)
         clean (vl-string-right-trim "\\" folder)
   )
-  (if 
-    (vl-some 
+  (if
+    (vl-some
       '(lambda (p) (= (strcase clean) (strcase (vl-string-right-trim "\\" p))))
       (rpat:split paths ";")
     )
     nil
-    (progn 
+    (progn
       (vla-put-SupportPath files (strcat paths ";" clean))
       T
     )
@@ -313,20 +328,20 @@
 ;;;               file - pattern file name, searched in the support path
 ;;;   Returns   : T if found, nil otherwise
 ;;; --------------------------------------------------------------------------
-(defun rpat:pattern-in-file-p (name file / path fh line pos header found) 
-  (if 
-    (and (setq path (findfile file)) 
+(defun rpat:pattern-in-file-p (name file / path fh line pos header found)
+  (if
+    (and (setq path (findfile file))
          (setq fh (open path "r"))
     )
-    (progn 
-      (while (and (not found) (setq line (read-line fh))) 
+    (progn
+      (while (and (not found) (setq line (read-line fh)))
         (setq line (strcase (vl-string-trim " \t" line)))
-        (if (wcmatch line "`**") 
-          (progn 
+        (if (wcmatch line "`**")
+          (progn
             (setq pos    (vl-string-search "," line)
                   header (vl-string-trim " \t" (if pos (substr line 1 pos) line))
             )
-            (if (= header (strcat "*" (strcase name))) 
+            (if (= header (strcat "*" (strcase name)))
               (setq found T)
             )
           )
@@ -349,8 +364,8 @@
 ;;;                                acadiso.pat
 ;;;               nil              the pattern is missing
 ;;; --------------------------------------------------------------------------
-(defun rpat:find-existing-pat (name folder / path) 
-  (cond 
+(defun rpat:find-existing-pat (name folder / path)
+  (cond
     ((setq path (findfile (strcat name ".pat")))
      (list "FILE" path)
     )
@@ -373,11 +388,11 @@
 ;;;   Arguments : def-line - list (angle x y dx dy (dashes...))
 ;;;   Returns   : string
 ;;; --------------------------------------------------------------------------
-(defun rpat:line->string (def-line) 
-  (rpat:join 
-    (mapcar 'rpat:num->str 
-            (append 
-              (list (nth 0 def-line) 
+(defun rpat:line->string (def-line)
+  (rpat:join
+    (mapcar 'rpat:num->str
+            (append
+              (list (nth 0 def-line)
                     (nth 1 def-line)
                     (nth 2 def-line)
                     (nth 3 def-line)
@@ -398,13 +413,13 @@
 ;;;               def-lines - list of normalized definition lines
 ;;;   Returns   : T on success, nil if the file could not be opened
 ;;; --------------------------------------------------------------------------
-(defun rpat:write-pat-file (path name def-lines / fh) 
-  (if (setq fh (open path "w")) 
-    (progn 
+(defun rpat:write-pat-file (path name def-lines / fh)
+  (if (setq fh (open path "w"))
+    (progn
       ;; Comment block
       (write-line (strcat ";; " name ".pat") fh)
-      (write-line 
-        (strcat ";; Rebuilt by Agl-RebuildPat.lsp from drawing " 
+      (write-line
+        (strcat ";; Rebuilt by Agl-RebuildPat.lsp from drawing "
                 (getvar "DWGNAME")
                 " on "
                 (rpat:today)
@@ -417,7 +432,7 @@
       (write-line (if (= 1 (getvar "MEASUREMENT")) ";%UNITS=MM" ";%UNITS=INCH") fh)
       ;; Pattern header and definition lines
       (write-line (strcat "*" name ", Rebuilt from " (getvar "DWGNAME")) fh)
-      (foreach def-line def-lines 
+      (foreach def-line def-lines
         (write-line (rpat:line->string def-line) fh)
       )
       ;; A .pat file must end with a line break after the last line
@@ -440,14 +455,14 @@
 ;;;   Arguments : doc - active document (VLA object)
 ;;;   Returns   : list of hatch VLA objects
 ;;; --------------------------------------------------------------------------
-(defun rpat:collect-hatches (doc / result) 
-  (vlax-for blk (vla-get-Blocks doc) 
-    (if 
-      (and (= (vla-get-IsXref blk) :vlax-false) 
+(defun rpat:collect-hatches (doc / result)
+  (vlax-for blk (vla-get-Blocks doc)
+    (if
+      (and (= (vla-get-IsXref blk) :vlax-false)
            (not (wcmatch (vla-get-Name blk) "*|*"))
       )
-      (vlax-for obj blk 
-        (if (= (vla-get-ObjectName obj) "AcDbHatch") 
+      (vlax-for obj blk
+        (if (= (vla-get-ObjectName obj) "AcDbHatch")
           (setq result (cons obj result))
         )
       )
@@ -463,12 +478,12 @@
 ;;;   Returns   : list of hatch VLA objects, or nil if the user pressed
 ;;;               Enter without selecting anything
 ;;; --------------------------------------------------------------------------
-(defun rpat:select-hatches (/ ss i result) 
+(defun rpat:select-hatches (/ ss i result)
   (princ "\nSelect hatches to rebuild <Enter = all hatches in drawing>: ")
-  (if (setq ss (ssget '((0 . "HATCH")))) 
-    (progn 
+  (if (setq ss (ssget '((0 . "HATCH"))))
+    (progn
       (setq i (sslength ss))
-      (while (> i 0) 
+      (while (> i 0)
         (setq i      (1- i)
               result (cons (vlax-ename->vla-object (ssname ss i)) result)
         )
@@ -485,12 +500,12 @@
 ;;;   Arguments : obj - hatch VLA object
 ;;;   Returns   : entget list or nil
 ;;; --------------------------------------------------------------------------
-(defun rpat:get-pattern-data (obj / ed ptype nlines) 
+(defun rpat:get-pattern-data (obj / ed ptype nlines)
   (setq ed     (entget (vlax-vla-object->ename obj))
         ptype  (cdr (assoc 76 ed))
         nlines (cdr (assoc 78 ed))
   )
-  (if 
+  (if
     (and (/= (cdr (assoc 70 ed)) 1)  ; not a solid fill
          (/= (cdr (assoc 450 ed)) 1) ; not a gradient
          (member ptype '(1 2)) ; predefined or custom
@@ -514,9 +529,9 @@
 ;;;   Arguments : ed - hatch entget list
 ;;;   Returns   : list of (angle-in-degrees bx by ox oy (dashes...))
 ;;; --------------------------------------------------------------------------
-(defun rpat:read-raw-lines (ed / cursor ang bx by ox oy ndash dashes result) 
+(defun rpat:read-raw-lines (ed / cursor ang bx by ox oy ndash dashes result)
   (setq cursor (member (assoc 78 ed) ed))
-  (repeat (cdar cursor) 
+  (repeat (cdar cursor)
     (setq cursor (rpat:next-group 53 cursor)
           ang    (rpat:rad->deg (cdar cursor))
           cursor (rpat:next-group 43 cursor)
@@ -531,7 +546,7 @@
           ndash  (cdar cursor)
           dashes nil
     )
-    (repeat ndash 
+    (repeat ndash
       (setq cursor (rpat:next-group 49 cursor)
             dashes (cons (cdar cursor) dashes)
       )
@@ -556,20 +571,20 @@
 ;;;               origin  - hatch origin (x y)
 ;;;   Returns   : list (angle x y dx dy (dashes...))
 ;;; --------------------------------------------------------------------------
-(defun rpat:normalize-line (raw pat-ang scale origin / line-ang base offset) 
+(defun rpat:normalize-line (raw pat-ang scale origin / line-ang base offset)
   (setq line-ang (nth 0 raw)
-        base     (rpat:rotate-2d 
+        base     (rpat:rotate-2d
                    (- (nth 1 raw) (car origin))
                    (- (nth 2 raw) (cadr origin))
                    (- pat-ang)
                  )
-        offset   (rpat:rotate-2d 
+        offset   (rpat:rotate-2d
                    (nth 3 raw)
                    (nth 4 raw)
                    (- (rpat:deg->rad line-ang))
                  )
   )
-  (list (rpat:normalize-angle (- line-ang (rpat:rad->deg pat-ang))) 
+  (list (rpat:normalize-angle (- line-ang (rpat:rad->deg pat-ang)))
         (/ (car base) scale)
         (/ (cadr base) scale)
         (/ (car offset) scale)
@@ -585,20 +600,20 @@
 ;;;               ed  - hatch entget list
 ;;;   Returns   : list of normalized definition lines
 ;;; --------------------------------------------------------------------------
-(defun rpat:build-definition (obj ed / pat-ang scale origin) 
+(defun rpat:build-definition (obj ed / pat-ang scale origin)
   ;; Hatch transformation parameters
   (setq pat-ang (vla-get-PatternAngle obj)
         scale   (vla-get-PatternScale obj)
         origin  (vl-catch-all-apply 'vlax-get (list obj 'Origin))
   )
-  (if (or (vl-catch-all-error-p origin) (not (listp origin))) 
+  (if (or (vl-catch-all-error-p origin) (not (listp origin)))
     (setq origin '(0.0 0.0))
   )
-  (if (equal scale 0.0 rpat:*fuzz*) 
+  (if (equal scale 0.0 rpat:*fuzz*)
     (setq scale 1.0)
   )
   ;; Raw lines -> normalized lines
-  (mapcar '(lambda (raw) (rpat:normalize-line raw pat-ang scale origin)) 
+  (mapcar '(lambda (raw) (rpat:normalize-line raw pat-ang scale origin))
           (rpat:read-raw-lines ed)
   )
 )
@@ -618,9 +633,9 @@
 ;;;               path     - full path of the .pat file
 ;;;   Returns   : T on success, nil on failure
 ;;; --------------------------------------------------------------------------
-(defun rpat:rebuild-to (obj ed pat-name path / def) 
+(defun rpat:rebuild-to (obj ed pat-name path / def)
   (setq def (vl-catch-all-apply 'rpat:build-definition (list obj ed)))
-  (and def 
+  (and def
        (not (vl-catch-all-error-p def))
        (rpat:write-pat-file path pat-name def)
   )
@@ -690,9 +705,9 @@
 ;;;   Arguments : name - candidate name
 ;;;   Returns   : T if valid, nil otherwise
 ;;; --------------------------------------------------------------------------
-(defun rpat:valid-name-p (name) 
-  (and (/= name "") 
-       (vl-every '(lambda (c) (not (vl-string-search c name))) 
+(defun rpat:valid-name-p (name)
+  (and (/= name "")
+       (vl-every '(lambda (c) (not (vl-string-search c name)))
                  '(" " "," ";" "*" "?" "<" ">" "|" "\"" "/" "\\" ":")
        )
   )
@@ -707,14 +722,14 @@
 ;;;               existing - result of rpat:find-existing-pat
 ;;;   Returns   : "Replace", "Rename" or "Cancel"
 ;;; --------------------------------------------------------------------------
-(defun rpat:ask-action (name existing / answer) 
+(defun rpat:ask-action (name existing / answer)
   (princ (strcat "\nPattern \"" name "\" already exists: " (cadr existing)))
-  (if (= (car existing) "FILE") 
-    (progn 
+  (if (= (car existing) "FILE")
+    (progn
       (initget "Replace Rename Cancel")
       (setq answer (getkword "\n  [Replace/Rename/Cancel] <Cancel>: "))
     )
-    (progn 
+    (progn
       (princ "\n  It is stored in a pattern library and cannot be replaced.")
       (initget "Rename Cancel")
       (setq answer (getkword "\n  [Rename/Cancel] <Cancel>: "))
@@ -730,10 +745,10 @@
 ;;;   Arguments : folder - target folder
 ;;;   Returns   : new name, or nil if the user pressed Enter (cancel)
 ;;; --------------------------------------------------------------------------
-(defun rpat:ask-new-name (folder / new-name result done) 
-  (while (not done) 
+(defun rpat:ask-new-name (folder / new-name result done)
+  (while (not done)
     (setq new-name (strcase (vl-string-trim " " (getstring T "\n  New pattern name <Cancel>: "))))
-    (cond 
+    (cond
       ((= new-name "")
        (setq done T)
       )
@@ -764,11 +779,11 @@
 ;;;   Arguments : title - section title
 ;;;               names - list of pattern names (in reverse order)
 ;;; --------------------------------------------------------------------------
-(defun rpat:print-list (title names) 
-  (if names 
-    (progn 
+(defun rpat:print-list (title names)
+  (if names
+    (progn
       (princ (strcat "\n  " title " (" (itoa (length names)) "):"))
-      (foreach name (reverse names) 
+      (foreach name (reverse names)
         (princ (strcat "\n    - " name))
       )
     )
@@ -788,19 +803,16 @@
 ;;;   target folder is in the support file search path.
 ;;; --------------------------------------------------------------------------
 
-;; Rebuild Patterns
-;; Rebuilds the .pat files of the hatch patterns missing from the support path.
-
-(defun c:Agl-RebuildPat (/ *error* old-dimzin doc folder hatches scope selected-p seen ed name key existing-pat action 
+;;; Rebuild Patterns
+;;; Rebuilds the .pat files of the hatch patterns missing from the support path.
+(defun c:Agl-RebuildPat (/ *error* old-dimzin doc folder hatches scope selected-p seen ed name key existing-pat action
                          new-name rebuilt replaced renamed available cancelled failed path-added
-                        ) 
+                        )
 
-  ;; ------------------------------------------------------------------------
-  ;; Error handler: restores system variables and reports real errors only
-  ;; ------------------------------------------------------------------------
-  (defun *error* (msg) 
+  ;;; Error handler: restores system variables and reports real errors only
+  (defun *error* (msg)
     (if old-dimzin (setvar "DIMZIN" old-dimzin))
-    (if (and msg (not (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*QUIT*,*EXIT*"))) 
+    (if (and msg (not (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*QUIT*,*EXIT*")))
       (princ (strcat "\nError: " msg))
     )
     (princ)
@@ -819,8 +831,8 @@
   ;; ------------------------------------------------------------------------
   ;; Target folder validation
   ;; ------------------------------------------------------------------------
-  (if (not (rpat:ensure-folder folder)) 
-    (progn 
+  (if (not (rpat:ensure-folder folder))
+    (progn
       (princ (strcat "\nDyl-RebuildPat: cannot access or create folder " folder))
       (exit)
     )
@@ -829,7 +841,7 @@
   ;; ------------------------------------------------------------------------
   ;; Hatch scope: user selection, or every hatch if Enter is pressed
   ;; ------------------------------------------------------------------------
-  (if (setq hatches (rpat:select-hatches)) 
+  (if (setq hatches (rpat:select-hatches))
     (setq scope      "selected hatch(es)"
           selected-p T
     )
@@ -842,21 +854,21 @@
   ;; ------------------------------------------------------------------------
   ;; Main loop: each pattern name is handled only once
   ;; ------------------------------------------------------------------------
-  (foreach obj hatches 
-    (if (setq ed (rpat:get-pattern-data obj)) 
-      (progn 
+  (foreach obj hatches
+    (if (setq ed (rpat:get-pattern-data obj))
+      (progn
         (setq name (cdr (assoc 2 ed))
               key  (strcase name)
         )
-        (if (not (member key seen)) 
-          (progn 
+        (if (not (member key seen))
+          (progn
             (setq seen         (cons key seen)
                   existing-pat (rpat:find-existing-pat name folder)
             )
-            (cond 
+            (cond
               ;; Missing pattern: rebuild it in the target folder
               ((null existing-pat)
-               (if (rpat:rebuild-to obj ed name (strcat folder name ".pat")) 
+               (if (rpat:rebuild-to obj ed name (strcat folder name ".pat"))
                  (setq rebuilt (cons name rebuilt))
                  (setq failed (cons name failed))
                )
@@ -870,20 +882,20 @@
               ;; Selection mode: ask Replace / Rename / Cancel
               (T
                (setq action (rpat:ask-action name existing-pat))
-               (cond 
+               (cond
                  ;; Replace: overwrite the existing file where it is
                  ((= action "Replace")
-                  (if (rpat:rebuild-to obj ed name (cadr existing-pat)) 
+                  (if (rpat:rebuild-to obj ed name (cadr existing-pat))
                     (setq replaced (cons name replaced))
                     (setq failed (cons name failed))
                   )
                  )
 
                  ;; Rename: write a new file under a new name
-                 ((and (= action "Rename") 
+                 ((and (= action "Rename")
                        (setq new-name (rpat:ask-new-name folder))
                   )
-                  (if (rpat:rebuild-to obj ed new-name (strcat folder new-name ".pat")) 
+                  (if (rpat:rebuild-to obj ed new-name (strcat folder new-name ".pat"))
                     (setq renamed (cons (strcat name " -> " new-name) renamed))
                     (setq failed (cons name failed))
                   )
@@ -905,15 +917,15 @@
   ;; ------------------------------------------------------------------------
   ;; Support path: make the new files visible to the HATCH command
   ;; ------------------------------------------------------------------------
-  (if (or rebuilt renamed) 
+  (if (or rebuilt renamed)
     (setq path-added (rpat:ensure-in-support-path folder))
   )
 
   ;; ------------------------------------------------------------------------
   ;; Report
   ;; ------------------------------------------------------------------------
-  (princ 
-    (strcat "\nDyl-RebuildPat: " 
+  (princ
+    (strcat "\nDyl-RebuildPat: "
             (itoa (length seen))
             " pattern(s) checked ("
             scope
@@ -926,13 +938,13 @@
   (rpat:print-list "Already available (unchanged)" available)
   (rpat:print-list "Cancelled" cancelled)
   (rpat:print-list "Failed" failed)
-  (if (or rebuilt renamed) 
+  (if (or rebuilt renamed)
     (princ (strcat "\n  Folder: " folder))
   )
-  (if path-added 
+  (if path-added
     (princ "\n  Folder added to the support file search path.")
   )
-  (if (null seen) 
+  (if (null seen)
     (princ "\n  No pattern hatch found.")
   )
 
@@ -951,17 +963,16 @@
 ;;;   created if it does not exist yet.
 ;;; --------------------------------------------------------------------------
 
-;; Open Patterns Folder
-;; Opens the pattern folder used by Agl-RebuildPat in Windows Explorer.
-
-(defun c:Pst-OpenPats (/ folder shell opened) 
+;;; Open Patterns Folder
+;;; Opens the pattern folder used by Agl-RebuildPat in Windows Explorer.
+(defun c:Pst-OpenPats (/ folder shell opened)
 
   ;; ------------------------------------------------------------------------
   ;; Resolve and validate the folder
   ;; ------------------------------------------------------------------------
   (setq folder (rpat:get-target-folder))
-  (if (not (rpat:ensure-folder folder)) 
-    (progn 
+  (if (not (rpat:ensure-folder folder))
+    (progn
       (princ (strcat "\nOPENPATS: cannot access or create folder " folder))
       (exit)
     )
@@ -972,10 +983,10 @@
   ;; fall back on STARTAPP if the COM object is not available.
   ;; ------------------------------------------------------------------------
   (setq shell (vl-catch-all-apply 'vlax-create-object (list "Shell.Application")))
-  (if (and shell (not (vl-catch-all-error-p shell))) 
-    (progn 
-      (setq opened (not 
-                     (vl-catch-all-error-p 
+  (if (and shell (not (vl-catch-all-error-p shell)))
+    (progn
+      (setq opened (not
+                     (vl-catch-all-error-p
                        (vl-catch-all-apply 'vlax-invoke (list shell 'Open folder))
                      )
                    )
@@ -983,7 +994,7 @@
       (vlax-release-object shell)
     )
   )
-  (if (not opened) 
+  (if (not opened)
     (startapp "explorer.exe" (strcat "\"" (vl-string-right-trim "\\" folder) "\""))
   )
 

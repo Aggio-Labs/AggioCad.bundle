@@ -30,26 +30,26 @@ namespace AggioCad.Core.Data
 {
     public sealed class Store
     {
-        sealed class Entry
-        {
-            public long Date, Size;
-            public Table Table;
-        }
+        private readonly Encoding enc;
 
-        readonly Encoding enc;
-        readonly Dictionary<string, Entry> files = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
-        readonly object gate = new object();
+        private readonly Dictionary<string, Entry> files = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
+        private readonly object gate = new object();
 
-        // What the store did since the session started, for Agl-Diagnostics:
+        public Store(Encoding enc) { this.enc = enc; }
+
+        /// <summary>
+        /// What the store did since the session started, for Agl-Diagnostics:
+        /// </summary>
         public int Reads { get; private set; }
+
         public int Hits { get; private set; }
         public double ReadMs { get; private set; }
         public int Files { get { lock (gate) return files.Count; } }
 
-        public Store(Encoding enc) { this.enc = enc; }
-
-        // The file at path, read again only when it changed; null when it does not exist or
-        // cannot be read:
+        /// <summary>
+        /// The file at path, read again only when it changed; null when it does not exist or
+        /// cannot be read:
+        /// </summary>
         public Table Get(string path)
         {
             if (string.IsNullOrEmpty(path)) return null;
@@ -64,12 +64,14 @@ namespace AggioCad.Core.Data
                     files.Remove(key);
                     return null;
                 }
+
                 long date = fi.LastWriteTimeUtc.Ticks, size = fi.Length;
                 if (files.TryGetValue(key, out var e) && e.Date == date && e.Size == size)
                 {
                     Hits++;
                     return e.Table;
                 }
+
                 var sw = Stopwatch.StartNew();
                 var t = Csv.ReadFile(key, enc);
                 ReadMs += sw.Elapsed.TotalMilliseconds;
@@ -79,12 +81,15 @@ namespace AggioCad.Core.Data
                     files.Remove(key);
                     return null;
                 }
+
                 files[key] = new Entry { Date = date, Size = size, Table = t };
                 return t;
             }
         }
 
-        // Forget the file at path (every file when path is null or empty):
+        /// <summary>
+        /// Forget the file at path (every file when path is null or empty):
+        /// </summary>
         public void Drop(string path)
         {
             lock (gate)
@@ -93,6 +98,13 @@ namespace AggioCad.Core.Data
                 try { files.Remove(Path.GetFullPath(path)); }
                 catch (Exception) { }
             }
+        }
+
+        private sealed class Entry
+        {
+            public long Date;
+            public long Size;
+            public Table Table;
         }
     }
 }

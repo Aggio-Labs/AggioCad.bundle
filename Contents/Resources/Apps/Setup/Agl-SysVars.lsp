@@ -49,29 +49,29 @@
 ;;  sv:state): "*" it differs, "(value not valid)", "(protected)" a profile row of a
 ;;  protected variable, "(unknown)" not a system variable of this AutoCAD.
 
-;;  Rows of the profile shown:
+;;;  Rows of the profile shown:
 (defun sv:rows () (cdr (nth sv:pst sv:sets)))
 
-;;  Replace the rows of the profile shown:
+;;;  Replace the rows of the profile shown:
 (defun sv:store (rows)
   (setq sv:sets (Remote>>Agl:ListSubst sv:sets sv:pst (cons (car (nth sv:pst sv:sets)) rows)))
 )
 
-;;  Index in sv:sets of the profile named nam (nil: none):
+;;;  Index in sv:sets of the profile named nam (nil: none):
 (defun sv:nameidx (nam)
   (if nam (vl-position (strcase nam) (mapcar '(lambda (s) (strcase (car s))) sv:sets)))
 )
 
-;;  rows ((variable value) ...) with var set to val (added or replaced), sorted by name:
+;;;  rows ((variable value) ...) with var set to val (added or replaced), sorted by name:
 (defun sv:addrow (rows var val)
   (vl-sort (cons (list var val) (vl-remove-if '(lambda (r) (= var (car r))) rows))
            '(lambda (a b) (< (car a) (car b)))
   )
 )
 
-;;  State of a row of the profile (kind 'profile) or of the protected variables ('keep):
-;;  'same, 'differs, 'invalid (value not valid), 'unknown, 'protected (a profile row of a
-;;  protected variable) or 'novalue (protected only):
+;;;  State of a row of the profile (kind 'profile) or of the protected variables ('keep):
+;;;  'same, 'differs, 'invalid (value not valid), 'unknown, 'protected (a profile row of a
+;;;  protected variable) or 'novalue (protected only):
 (defun sv:state (r kind / val)
   (cond
     ((null (getvar (car r))) 'unknown)
@@ -83,7 +83,7 @@
   )
 )
 
-;;  List line of a row: variable, preferred value, current value with its mark:
+;;;  List line of a row: variable, preferred value, current value with its mark:
 (defun sv:line (r kind / st)
   (setq st (sv:state r kind))
   (strcat (car r)
@@ -96,8 +96,8 @@
   )
 )
 
-;;  Error of the variable var with the value val for a row of kind ('profile or 'keep),
-;;  nil when the row can be added. A protected variable can have no value (protected only):
+;;;  Error of the variable var with the value val for a row of kind ('profile or 'keep),
+;;;  nil when the row can be added. A protected variable can have no value (protected only):
 (defun sv:check (var val kind)
   (cond
     ((= "" var) "Type a system variable name.")
@@ -118,16 +118,18 @@
   )
 )
 
-;;  Indexes picked in a list ("3" or "0 3 5", see Agl:WinShow), and back:
+;;;  Indexes picked in a list ("3" or "0 3 5", see Agl:WinShow), and back:
 (defun sv:lines (val)
   (read (strcat "(" (cond (val) ("")) ")"))
 )
+
+;;;  Return the indexes l as a text ("0 3"), "" for none.
 (defun sv:linestr (l)
   (if l (Agl:LM:lst->str (mapcar 'itoa l) " ") "")
 )
 
-;;  The text of a box: the one kept (sv:box, typed or put by an action), else the field n
-;;  of the row r:
+;;;  The text of a box: the one kept (sv:box, typed or put by an action), else the field n
+;;;  of the row r:
 (defun sv:boxval (key r n)
   (cond
     ((assoc key sv:box) (cdr (assoc key sv:box)))
@@ -137,19 +139,19 @@
   )
 )
 
-;;  Forget the texts of the boxes keys (they show the row picked again):
+;;;  Forget the texts of the boxes keys (they show the row picked again):
 (defun sv:boxdrop (keys)
   (setq sv:box (vl-remove-if '(lambda (b) (member (car b) keys)) sv:box))
 )
 
-;;  Keep the text of the box key:
+;;;  Keep the text of the box key:
 (defun sv:boxput (key val)
   (setq sv:box (cons (cons key val) (vl-remove-if '(lambda (b) (= key (car b))) sv:box)))
 )
 
-;;  The values of the window (Res\Agl-SysVars.xaml) from the values being edited: the
-;;  rows picked kept in range (the first one picked fills the boxes), the line under the
-;;  lists (sv:msg, else how many variables differ):
+;;;  The values of the window (Res\Agl-SysVars.xaml) from the values being edited: the
+;;;  rows picked kept in range (the first one picked fills the boxes), the line under the
+;;;  lists (sv:msg, else how many variables differ):
 (defun sv:vals (/ rows n)
   (setq rows    (sv:rows)
         sv:sel  (if rows (vl-remove-if-not '(lambda (i) (nth i rows)) sv:sel))
@@ -187,8 +189,8 @@
   )
 )
 
-;;  The values got back: the profile shown, the rows picked and the texts of the boxes
-;;  (kept, so a text typed is not lost when the window opens again):
+;;;  The values got back: the profile shown, the rows picked and the texts of the boxes
+;;;  (kept, so a text typed is not lost when the window opens again):
 (defun sv:get (res)
   (setq sv:pst  (min (Agl:WinIdx res "pro") (1- (length sv:sets)))
         sv:sel  (sv:lines (Agl:WinGet res "lst"))
@@ -200,8 +202,8 @@
   )
 )
 
-;;  Add the variable of the boxes to the profile, or replace its value when the profile
-;;  has it. An error is shown and nothing changes:
+;;;  Add the variable of the boxes to the profile, or replace its value when the profile
+;;;  has it. An error is shown and nothing changes:
 (defun sv:add (/ var val rows err)
   (setq var (strcase (vl-string-trim " " (sv:boxval "var" nil 0)))
         val (vl-string-trim " " (sv:boxval "val" nil 1))
@@ -218,7 +220,7 @@
   )
 )
 
-;;  Put the current value of the variable of the box vkey in the value box key:
+;;;  Put the current value of the variable of the box vkey in the value box key:
 (defun sv:usecur (vkey key / var)
   (setq var (strcase (vl-string-trim " " (sv:boxval vkey nil 0))))
   (if (and (/= "" var) (getvar var))
@@ -227,7 +229,7 @@
   )
 )
 
-;;  Remove the rows selected of the profile:
+;;;  Remove the rows selected of the profile:
 (defun sv:remove (/ i)
   (if sv:sel
     (progn
@@ -241,8 +243,8 @@
   )
 )
 
-;;  Reset all: set the preferred values in this drawing now, the protected variables and
-;;  those of the profile shown (the protected ones of the profile skipped):
+;;;  Reset all: set the preferred values in this drawing now, the protected variables and
+;;;  those of the profile shown (the protected ones of the profile skipped):
 (defun sv:reset (/ res)
   (setq res    (Remote>>Agl:SysVarSetAll (sv:rows) sv:keep)
         sv:msg (strcat (if (car res) (strcat (itoa (length (car res))) " variable(s) set.") "Nothing to set.")
@@ -253,8 +255,8 @@
 
 ;;-------------------------=={ Protected variables }==------------------------;;
 
-;;  Add the variable of the boxes to the protected variables, or replace its value
-;;  (empty: protected only, not set). An error is shown and nothing changes:
+;;;  Add the variable of the boxes to the protected variables, or replace its value
+;;;  (empty: protected only, not set). An error is shown and nothing changes:
 (defun sv:keepadd (/ var val err)
   (setq var (strcase (vl-string-trim " " (sv:boxval "kvr" nil 0)))
         val (vl-string-trim " " (sv:boxval "kvl" nil 1))
@@ -276,7 +278,7 @@
   )
 )
 
-;;  Remove the protected variables selected:
+;;;  Remove the protected variables selected:
 (defun sv:keepremove (/ i)
   (if sv:ksel
     (progn
@@ -298,7 +300,7 @@
 ;;    !PICKADD|Integer|Registry|2
 ;;    Controls whether subsequent selections replace ...\n\nValue\tDescription\n0\t\t...
 
-;;  The file of this AutoCAD, nil without the Express Tools:
+;;;  The file of this AutoCAD, nil without the Express Tools:
 (defun sv:catfile (/ f)
   (cond
     ((findfile (setq f (strcat (vla-get-Path (vlax-get-acad-object)) "\\Express\\sysvdlg.dat"))) f)
@@ -306,20 +308,20 @@
   )
 )
 
-;;  Text of the file with its \t written as spaces:
+;;;  Text of the file with its \t written as spaces:
 (defun sv:untab (s)
   (while (vl-string-search "\\t" s) (setq s (vl-string-subst "  " "\\t" s)))
   s
 )
 
-;;  Text cut to n characters ("..." added when cut):
+;;;  Text cut to n characters ("..." added when cut):
 (defun sv:cut (s n)
   (if (> (strlen s) n) (strcat (substr s 1 (- n 3)) "...") s)
 )
 
-;;  Every system variable: ((NAME short read-only type saved initial description) ...),
-;;  sorted by name. short: the first paragraph of the description. Read once per session
-;;  (*sv:catalog*), nil without the file:
+;;;  Every system variable: ((NAME short read-only type saved initial description) ...),
+;;;  sorted by name. short: the first paragraph of the description. Read once per session
+;;;  (*sv:catalog*), nil without the file:
 (defun sv:catalog (/ f des hdr str fld pos lst)
   (cond
     (*sv:catalog*)
@@ -356,17 +358,17 @@
   )
 )
 
-;;  Current value of a variable of the list, as listed:
+;;;  Current value of a variable of the list, as listed:
 (defun sv:brcur (v / c)
   (if (setq c (getvar (car v))) (sv:cut (Remote>>Agl:SysVarText c) 15) "(not available)")
 )
 
-;;  What a variable of the list is: its type, where it is saved, its initial value:
+;;;  What a variable of the list is: its type, where it is saved, its initial value:
 (defun sv:brinfo (v)
   (strcat (car v) "  -  " (nth 3 v) ", saved in: " (nth 4 v) ", initial value: " (nth 5 v) (if (nth 2 v) "  (read-only)" ""))
 )
 
-;;  The first paragraphs of the description of a variable, one per line:
+;;;  The first paragraphs of the description of a variable, one per line:
 (defun sv:brdesc (v / pars res)
   (setq pars (vl-remove "" (Agl:LM:str->lst (nth 6 v) "\\n")))
   (repeat (min 3 (length pars))
@@ -377,9 +379,9 @@
   (Agl:LM:lst->str (reverse res) "\n")
 )
 
-;;  Line of a variable in the list: name, current value, short description, then what it
-;;  is and its description (not shown in the list: they fill the Description box). No tab
-;;  in a field (the columns are divided by tabs):
+;;;  Line of a variable in the list: name, current value, short description, then what it
+;;;  is and its description (not shown in the list: they fill the Description box). No tab
+;;;  in a field (the columns are divided by tabs):
 (defun sv:brline (v)
   (Agl:LM:lst->str
     (mapcar '(lambda (s) (vl-string-translate "\t" " " s))
@@ -389,9 +391,9 @@
   )
 )
 
-;;  Add the variable v of the list to the list the window was opened from (mode): the
-;;  profile shown ('profile) or the protected variables ('keep), its current value as
-;;  preferred value. Returns what was done, shown in the window:
+;;;  Add the variable v of the list to the list the window was opened from (mode): the
+;;;  profile shown ('profile) or the protected variables ('keep), its current value as
+;;;  preferred value. Returns what was done, shown in the window:
 (defun sv:bradd (mode v / var cur rows)
   (if v
     (progn
@@ -427,8 +429,8 @@
   )
 )
 
-;;  Open the AutoCAD documentation of the variable v (help.autodesk.com, in the release
-;;  and language of this AutoCAD). Returns a message when it could not, nil else:
+;;;  Open the AutoCAD documentation of the variable v (help.autodesk.com, in the release
+;;;  and language of this AutoCAD). Returns a message when it could not, nil else:
 (defun sv:brdoc (v / pth pos yr shl msg)
   (if v
     (progn
@@ -462,11 +464,11 @@
   )
 )
 
-;;  The list window (Res\Agl-SysVarsList.xaml), once the main one is closed. mode: 'profile
-;;  when opened from the profile, 'keep from the protected variables: Add adds the variable
-;;  selected to it and AutoCAD Help opens its page (the window is shown again, its search
-;;  and the variable picked kept); a double-click closes it and returns the variable, to
-;;  put in the box of that list (see sv:browsefill). nil otherwise:
+;;;  The list window (Res\Agl-SysVarsList.xaml), once the main one is closed. mode: 'profile
+;;;  when opened from the profile, 'keep from the protected variables: Add adds the variable
+;;;  selected to it and AutoCAD Help opens its page (the window is shown again, its search
+;;;  and the variable picked kept); a double-click closes it and returns the variable, to
+;;;  put in the box of that list (see sv:browsefill). nil otherwise:
 (defun sv:browse (mode / all lines res sta msg flt idx v ret)
   (setq all   (sv:catalog)
         lines (mapcar 'sv:brline all)
@@ -520,9 +522,9 @@
   ret
 )
 
-;;  List... of the profile ('profile) or of the protected variables ('keep): the list
-;;  window, then the variable double-clicked put in the box of that list (the row of the
-;;  profile selected when it has the variable), ready to Add:
+;;;  List... of the profile ('profile) or of the protected variables ('keep): the list
+;;;  window, then the variable double-clicked put in the box of that list (the row of the
+;;;  profile selected when it has the variable), ready to Add:
 (defun sv:browsefill (mode / var i keys)
   (setq var  (sv:browse mode)
         keys (if (= mode 'keep) '("kvr" "kvl") '("var" "val"))
@@ -548,8 +550,8 @@
 
 ;;-------------------------=={ Profiles }==------------------------;;
 
-;;  Why the profile name nam (trimmed) is not valid, nil when it is. skip: index of the
-;;  profile being renamed (its own name is allowed):
+;;;  Why the profile name nam (trimmed) is not valid, nil when it is. skip: index of the
+;;;  profile being renamed (its own name is allowed):
 (defun sv:nameerr (nam skip / n)
   (setq n -1)
   (cond
@@ -563,9 +565,9 @@
   )
 )
 
-;;  Ask a profile name (Res\Agl-Name.xaml; ttl: title of the window, nam: the name proposed,
-;;  skip: see sv:nameerr). A name refused shows the window again with why. Returns the name,
-;;  nil on Cancel:
+;;;  Ask a profile name (Res\Agl-Name.xaml; ttl: title of the window, nam: the name proposed,
+;;;  skip: see sv:nameerr). A name refused shows the window again with why. Returns the name,
+;;;  nil on Cancel:
 (defun sv:dlgname (ttl nam skip / res err ret)
   (while
     (and (setq res (Agl:WinShow "Agl-Name.xaml"
@@ -584,8 +586,8 @@
   (if (and res (= 1 (car res)) (not err)) nam)
 )
 
-;;  New (mode 'new, no variable), Copy ('copy, the variables of the profile shown) or
-;;  Rename ('rename) a profile:
+;;;  New (mode 'new, no variable), Copy ('copy, the variables of the profile shown) or
+;;;  Rename ('rename) a profile:
 (defun sv:profile (mode / cur nam)
   (setq cur (car (nth sv:pst sv:sets)))
   (if
@@ -609,7 +611,7 @@
   )
 )
 
-;;  Delete the profile shown (the last one cannot be):
+;;;  Delete the profile shown (the last one cannot be):
 (defun sv:delete ()
   (if (cdr sv:sets)
     (progn
@@ -623,9 +625,9 @@
   )
 )
 
-;;  Write the profiles: the files of the profiles sv:old deleted or renamed are deleted,
-;;  every profile written, the one shown made active. Returns the names of the files that
-;;  could not be written (open in Excel):
+;;;  Write the profiles: the files of the profiles sv:old deleted or renamed are deleted,
+;;;  every profile written, the one shown made active. Returns the names of the files that
+;;;  could not be written (open in Excel):
 (defun sv:save (/ names err)
   ;;  The profiles are saved in the user copy of the folder (made the first time):
   (Remote>>Agl:SysVarDirW)
@@ -646,9 +648,8 @@
   (reverse err)
 )
 
-;; System Variables
-;; Edits the system variable profiles: the preferred values set in every drawing while System variables is on (Agl-Settings).
-
+;;; System Variables
+;;; Edits the system variable profiles: the preferred values set in every drawing while System variables is on (Agl-Settings).
 (defun c:Agl-SysVars (/ sv:sets sv:pst sv:old sv:idx sv:sel sv:keep sv:kidx sv:ksel sv:box sv:msg res sta err)
   (setq sv:keep (Remote>>Agl:SysVarKeep)
         sv:kidx 0

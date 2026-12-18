@@ -1,16 +1,16 @@
 ;; LayerColorToObject - Applies the layer color directly to objects
 ;; Copyright (C) 2026  Samuel Martineau
-;; 
+;;
 ;; This program is free software: you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation, either version 3 of the License, or
 ;; (at your option) any later version.
-;; 
+;;
 ;; This program is distributed in the hope that it will be useful,
 ;; but WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
-;; 
+;;
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
@@ -278,12 +278,11 @@
 ;;;   Main command: select objects, choose a mode, apply the layer color.
 ;;; --------------------------------------------------------------------------
 
-;; Layer Color To Object
-;; Gives the selected objects the color of their layer (as is, index, true color or ByLayer).
-
+;;; Layer Color To Object
+;;; Gives the selected objects the color of their layer (as is, index, true color or ByLayer).
 (defun c:Dyl-LayerColorToObject (/ *error* doc selSet mode colorCache counts)
 
-  ;; ---- Local error handler: close UNDO group and free COM objects ------
+  ;;; Local error handler: close UNDO group and free COM objects
   (defun *error* (msg)
     (if colorCache (lcol:release-cache colorCache))
     (if doc (vla-EndUndoMark doc))

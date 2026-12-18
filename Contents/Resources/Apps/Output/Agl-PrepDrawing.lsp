@@ -25,10 +25,10 @@
 ;;; ---------------------------------------------------------------------------
 ;;; Detects whether the drawing contains at least one xref
 ;;; ---------------------------------------------------------------------------
-(defun Agl:has-xrefs (/ doc res) 
+(defun Agl:has-xrefs (/ doc res)
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
-  (vlax-for blk (vla-get-Blocks doc) 
-    (if (= (vla-get-IsXref blk) :vlax-true) 
+  (vlax-for blk (vla-get-Blocks doc)
+    (if (= (vla-get-IsXref blk) :vlax-true)
       (setq res T)
     )
   )
@@ -38,9 +38,9 @@
 ;;; ---------------------------------------------------------------------------
 ;;; Counts the data links (datalinks) in the drawing
 ;;; ---------------------------------------------------------------------------
-(defun Agl:datalink-count (/ dict) 
+(defun Agl:datalink-count (/ dict)
   (setq dict (dictsearch (namedobjdict) "ACAD_DATALINK"))
-  (if dict 
+  (if dict
     (length (vl-remove-if-not '(lambda (x) (= (car x) 3)) dict))
     0
   )
@@ -52,12 +52,12 @@
 ;;; record the paper-space view rather than the model-space view inside
 ;;; the viewport.
 ;;; ---------------------------------------------------------------------------
-(defun Agl:GetViewState () 
+(defun Agl:GetViewState ()
   ;; Exit a floating viewport via sysvar — fires no command event.
-  (if (and (= (getvar "TILEMODE") 0) (> (getvar "CVPORT") 1)) 
+  (if (and (= (getvar "TILEMODE") 0) (> (getvar "CVPORT") 1))
     (setvar "CVPORT" 1)
   )
-  (list (getvar "CTAB") 
+  (list (getvar "CTAB")
         (getvar "VIEWCTR")
         (getvar "VIEWSIZE")
   )
@@ -66,7 +66,7 @@
 ;;; ---------------------------------------------------------------------------
 ;;; Restore a view state produced by Agl:GetViewState.
 ;;; ---------------------------------------------------------------------------
-(defun Agl:RestoreViewState (state / acad doc tab ctr ht) 
+(defun Agl:RestoreViewState (state / acad doc tab ctr ht)
   (setq tab  (nth 0 state)
         ctr  (nth 1 state)
         ht   (nth 2 state)
@@ -74,8 +74,8 @@
         doc  (vla-get-ActiveDocument acad)
   )
   ;; Switch layout via VLA — no command event fired, TBL:busy is never reset.
-  (vlax-for layout (vla-get-Layouts doc) 
-    (if (= (strcase (vla-get-Name layout)) (strcase tab)) 
+  (vlax-for layout (vla-get-Layouts doc)
+    (if (= (strcase (vla-get-Name layout)) (strcase tab))
       (vl-catch-all-apply 'vla-put-ActiveLayout (list doc layout))
     )
   )
@@ -92,17 +92,17 @@
 ;;; Returns T also when the space is empty / extents are invalid so that an
 ;;; unnecessary zoom is never triggered on a blank layout.
 ;;; ---------------------------------------------------------------------------
-(defun Agl:IsAtZoomExtents (/ extmin extmax ext-cx ext-cy ext-w ext-h vc vh vw scr) 
+(defun Agl:IsAtZoomExtents (/ extmin extmax ext-cx ext-cy ext-w ext-h vc vh vw scr)
   (setq extmin (getvar "EXTMIN")
         extmax (getvar "EXTMAX")
   )
   ;; Invalid extents (empty space): treat as already correct
-  (if 
-    (or (> (car extmin) (car extmax)) 
+  (if
+    (or (> (car extmin) (car extmax))
         (> (cadr extmin) (cadr extmax))
     )
     T
-    (progn 
+    (progn
       (setq ext-cx (/ (+ (car extmin) (car extmax)) 2.0)
             ext-cy (/ (+ (cadr extmin) (cadr extmax)) 2.0)
             ext-w  (- (car extmax) (car extmin))
@@ -112,7 +112,7 @@
             scr    (getvar "SCREENSIZE")
             vw     (* vh (/ (float (car scr)) (max (float (cadr scr)) 1.0)))
       )
-      (and 
+      (and
         ;; Centre within 10 % of the extents span from the extents centre
         (< (abs (- (car vc) ext-cx)) (* 0.1 (max ext-w 1.0)))
         (< (abs (- (cadr vc) ext-cy)) (* 0.1 (max ext-h 1.0)))
@@ -135,9 +135,9 @@
 (setq *agl:extcache* nil)
 
 ;;; Store entity COUNT for HANDLE in the session cache.
-(defun Agl:CacheExtents (handle count / old) 
+(defun Agl:CacheExtents (handle count / old)
   (setq old (assoc handle *agl:extcache*))
-  (setq *agl:extcache* (cons (list handle count) 
+  (setq *agl:extcache* (cons (list handle count)
                              (if old (vl-remove old *agl:extcache*) *agl:extcache*)
                        )
   )
@@ -150,7 +150,7 @@
 ;;; per layout instead of iterating all bounding boxes.
 ;;; TBL:busy is held active throughout so ZoomExtents does not re-flag tables.
 ;;; ---------------------------------------------------------------------------
-(defun Agl:ZoomExtentsAllTabs (/ acad doc model-lyt paper-lyts layout hnd tab ss cur-count cached-count) 
+(defun Agl:ZoomExtentsAllTabs (/ acad doc model-lyt paper-lyts layout hnd tab ss cur-count cached-count)
   (setq acad       (vlax-get-acad-object)
         doc        (vla-get-ActiveDocument acad)
         model-lyt  nil
@@ -159,24 +159,24 @@
   ;; Reload cache from drawing data — handles session restarts and doc switches.
   (setq *agl:extcache* (or (vlax-ldata-get "Agl:PrepDrawing" "extcache") nil))
   ;; Collect model and paper-space layouts in one pass
-  (vlax-for layout (vla-get-Layouts doc) 
-    (if (= (strcase (vla-get-Name layout)) "MODEL") 
+  (vlax-for layout (vla-get-Layouts doc)
+    (if (= (strcase (vla-get-Name layout)) "MODEL")
       (setq model-lyt layout)
       (setq paper-lyts (cons (list (vla-get-TabOrder layout) layout) paper-lyts))
     )
   )
   (setq TBL:busy T)
   ;; --- Model space: always switch and check ---
-  (if model-lyt 
-    (progn 
+  (if model-lyt
+    (progn
       (vl-catch-all-apply 'vla-put-ActiveLayout (list doc model-lyt))
-      (if (not (Agl:IsAtZoomExtents)) 
+      (if (not (Agl:IsAtZoomExtents))
         (vl-catch-all-apply 'vla-ZoomExtents (list acad))
       )
     )
   )
   ;; --- Paper-space layouts sorted by tab order ---
-  (foreach entry (vl-sort paper-lyts '(lambda (a b) (< (car a) (car b)))) 
+  (foreach entry (vl-sort paper-lyts '(lambda (a b) (< (car a) (car b))))
     (setq layout       (cadr entry)
           hnd          (vla-get-Handle layout)
           tab          (vla-get-Name layout)
@@ -184,9 +184,9 @@
           cur-count    (if ss (sslength ss) 0)
           cached-count (cadr (assoc hnd *agl:extcache*))
     )
-    (if (and cached-count (= cached-count cur-count)) 
+    (if (and cached-count (= cached-count cur-count))
       nil ; entity count unchanged — layout already at zoom extents, skip
-      (progn 
+      (progn
         (vl-catch-all-apply 'vla-put-ActiveLayout (list doc layout))
         (vl-catch-all-apply 'vla-ZoomExtents (list acad))
         (Agl:CacheExtents hnd cur-count)
@@ -206,26 +206,26 @@
 ;;; with the steps turned on for it (see *agl:prepsteps*); nothing is run if none.
 ;;; ---------------------------------------------------------------------------
 (defun Agl:PrepDrawing (steps / echo ss doc n)
-  (if steps 
-    (progn 
+  (if steps
+    (progn
       (setq echo (getvar "CMDECHO"))
       (setvar "CMDECHO" 0)
       (princ "\n[PrepBeforeOutput] Preparing drawing...")
 
       ;; 1. Turn on and thaw all layers
-      (if (member "LAYERS" steps) 
+      (if (member "LAYERS" steps)
         (Agl:cmd-silent '("_.-LAYER" "_ON" "*" "_THAW" "*" ""))
       )
 
       ;; 2. Unhide hidden / isolated objects
       ;;    (UNISOLATEOBJECTS exists since AutoCAD 2011; harmless otherwise)
-      (if (member "UNHIDE" steps) 
+      (if (member "UNHIDE" steps)
         (Agl:cmd-silent '("_.UNISOLATEOBJECTS"))
       )
 
       ;; 3. Reload all xrefs, only if there are any
-      (if (and (member "XREFS" steps) (Agl:has-xrefs)) 
-        (progn 
+      (if (and (member "XREFS" steps) (Agl:has-xrefs))
+        (progn
           (princ "\n[PrepBeforeOutput] Reloading xrefs...")
           (Agl:cmd-silent '("_.-XREF" "_RELOAD" "*"))
         )
@@ -236,20 +236,20 @@
       ;;    locales, so instead we pass the Update option followed by a
       ;;    selection set of EVERY table in the drawing (model + layouts).
       ;;    The command therefore never asks for a manual selection.
-      (if 
-        (and (member "DATALINKS" steps) 
+      (if
+        (and (member "DATALINKS" steps)
              (> (Agl:datalink-count) 0)
              (setq ss (ssget "_X" '((0 . "ACAD_TABLE"))))
         )
-        (progn 
+        (progn
           (princ "\n[PrepBeforeOutput] Updating data links...")
           (Agl:cmd-silent (list "_.DATALINKUPDATE" "_U" ss ""))
         )
       )
 
       ;; 5. Fit the table rows to their text height (see TBL:ShrinkAllTables in AggioCad.mnl)
-      (if (and (member "TABLES" steps) TBL:ShrinkAllTables) 
-        (progn 
+      (if (and (member "TABLES" steps) TBL:ShrinkAllTables)
+        (progn
           (princ "\n[PrepBeforeOutput] Fitting table row heights...")
           (TBL:ShrinkAllTables)
         )
@@ -285,8 +285,8 @@
       )
 
       ;; 7. Full regeneration
-      (if (member "REGEN" steps) 
-        (progn 
+      (if (member "REGEN" steps)
+        (progn
           (Agl:cmd-silent '("_.REGENALL"))
         )
       )
@@ -304,7 +304,7 @@
 ;;; layout so that zoom state is baked into the file.
 ;;; The caller is responsible for restoring the view after the save.
 ;;; ---------------------------------------------------------------------------
-(defun Agl:PrepDrawingForSave () 
+(defun Agl:PrepDrawingForSave ()
   (setq *agl:viewstate (Agl:GetViewState))
   (Agl:PrepDrawing (mapcar 'car *agl:prepsteps*))
   (princ "\n[PrepBeforeOutput] Setting zoom extents in all layouts...")
@@ -314,8 +314,8 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Prep Drawing
-;; Runs every output prep step now: layers, hidden objects, xrefs, data links, tables, draw order and regen.
+;;; Prep Drawing
+;;; Runs every output prep step now: layers, hidden objects, xrefs, data links, tables, draw order and regen.
 (defun c:Agl-PrepDrawing ()
   (Agl:PrepDrawing (mapcar 'car *agl:prepsteps*))
   (princ)

@@ -44,40 +44,74 @@ using Autodesk.AutoCAD.Runtime;
 
 namespace AggioCad.Properties
 {
-    // A property of the palette (dynprops.h). The palette calls it for each object selected
-    // (pUnk: its COM wrapper, IAcadObject).
+    /// <summary>
+    /// A property of the palette (dynprops.h). The palette calls it for each object selected
+    /// (pUnk: its COM wrapper, IAcadObject).
+    /// </summary>
     [ComImport, Guid("9CAF41C2-CA86-4ffb-B05A-AC43C424D076"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     public interface IDynamicProperty2
     {
-        [PreserveSig] int GetGUID(out Guid propGUID);
-        [PreserveSig] int GetDisplayName([MarshalAs(UnmanagedType.BStr)] out string name);
-        [PreserveSig] int IsPropertyEnabled([MarshalAs(UnmanagedType.IUnknown)] object pUnk, out int enabled);
-        [PreserveSig] int IsPropertyReadOnly(out int readOnly);
-        [PreserveSig] int GetDescription([MarshalAs(UnmanagedType.BStr)] out string description);
-        [PreserveSig] int GetCurrentValueName([MarshalAs(UnmanagedType.BStr)] out string name);
-        [PreserveSig] int GetCurrentValueType(out ushort varType);
-        [PreserveSig] int GetCurrentValueData([MarshalAs(UnmanagedType.IUnknown)] object pUnk, out object value);
-        [PreserveSig] int SetCurrentValueData([MarshalAs(UnmanagedType.IUnknown)] object pUnk, object value);
-        [PreserveSig] int Connect([MarshalAs(UnmanagedType.IUnknown)] object sink);
-        [PreserveSig] int Disconnect();
+        [PreserveSig]
+        int GetGUID(out Guid propGUID);
+
+        [PreserveSig]
+        int GetDisplayName([MarshalAs(UnmanagedType.BStr)] out string name);
+
+        [PreserveSig]
+        int IsPropertyEnabled([MarshalAs(UnmanagedType.IUnknown)] object pUnk, out int enabled);
+
+        [PreserveSig]
+        int IsPropertyReadOnly(out int readOnly);
+
+        [PreserveSig]
+        int GetDescription([MarshalAs(UnmanagedType.BStr)] out string description);
+
+        [PreserveSig]
+        int GetCurrentValueName([MarshalAs(UnmanagedType.BStr)] out string name);
+
+        [PreserveSig]
+        int GetCurrentValueType(out ushort varType);
+
+        [PreserveSig]
+        int GetCurrentValueData([MarshalAs(UnmanagedType.IUnknown)] object pUnk, out object value);
+
+        [PreserveSig]
+        int SetCurrentValueData([MarshalAs(UnmanagedType.IUnknown)] object pUnk, object value);
+
+        [PreserveSig]
+        int Connect([MarshalAs(UnmanagedType.IUnknown)] object sink);
+
+        [PreserveSig]
+        int Disconnect();
     }
 
-    // The category of a property (category.h): the palette asks the property for it.
+    /// <summary>
+    /// The category of a property (category.h): the palette asks the property for it.
+    /// </summary>
     [ComImport, Guid("4D07FC10-F931-11ce-B001-00AA006884E5"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     public interface ICategorizeProperties
     {
-        [PreserveSig] int MapPropertyToCategory(int dispid, out int propcat);
-        [PreserveSig] int GetCategoryName(int propcat, int lcid, [MarshalAs(UnmanagedType.BStr)] out string name);
+        [PreserveSig]
+        int MapPropertyToCategory(int dispid, out int propcat);
+
+        [PreserveSig]
+        int GetCategoryName(int propcat, int lcid, [MarshalAs(UnmanagedType.BStr)] out string name);
     }
 
-    // The property manager of a class (dynprops.h).
+    /// <summary>
+    /// The property manager of a class (dynprops.h).
+    /// </summary>
     [ComImport, Guid("FABC1C70-1044-4aa0-BF8D-91FFF9052715"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     public interface IPropertyManager2
     {
         void AddProperty([MarshalAs(UnmanagedType.IUnknown)] object prop);
+
         void RemoveProperty([MarshalAs(UnmanagedType.IUnknown)] object prop);
+
         void GetDynamicProperty(int index, [MarshalAs(UnmanagedType.IUnknown)] out object prop);
+
         void GetDynamicPropertyByName([MarshalAs(UnmanagedType.BStr)] string name, [MarshalAs(UnmanagedType.IUnknown)] out object prop);
+
         void GetDynamicPropertyCountEx(out int count);
     }
 
@@ -87,59 +121,67 @@ namespace AggioCad.Properties
         public const int SOk = 0;
         public const int ENotImpl = unchecked((int)0x80004001);
 
-        const int IsA = 1;            // AcRxObject::isA
-        const int FirstOwn = 7;       // the first virtual method of a class derived from AcRxObject
+        private const int IsA = 1;            // AcRxObject::isA
+        private const int FirstOwn = 7;       // the first virtual method of a class derived from AcRxObject
 
-        // The property manager of the class named (AcDbCurve...), or an exception that says what
-        // was not found:
+        /// <summary>
+        /// The property manager of the class named (AcDbCurve...), or an exception that says what
+        /// was not found:
+        /// </summary>
         public static IPropertyManager2 Manager(string className)
         {
             RXClass cls = Class(className);
             RXClass factoryClass = Class("OPMPropertyExtensionFactory");
-            IntPtr factory = RXObject.GetClass(typeof(Database)).QueryX(factoryClass);
-            if (factory == IntPtr.Zero) throw new InvalidOperationException("no OPMPropertyExtensionFactory for AcDbDatabase");
+            nint factory = RXObject.GetClass(typeof(Database)).QueryX(factoryClass);
+            if (factory == nint.Zero) throw new InvalidOperationException("no OPMPropertyExtensionFactory for AcDbDatabase");
             Check(factory, "OPMPropertyExtensionFactory");
-            IntPtr ext;
+            nint ext;
             unsafe
             {
-                var create = (delegate* unmanaged<IntPtr, IntPtr, int, IntPtr>)Slot(factory, FirstOwn);
+                var create = (delegate* unmanaged<nint, nint, int, nint>)Slot(factory, FirstOwn);
                 ext = create(factory, cls.UnmanagedObject, 0);
             }
+
             Check(ext, "OPMPropertyExtension");
-            IntPtr pm;
+            nint pm;
             unsafe
             {
-                var get = (delegate* unmanaged<IntPtr, IntPtr>)Slot(ext, FirstOwn);
+                var get = (delegate* unmanaged<nint, nint>)Slot(ext, FirstOwn);
                 pm = get(ext);
             }
-            if (pm == IntPtr.Zero) throw new InvalidOperationException("no property manager for " + className);
+
+            if (pm == nint.Zero) throw new InvalidOperationException("no property manager for " + className);
+
             // The reference GetPropertyManager gives is kept: the manager lives as long as AutoCAD.
             if (Marshal.GetObjectForIUnknown(pm) is IPropertyManager2 man) return man;
             throw new InvalidOperationException("the property manager of " + className + " is not an IPropertyManager2");
         }
 
-        static RXClass Class(string name) =>
+        private static RXClass Class(string name) =>
             SystemObjects.ClassDictionary.At(name) as RXClass
             ?? throw new InvalidOperationException("class " + name + " not found");
 
-        static unsafe IntPtr Slot(IntPtr obj, int index)
+        private static unsafe nint Slot(nint obj, int index)
         {
-            if (obj == IntPtr.Zero) throw new InvalidOperationException("null object");
-            IntPtr* table = *(IntPtr**)obj;
+            if (obj == nint.Zero) throw new InvalidOperationException("null object");
+            nint* table = *(nint**)obj;
             return table[index];
         }
 
-        // obj is an object of the class named (or of a class derived from it), by its isA and
-        // the parents of its class:
-        static void Check(IntPtr obj, string expected)
+        /// <summary>
+        /// obj is an object of the class named (or of a class derived from it), by its isA and
+        /// the parents of its class:
+        /// </summary>
+        private static void Check(nint obj, string expected)
         {
-            IntPtr isA;
+            nint isA;
             unsafe
             {
-                var f = (delegate* unmanaged<IntPtr, IntPtr>)Slot(obj, IsA);
+                var f = (delegate* unmanaged<nint, nint>)Slot(obj, IsA);
                 isA = f(obj);
             }
-            if (isA == IntPtr.Zero) throw new InvalidOperationException("an object without class");
+
+            if (isA == nint.Zero) throw new InvalidOperationException("an object without class");
             var cls = (RXClass)DisposableWrapper.Create(typeof(RXClass), isA, false);
             for (RXClass c = cls; c != null; c = c.MyParent)
                 if (c.Name == expected) return;

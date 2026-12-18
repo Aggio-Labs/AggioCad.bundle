@@ -130,162 +130,252 @@ namespace AggioCad.Windows
 {
     public static class Win
     {
-        static DependencyProperty Prop(string name) =>
-            DependencyProperty.RegisterAttached(name, typeof(string), typeof(Win), new PropertyMetadata(null));
-
         public static readonly DependencyProperty DocsProperty = Prop("Docs");
-        public static string GetDocs(DependencyObject o) => (string)o.GetValue(DocsProperty);
-        public static void SetDocs(DependencyObject o, string v) => o.SetValue(DocsProperty, v);
 
         public static readonly DependencyProperty EnabledByProperty = Prop("EnabledBy");
-        public static string GetEnabledBy(DependencyObject o) => (string)o.GetValue(EnabledByProperty);
-        public static void SetEnabledBy(DependencyObject o, string v) => o.SetValue(EnabledByProperty, v);
 
         public static readonly DependencyProperty VisibleByProperty = Prop("VisibleBy");
-        public static string GetVisibleBy(DependencyObject o) => (string)o.GetValue(VisibleByProperty);
-        public static void SetVisibleBy(DependencyObject o, string v) => o.SetValue(VisibleByProperty, v);
 
         public static readonly DependencyProperty ExcludesProperty = Prop("Excludes");
-        public static string GetExcludes(DependencyObject o) => (string)o.GetValue(ExcludesProperty);
-        public static void SetExcludes(DependencyObject o, string v) => o.SetValue(ExcludesProperty, v);
 
         public static readonly DependencyProperty CloseProperty = Prop("Close");
+
         public static readonly DependencyProperty CloseByProperty = Prop("CloseBy");
-        public static string GetCloseBy(DependencyObject o) => (string)o.GetValue(CloseByProperty);
-        public static void SetCloseBy(DependencyObject o, string v) => o.SetValue(CloseByProperty, v);
         public static readonly DependencyProperty SuffixProperty = Prop("Suffix");
-        public static string GetSuffix(DependencyObject o) => (string)o.GetValue(SuffixProperty);
-        public static void SetSuffix(DependencyObject o, string v) => o.SetValue(SuffixProperty, v);
-        public static string GetFills(DependencyObject o) => (string)o.GetValue(FillsProperty);
-        public static void SetFills(DependencyObject o, string v) => o.SetValue(FillsProperty, v);
+
         public static readonly DependencyProperty FillsProperty = Prop("Fills");
-        public static string GetFilter(DependencyObject o) => (string)o.GetValue(FilterProperty);
-        public static void SetFilter(DependencyObject o, string v) => o.SetValue(FilterProperty, v);
+
         public static readonly DependencyProperty FilterProperty = Prop("Filter");
-        public static string GetCountOf(DependencyObject o) => (string)o.GetValue(CountOfProperty);
-        public static void SetCountOf(DependencyObject o, string v) => o.SetValue(CountOfProperty, v);
+
         public static readonly DependencyProperty CountOfProperty = Prop("CountOf");
-        public static string GetCountText(DependencyObject o) => (string)o.GetValue(CountTextProperty);
-        public static void SetCountText(DependencyObject o, string v) => o.SetValue(CountTextProperty, v);
+
         public static readonly DependencyProperty CountTextProperty = Prop("CountText");
-        public static string GetItemsBy(DependencyObject o) => (string)o.GetValue(ItemsByProperty);
-        public static void SetItemsBy(DependencyObject o, string v) => o.SetValue(ItemsByProperty, v);
+
         public static readonly DependencyProperty ItemsByProperty = Prop("ItemsBy");
-        public static string GetJump(DependencyObject o) => (string)o.GetValue(JumpProperty);
-        public static void SetJump(DependencyObject o, string v) => o.SetValue(JumpProperty, v);
+
         public static readonly DependencyProperty JumpProperty = Prop("Jump");
-        public static string GetClose(DependencyObject o) => (string)o.GetValue(CloseProperty);
-        public static void SetClose(DependencyObject o, string v) => o.SetValue(CloseProperty, v);
 
         public static readonly DependencyProperty GrowProperty = Prop("Grow");
-        public static string GetGrow(DependencyObject o) => (string)o.GetValue(GrowProperty);
-        public static void SetGrow(DependencyObject o, string v) => o.SetValue(GrowProperty, v);
 
         public static readonly DependencyProperty OpenProperty = Prop("Open");
-        public static string GetOpen(DependencyObject o) => (string)o.GetValue(OpenProperty);
-        public static void SetOpen(DependencyObject o, string v) => o.SetValue(OpenProperty, v);
 
         public static readonly DependencyProperty PickColorProperty = Prop("PickColor");
-        public static string GetPickColor(DependencyObject o) => (string)o.GetValue(PickColorProperty);
-        public static void SetPickColor(DependencyObject o, string v) => o.SetValue(PickColorProperty, v);
 
         public static readonly DependencyProperty SelectsProperty = Prop("Selects");
-        public static string GetSelects(DependencyObject o) => (string)o.GetValue(SelectsProperty);
-        public static void SetSelects(DependencyObject o, string v) => o.SetValue(SelectsProperty, v);
 
         public static readonly DependencyProperty SetAllProperty = Prop("SetAll");
-        public static string GetSetAll(DependencyObject o) => (string)o.GetValue(SetAllProperty);
-        public static void SetSetAll(DependencyObject o, string v) => o.SetValue(SetAllProperty, v);
 
         public static readonly DependencyProperty CheckProperty = Prop("Check");
-        public static string GetCheck(DependencyObject o) => (string)o.GetValue(CheckProperty);
-        public static void SetCheck(DependencyObject o, string v) => o.SetValue(CheckProperty, v);
 
         public static readonly DependencyProperty CheckMessageProperty = Prop("CheckMessage");
-        public static string GetCheckMessage(DependencyObject o) => (string)o.GetValue(CheckMessageProperty);
-        public static void SetCheckMessage(DependencyObject o, string v) => o.SetValue(CheckMessageProperty, v);
 
         public static readonly DependencyProperty RowsProperty = Prop("Rows");
-        public static string GetRows(DependencyObject o) => (string)o.GetValue(RowsProperty);
-        public static void SetRows(DependencyObject o, string v) => o.SetValue(RowsProperty, v);
 
         public static readonly DependencyProperty RowsInProperty = Prop("RowsIn");
-        public static string GetRowsIn(DependencyObject o) => (string)o.GetValue(RowsInProperty);
-        public static void SetRowsIn(DependencyObject o, string v) => o.SetValue(RowsInProperty, v);
 
         public static readonly DependencyProperty ColumnProperty = Prop("Column");
-        public static string GetColumn(DependencyObject o) => (string)o.GetValue(ColumnProperty);
-        public static void SetColumn(DependencyObject o, string v) => o.SetValue(ColumnProperty, v);
 
         public static readonly DependencyProperty UniqueProperty = Prop("Unique");
-        public static string GetUnique(DependencyObject o) => (string)o.GetValue(UniqueProperty);
-        public static void SetUnique(DependencyObject o, string v) => o.SetValue(UniqueProperty, v);
 
         public static readonly DependencyProperty ToggleProperty = Prop("Toggle");
-        public static string GetToggle(DependencyObject o) => (string)o.GetValue(ToggleProperty);
-        public static void SetToggle(DependencyObject o, string v) => o.SetValue(ToggleProperty, v);
 
         public static readonly DependencyProperty ExclusiveProperty = Prop("Exclusive");
-        public static string GetExclusive(DependencyObject o) => (string)o.GetValue(ExclusiveProperty);
-        public static void SetExclusive(DependencyObject o, string v) => o.SetValue(ExclusiveProperty, v);
 
         public static readonly DependencyProperty FollowsProperty = Prop("Follows");
-        public static string GetFollows(DependencyObject o) => (string)o.GetValue(FollowsProperty);
-        public static void SetFollows(DependencyObject o, string v) => o.SetValue(FollowsProperty, v);
 
         public static readonly DependencyProperty ListByProperty = Prop("ListBy");
-        public static string GetListBy(DependencyObject o) => (string)o.GetValue(ListByProperty);
-        public static void SetListBy(DependencyObject o, string v) => o.SetValue(ListByProperty, v);
 
         public static readonly DependencyProperty DoProperty = Prop("Do");
-        public static string GetDo(DependencyObject o) => (string)o.GetValue(DoProperty);
-        public static void SetDo(DependencyObject o, string v) => o.SetValue(DoProperty, v);
 
         public static readonly DependencyProperty ColumnsProperty = Prop("Columns");
-        public static string GetColumns(DependencyObject o) => (string)o.GetValue(ColumnsProperty);
-        public static void SetColumns(DependencyObject o, string v) => o.SetValue(ColumnsProperty, v);
 
         public static readonly DependencyProperty SummaryProperty = Prop("Summary");
-        public static string GetSummary(DependencyObject o) => (string)o.GetValue(SummaryProperty);
-        public static void SetSummary(DependencyObject o, string v) => o.SetValue(SummaryProperty, v);
 
         public static readonly DependencyProperty PageProperty = Prop("Page");
-        public static string GetPage(DependencyObject o) => (string)o.GetValue(PageProperty);
-        public static void SetPage(DependencyObject o, string v) => o.SetValue(PageProperty, v);
 
         public static readonly DependencyProperty SearchProperty = Prop("Search");
-        public static string GetSearch(DependencyObject o) => (string)o.GetValue(SearchProperty);
-        public static void SetSearch(DependencyObject o, string v) => o.SetValue(SearchProperty, v);
 
         public static readonly DependencyProperty PageTitleProperty = Prop("PageTitle");
-        public static string GetPageTitle(DependencyObject o) => (string)o.GetValue(PageTitleProperty);
-        public static void SetPageTitle(DependencyObject o, string v) => o.SetValue(PageTitleProperty, v);
 
         public static readonly DependencyProperty ShortcutProperty = Prop("Shortcut");
-        public static string GetShortcut(DependencyObject o) => (string)o.GetValue(ShortcutProperty);
-        public static void SetShortcut(DependencyObject o, string v) => o.SetValue(ShortcutProperty, v);
 
         public static readonly DependencyProperty SummaryEmptyProperty = Prop("SummaryEmpty");
+
+        public static string GetPage(DependencyObject o) => (string)o.GetValue(PageProperty);
+
+        public static void SetPage(DependencyObject o, string v) => o.SetValue(PageProperty, v);
+
+        public static string GetSearch(DependencyObject o) => (string)o.GetValue(SearchProperty);
+
+        public static void SetSearch(DependencyObject o, string v) => o.SetValue(SearchProperty, v);
+
+        public static string GetPageTitle(DependencyObject o) => (string)o.GetValue(PageTitleProperty);
+
+        public static void SetPageTitle(DependencyObject o, string v) => o.SetValue(PageTitleProperty, v);
+
+        public static string GetShortcut(DependencyObject o) => (string)o.GetValue(ShortcutProperty);
+
+        public static void SetShortcut(DependencyObject o, string v) => o.SetValue(ShortcutProperty, v);
+
+        public static string GetDocs(DependencyObject o) => (string)o.GetValue(DocsProperty);
+
+        public static void SetDocs(DependencyObject o, string v) => o.SetValue(DocsProperty, v);
+
+        public static string GetEnabledBy(DependencyObject o) => (string)o.GetValue(EnabledByProperty);
+
+        public static void SetEnabledBy(DependencyObject o, string v) => o.SetValue(EnabledByProperty, v);
+
+        public static string GetVisibleBy(DependencyObject o) => (string)o.GetValue(VisibleByProperty);
+
+        public static void SetVisibleBy(DependencyObject o, string v) => o.SetValue(VisibleByProperty, v);
+
+        public static string GetExcludes(DependencyObject o) => (string)o.GetValue(ExcludesProperty);
+
+        public static void SetExcludes(DependencyObject o, string v) => o.SetValue(ExcludesProperty, v);
+
+        public static string GetCloseBy(DependencyObject o) => (string)o.GetValue(CloseByProperty);
+
+        public static void SetCloseBy(DependencyObject o, string v) => o.SetValue(CloseByProperty, v);
+
+        public static string GetSuffix(DependencyObject o) => (string)o.GetValue(SuffixProperty);
+
+        public static void SetSuffix(DependencyObject o, string v) => o.SetValue(SuffixProperty, v);
+
+        public static string GetFills(DependencyObject o) => (string)o.GetValue(FillsProperty);
+
+        public static void SetFills(DependencyObject o, string v) => o.SetValue(FillsProperty, v);
+
+        public static string GetFilter(DependencyObject o) => (string)o.GetValue(FilterProperty);
+
+        public static void SetFilter(DependencyObject o, string v) => o.SetValue(FilterProperty, v);
+
+        public static string GetCountOf(DependencyObject o) => (string)o.GetValue(CountOfProperty);
+
+        public static void SetCountOf(DependencyObject o, string v) => o.SetValue(CountOfProperty, v);
+
+        public static string GetCountText(DependencyObject o) => (string)o.GetValue(CountTextProperty);
+
+        public static void SetCountText(DependencyObject o, string v) => o.SetValue(CountTextProperty, v);
+
+        public static string GetItemsBy(DependencyObject o) => (string)o.GetValue(ItemsByProperty);
+
+        public static void SetItemsBy(DependencyObject o, string v) => o.SetValue(ItemsByProperty, v);
+
+        public static string GetJump(DependencyObject o) => (string)o.GetValue(JumpProperty);
+
+        public static void SetJump(DependencyObject o, string v) => o.SetValue(JumpProperty, v);
+
+        public static string GetClose(DependencyObject o) => (string)o.GetValue(CloseProperty);
+
+        public static void SetClose(DependencyObject o, string v) => o.SetValue(CloseProperty, v);
+
+        public static string GetGrow(DependencyObject o) => (string)o.GetValue(GrowProperty);
+
+        public static void SetGrow(DependencyObject o, string v) => o.SetValue(GrowProperty, v);
+
+        public static string GetOpen(DependencyObject o) => (string)o.GetValue(OpenProperty);
+
+        public static void SetOpen(DependencyObject o, string v) => o.SetValue(OpenProperty, v);
+
+        public static string GetPickColor(DependencyObject o) => (string)o.GetValue(PickColorProperty);
+
+        public static void SetPickColor(DependencyObject o, string v) => o.SetValue(PickColorProperty, v);
+
+        public static string GetSelects(DependencyObject o) => (string)o.GetValue(SelectsProperty);
+
+        public static void SetSelects(DependencyObject o, string v) => o.SetValue(SelectsProperty, v);
+
+        public static string GetSetAll(DependencyObject o) => (string)o.GetValue(SetAllProperty);
+
+        public static void SetSetAll(DependencyObject o, string v) => o.SetValue(SetAllProperty, v);
+
+        public static string GetCheck(DependencyObject o) => (string)o.GetValue(CheckProperty);
+
+        public static void SetCheck(DependencyObject o, string v) => o.SetValue(CheckProperty, v);
+
+        public static string GetCheckMessage(DependencyObject o) => (string)o.GetValue(CheckMessageProperty);
+
+        public static void SetCheckMessage(DependencyObject o, string v) => o.SetValue(CheckMessageProperty, v);
+
+        public static string GetRows(DependencyObject o) => (string)o.GetValue(RowsProperty);
+
+        public static void SetRows(DependencyObject o, string v) => o.SetValue(RowsProperty, v);
+
+        public static string GetRowsIn(DependencyObject o) => (string)o.GetValue(RowsInProperty);
+
+        public static void SetRowsIn(DependencyObject o, string v) => o.SetValue(RowsInProperty, v);
+
+        public static string GetColumn(DependencyObject o) => (string)o.GetValue(ColumnProperty);
+
+        public static void SetColumn(DependencyObject o, string v) => o.SetValue(ColumnProperty, v);
+
+        public static string GetUnique(DependencyObject o) => (string)o.GetValue(UniqueProperty);
+
+        public static void SetUnique(DependencyObject o, string v) => o.SetValue(UniqueProperty, v);
+
+        public static string GetToggle(DependencyObject o) => (string)o.GetValue(ToggleProperty);
+
+        public static void SetToggle(DependencyObject o, string v) => o.SetValue(ToggleProperty, v);
+
+        public static string GetExclusive(DependencyObject o) => (string)o.GetValue(ExclusiveProperty);
+
+        public static void SetExclusive(DependencyObject o, string v) => o.SetValue(ExclusiveProperty, v);
+
+        public static string GetFollows(DependencyObject o) => (string)o.GetValue(FollowsProperty);
+
+        public static void SetFollows(DependencyObject o, string v) => o.SetValue(FollowsProperty, v);
+
+        public static string GetListBy(DependencyObject o) => (string)o.GetValue(ListByProperty);
+
+        public static void SetListBy(DependencyObject o, string v) => o.SetValue(ListByProperty, v);
+
+        public static string GetDo(DependencyObject o) => (string)o.GetValue(DoProperty);
+
+        public static void SetDo(DependencyObject o, string v) => o.SetValue(DoProperty, v);
+
+        public static string GetColumns(DependencyObject o) => (string)o.GetValue(ColumnsProperty);
+
+        public static void SetColumns(DependencyObject o, string v) => o.SetValue(ColumnsProperty, v);
+
+        public static string GetSummary(DependencyObject o) => (string)o.GetValue(SummaryProperty);
+
+        public static void SetSummary(DependencyObject o, string v) => o.SetValue(SummaryProperty, v);
+
         public static string GetSummaryEmpty(DependencyObject o) => (string)o.GetValue(SummaryEmptyProperty);
+
         public static void SetSummaryEmpty(DependencyObject o, string v) => o.SetValue(SummaryEmptyProperty, v);
+
+        private static DependencyProperty Prop(string name) =>
+            DependencyProperty.RegisterAttached(name, typeof(string), typeof(Win), new PropertyMetadata(null));
     }
 
-    // "1" as true, anything else as false, for a checkbox bound to a column of a row (see
-    // Win.Toggle): {Binding V[46], Converter={x:Static agl:On.Converter}}:
+    /// <summary>
+    /// "1" as true, anything else as false, for a checkbox bound to a column of a row (see
+    /// Win.Toggle): {Binding V[46], Converter={x:Static agl:On.Converter}}:
+    /// </summary>
     public sealed class On : System.Windows.Data.IValueConverter
     {
         public static readonly On Converter = new On();
+
         public object Convert(object value, System.Type t, object p, System.Globalization.CultureInfo c) => (value as string) == "1";
+
         public object ConvertBack(object value, System.Type t, object p, System.Globalization.CultureInfo c) => value is bool b && b ? "1" : "0";
     }
 
-    // The color of an AutoCAD Color Index ("1" to "255", as a layer key keeps it), for the
-    // Background of a swatch: {Binding Text, ElementName=col, Converter={x:Static
-    // agl:Aci.Converter}}; transparent for anything else. 7 is white, as on a dark
-    // background:
+    /// <summary>
+    /// The color of an AutoCAD Color Index ("1" to "255", as a layer key keeps it), for the
+    /// Background of a swatch: {Binding Text, ElementName=col, Converter={x:Static
+    /// agl:Aci.Converter}}; transparent for anything else. 7 is white, as on a dark
+    /// background:
+    /// </summary>
     public sealed class Aci : System.Windows.Data.IValueConverter
     {
         public static readonly Aci Converter = new Aci();
+
+        private static readonly int[] Low = { 0, 0xFF0000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF, 0xFFFFFF, 0x808080, 0xC0C0C0 };
+        private static readonly int[] Grays = { 0x333333, 0x505050, 0x696969, 0x828282, 0xBEBEBE, 0xFFFFFF };
+        private static readonly double[] Values = { 1.0, 0.8, 0.6, 0.5, 0.3 };
+
         public object Convert(object value, System.Type t, object p, System.Globalization.CultureInfo c)
         {
             var s = (value as string ?? "").Trim();
@@ -296,35 +386,50 @@ namespace AggioCad.Windows
                 // a true color, r,g,b:
                 var rgb = new byte[3];
                 for (int i = 0; i < 3; i++)
+                {
                     if (!byte.TryParse(f[i].Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out rgb[i]))
                         return System.Windows.Media.Brushes.Transparent;
+                }
+
                 col = System.Windows.Media.Color.FromRgb(rgb[0], rgb[1], rgb[2]);
             }
             else if (!int.TryParse(s, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int n)
-                || n < 1 || n > 255) return System.Windows.Media.Brushes.Transparent;
-            else col = Rgb(n);
+                || n < 1 || n > 255)
+            {
+                return System.Windows.Media.Brushes.Transparent;
+            }
+            else
+            {
+                col = Rgb(n);
+            }
+
             var b = new System.Windows.Media.SolidColorBrush(col);
             b.Freeze();
             return b;
         }
+
         public object ConvertBack(object value, System.Type t, object p, System.Globalization.CultureInfo c) => Binding.DoNothing;
 
-        static readonly int[] Low = { 0, 0xFF0000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF, 0xFFFFFF, 0x808080, 0xC0C0C0 };
-        static readonly int[] Grays = { 0x333333, 0x505050, 0x696969, 0x828282, 0xBEBEBE, 0xFFFFFF };
-        static readonly double[] Values = { 1.0, 0.8, 0.6, 0.5, 0.3 };
-
-        // The ACI table: 1 to 9 named, 10 to 249 a hue every 15 degrees (n / 10 - 1) at five
-        // values, full or half saturation (n mod 10), 250 to 255 grays:
+        /// <summary>
+        /// The ACI table: 1 to 9 named, 10 to 249 a hue every 15 degrees (n / 10 - 1) at five
+        /// values, full or half saturation (n mod 10), 250 to 255 grays:
+        /// </summary>
         internal static System.Windows.Media.Color Rgb(int n)
         {
             int rgb;
-            if (n < 10) rgb = Low[n];
-            else if (n >= 250) rgb = Grays[n - 250];
+            if (n < 10)
+            {
+                rgb = Low[n];
+            }
+            else if (n >= 250)
+            {
+                rgb = Grays[n - 250];
+            }
             else
             {
-                double h = (n / 10 - 1) * 15.0, v = Values[(n % 10) / 2] * 255, s = n % 2 == 0 ? 1.0 : 0.5;
-                double f = h / 60 - System.Math.Floor(h / 60);
-                double pp = v * (1 - s), q = v * (1 - s * f), tt = v * (1 - s * (1 - f));
+                double h = ((n / 10) - 1) * 15.0, v = Values[(n % 10) / 2] * 255, s = n % 2 == 0 ? 1.0 : 0.5;
+                double f = (h / 60) - System.Math.Floor(h / 60);
+                double pp = v * (1 - s), q = v * (1 - (s * f)), tt = v * (1 - (s * (1 - f)));
                 double r, g, b;
                 switch ((int)(h / 60) % 6)
                 {
@@ -335,20 +440,35 @@ namespace AggioCad.Windows
                     case 4: r = tt; g = pp; b = v; break;
                     default: r = v; g = pp; b = q; break;
                 }
+
                 rgb = ((int)r << 16) | ((int)g << 8) | (int)b;
             }
+
             return System.Windows.Media.Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
         }
     }
 
-    // The column n (ConverterParameter, from 0) of an item divided by tabs ("CC\tChange
-    // Color"), "" when it has none: {Binding Converter={x:Static agl:Cell.Converter},
-    // ConverterParameter=1}. As its target needs it: a Visibility (Collapsed while it is
-    // empty), the picture of an Image (the file or the address it names, nothing when it
-    // cannot be read), the Uri of a Hyperlink (null while it is empty):
+    /// <summary>
+    /// The column n (ConverterParameter, from 0) of an item divided by tabs ("CC\tChange
+    /// Color"), "" when it has none: {Binding Converter={x:Static agl:Cell.Converter},
+    /// ConverterParameter=1}. As its target needs it: a Visibility (Collapsed while it is
+    /// empty), the picture of an Image (the file or the address it names, nothing when it
+    /// cannot be read), the Uri of a Hyperlink (null while it is empty):
+    /// </summary>
     public sealed class Cell : System.Windows.Data.IValueConverter
     {
         public static readonly Cell Converter = new Cell();
+
+        /// <summary>
+        /// The picture of a file or an address (loaded as the window shows) at its true size:
+        /// its pixels at its dpi (the pictures of the docs are drawn at 192 dpi, twice their
+        /// size), never enlarged; the Image makes it smaller to fit (MaxWidth, MaxHeight,
+        /// StretchDirection DownOnly of Dyl.NotePicture). A file wider than MaxPixels is read
+        /// at that width, its dpi lowered as much, so it keeps its true size. Null when it
+        /// cannot be read:
+        /// </summary>
+        private const int MaxPixels = 1400;
+
         public object Convert(object value, System.Type t, object p, System.Globalization.CultureInfo c)
         {
             var f = (value as string ?? "").Split('\t');
@@ -360,14 +480,9 @@ namespace AggioCad.Windows
             return s;
         }
 
-        // The picture of a file or an address (loaded as the window shows) at its true size:
-        // its pixels at its dpi (the pictures of the docs are drawn at 192 dpi, twice their
-        // size), never enlarged; the Image makes it smaller to fit (MaxWidth, MaxHeight,
-        // StretchDirection DownOnly of Dyl.NotePicture). A file wider than MaxPixels is read
-        // at that width, its dpi lowered as much, so it keeps its true size. Null when it
-        // cannot be read:
-        const int MaxPixels = 1400;
-        static System.Windows.Media.ImageSource Picture(string s)
+        public object ConvertBack(object value, System.Type t, object p, System.Globalization.CultureInfo c) => Binding.DoNothing;
+
+        private static System.Windows.Media.ImageSource Picture(string s)
         {
             if (!System.Uri.TryCreate(s.Trim(), System.UriKind.Absolute, out var u)) return null;
             try
@@ -386,6 +501,7 @@ namespace AggioCad.Windows
                         if (f.PixelWidth > MaxPixels) dec = MaxPixels;
                     }
                 }
+
                 var b = new System.Windows.Media.Imaging.BitmapImage();
                 b.BeginInit();
                 b.UriSource = u;
@@ -394,9 +510,10 @@ namespace AggioCad.Windows
                 if (dec > 0) b.DecodePixelWidth = dec;
                 b.EndInit();
                 if (dec == 0) return b;
+
                 // Read smaller: the same pixels at the dpi that keeps its true width:
                 double dpi = b.PixelWidth * 96.0 / dip;
-                int stride = (b.PixelWidth * b.Format.BitsPerPixel + 7) / 8;
+                int stride = ((b.PixelWidth * b.Format.BitsPerPixel) + 7) / 8;
                 var px = new byte[stride * b.PixelHeight];
                 b.CopyPixels(px, stride, 0);
                 var r = System.Windows.Media.Imaging.BitmapSource.Create(b.PixelWidth, b.PixelHeight, dpi, dpi, b.Format, b.Palette, px, stride);
@@ -405,6 +522,5 @@ namespace AggioCad.Windows
             }
             catch { return null; }
         }
-        public object ConvertBack(object value, System.Type t, object p, System.Globalization.CultureInfo c) => Binding.DoNothing;
     }
 }

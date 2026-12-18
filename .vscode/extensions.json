@@ -1,5 +1,11 @@
 {
-    "recommendations": [
-        "autodesk.autolispext"
-    ]
+  "recommendations": [
+    "autodesk.autolispext",
+    "EditorConfig.EditorConfig",
+    "DavidAnson.vscode-markdownlint",
+    "charliermarsh.ruff",
+    "ms-dotnettools.csharp",
+    "stylelint.vscode-stylelint",
+    "ms-vscode.powershell"
+  ]
 }

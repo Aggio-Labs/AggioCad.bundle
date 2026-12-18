@@ -50,20 +50,20 @@
 </table>
 </div>
 <h2>Program Description</h2>
-<p>This program enables the user to clear the area of a hatch pattern surrounding selected single-line text (DText) and 
+<p>This program enables the user to clear the area of a hatch pattern surrounding selected single-line text (DText) and
                 multiline text (MText) objects, or Text, MText and single-line &amp; multiline attributes contained within selected primary &amp;
                 nested block references.</p>
-<p>Upon issuing the command syntax <span class="fixw">sht</span> (Show Hatch Text) at the AutoCAD command-line, the user is 
+<p>Upon issuing the command syntax <span class="fixw">sht</span> (Show Hatch Text) at the AutoCAD command-line, the user is
                 first prompted to make a selection of Text, MText and/or block references for which to clear the surrounding hatch pattern,
                 and then to select the obscuring hatch to be modified.</p>
-<p>Following valid selections, the program will proceed to generate new hatch boundaries surrounding every selected 
+<p>Following valid selections, the program will proceed to generate new hatch boundaries surrounding every selected
                 Text and MText object, and furthermore for every Text, MText or attribute object found within each selected block reference,
                 and recursively any of these annotation objects encountered within any nested block references (nested to any depth).</p>
 <p>In order to generate the appropriate hatch boundary for nested Text, MText or attributes, the program will recreate the nested
                 object as a temporary primary object, before adding the new hatch boundary and finally deleting the temporary object.
                 As a consequence of this method, the hatch must become disassociative when nested objects are processed by the program.</p>
 <p>Finally, the program is compatible for use with Text, MText and single-line &amp; multiline attributes as primary objects in the
-                drawing, or found within standard or dynamic primary &amp; nested block references; furthermore, these objects may be defined 
+                drawing, or found within standard or dynamic primary &amp; nested block references; furthermore, these objects may be defined
                 in any UCS construction plane.</p>
 <div class="cent">
 <h2>Program Demonstration</h2>

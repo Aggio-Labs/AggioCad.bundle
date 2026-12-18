@@ -36,7 +36,7 @@
 <div class="spacedbullets">
 <ul>
 <li><span class="fixw">c:Dyl-LayerList</span> asks the point and <em>Select/All</em>. <em>All</em> walks the layer table with <span class="fixw">tblnext</span>; <em>Select</em> takes the layer (code 8) of each object of <span class="fixw">(ssnamex (ssget))</span>, each once.</li>
-<li><span class="fixw">(lnd-list pt layer)</span> makes the row with <span class="fixw">entmake</span>: a <span class="fixw">LINE</span> from <span class="fixw">pt</span> to 200 units right, a <span class="fixw">TEXT</span> of height 2.25 one unit above, and a second <span class="fixw">TEXT</span> 75 units right for the description (read with <span class="fixw">getpropertyvalue</span>), all on the layer. It returns the point 7.5 units below, for the next row.</li>
+<li><span class="fixw">(Dyl:LayerListRow pt layer)</span> makes the row with <span class="fixw">entmake</span>: a <span class="fixw">LINE</span> from <span class="fixw">pt</span> to 200 units right, a <span class="fixw">TEXT</span> of height 2.25 one unit above, and a second <span class="fixw">TEXT</span> 75 units right for the description (read with <span class="fixw">getpropertyvalue</span>), all on the layer. It returns the point 7.5 units below, for the next row.</li>
 </ul>
 </div>
 <h2>Known Limitations</h2>

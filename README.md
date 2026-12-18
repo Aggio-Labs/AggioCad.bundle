@@ -140,8 +140,12 @@ AggioCad.bundle
 ├─ User                 Your edited copies of the data files (not in git)
 ├─ LICENSE              The licence of AggioCad (GPL v3)
 ├─ Installer            The setup and the sources of all that is built (below)
-├─ .github              The workflows: release, docs website, builds and tests
-├─ .vscode              VS Code settings and subfunction snippets
+├─ .github              The workflows (release, docs website, builds and
+│                       tests) and the settings of the linters (linters\)
+├─ .vscode              VS Code settings, extensions and subfunction snippets
+├─ .editorconfig        The settings of every editor (copy of Aggio-Labs/.github,
+│                       then the exceptions of AggioCad)
+├─ .gitattributes       The line ends kept by git (the same)
 └─ .markdownlint.jsonc  The settings of markdownlint (copy of Aggio-Labs/.github)
 ```
 
@@ -189,7 +193,9 @@ short aliases, shared subfunctions in `Remote`, and a docs page per program.
 Then run `Agl-SuiteUpdate` to index it, and turn its commands on in `Agl-Suite`.
 
 Open the folder in VS Code with `Agl-VSCode` (it offers to install VS Code when
-missing). The workspace recommends the AutoLISP extension and adds two snippet
+missing). The workspace recommends the extensions of the conventions (AutoLISP,
+EditorConfig, markdownlint, Ruff, C#, Stylelint, PowerShell), sets the formatter
+of AutoLISP and points the linters to `.github\linters`, and adds two snippet
 files for the Lee Mac subfunctions: `LM-LocalSub` inserts one as local code,
 `LM-RemoteSub` as a call to its `Remote>>` copy. `.vscode\lmsnippets.py`
 regenerates them from `LM-Sub.lsp`.

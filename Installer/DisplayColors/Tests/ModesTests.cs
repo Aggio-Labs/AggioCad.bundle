@@ -9,16 +9,7 @@ using Xunit;
 
 public class ModesTests
 {
-    static string Shipped()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "Contents", "Resources")))
-            dir = dir.Parent;
-        Assert.NotNull(dir);
-        return Path.Combine(dir.FullName, "Contents", "Resources", "Res", "DisplayColors.csv");
-    }
-
-    const string Sample = "﻿Mode;Code;Color\r\nDesignator;A;7\r\nDesignator;AD;1\r\nDesignator;S;#FF8000\r\n"
+    private const string Sample = "﻿Mode;Code;Color\r\nDesignator;A;7\r\nDesignator;AD;1\r\nDesignator;S;#FF8000\r\n"
         + "Designator;*;\r\nMajorGroup;Wall;3\r\nMajorGroup;*;8\r\nPhase;E;8\r\nPhase;D;1\r\nPhase;-;5\r\n"
         + "Phase;e;2\r\nNone;X;4\r\n";
 
@@ -88,7 +79,7 @@ public class ModesTests
     [Theory]
     [InlineData("designator", Mode.Designator)]
     [InlineData("PlotStyle", Mode.PlotStyle)]
-    [InlineData("BlackWhite", Mode.PlotStyle)]                // the former name
+    [InlineData("BlackWhite", Mode.PlotStyle)] // the former name
     [InlineData("", Mode.ByLayer)]
     [InlineData(null, Mode.ByLayer)]
     [InlineData("Phases", Mode.ByLayer)]
@@ -108,8 +99,10 @@ public class ModesTests
             Assert.True(t.Of(m).ContainsKey(Modes.Other), m + " has its row *");
     }
 
-    // A true colour as the Display colors window writes it, in a file of commas (Agl:CsvWrite
-    // quotes the cell):
+    /// <summary>
+    /// A true colour as the Display colors window writes it, in a file of commas (Agl:CsvWrite
+    /// quotes the cell):
+    /// </summary>
     [Fact]
     public void ReadsATrueColourQuoted()
     {
@@ -131,18 +124,20 @@ public class ModesTests
     // Plot style: the pen, else the object's colour (colour 7 plots black), grey, screened;
     // black shown in colour 7.
     [Theory]
-    [InlineData(0x000000, 0xFF0000, false, false, 100, "7")]          // a black pen
-    [InlineData(null, 0xFF0000, false, false, 100, "255,0,0")]        // the object's colour
-    [InlineData(null, 0xFFFFFF, true, false, 100, "7")]               // colour 7 plots black
+    [InlineData(0x000000, 0xFF0000, false, false, 100, "7")] // a black pen
+    [InlineData(null, 0xFF0000, false, false, 100, "255,0,0")] // the object's colour
+    [InlineData(null, 0xFFFFFF, true, false, 100, "7")] // colour 7 plots black
     [InlineData(0x000000, 0xFF0000, false, false, 50, "128,128,128")] // screened black stays grey
     [InlineData(0x000000, 0xFF0000, false, false, 25, "192,192,192")]
     [InlineData(0x000000, 0xFF0000, false, false, 0, "255,255,255")]
-    [InlineData(null, 0xFF0000, false, true, 100, "76,76,76")]        // grayscale
+    [InlineData(null, 0xFF0000, false, true, 100, "76,76,76")] // grayscale
     [InlineData(0x545454, 0, false, false, 100, "84,84,84")]
     public void ShowsTheColourPlotted(int? pen, int rgb, bool aci7, bool gray, int screen, string expected) =>
         Assert.Equal(expected, Modes.Plotted(pen, rgb, aci7, gray, screen).ToString());
 
-    // The colours of a plot style table: color -1 or 0xC3FFFFFF the object's, else mode_color.
+    /// <summary>
+    /// The colours of a plot style table: color -1 or 0xC3FFFFFF the object's, else mode_color.
+    /// </summary>
     [Fact]
     public void ReadsThePensOfATable()
     {
@@ -158,7 +153,9 @@ public class ModesTests
         Assert.Equal("128,128,128", Modes.Plotted(t.OfColor(8).Rgb, 0xFFFF00, false, t.OfColor(8).Grayscale, t.OfColor(8).Screen).ToString());
     }
 
-    // The colours shipped: Agl Standard.ctb plots colour 8 and 9 screened (grey), 1 black.
+    /// <summary>
+    /// The colours shipped: Agl Standard.ctb plots colour 8 and 9 screened (grey), 1 black.
+    /// </summary>
     [Fact]
     public void ReadsTheStandardPlotStyle()
     {
@@ -171,9 +168,11 @@ public class ModesTests
         Assert.InRange(grey.R, 64, 224);
     }
 
-    // Layer 0 and the layers that do not plot (DynalispDisplayColorsLayer0, ...NoPlot and their
-    // ...Color): "1" their own colour, as Keep non-plotting layers wrote it; else the colour
-    // chosen; else the colour of the mode.
+    /// <summary>
+    /// Layer 0 and the layers that do not plot (DynalispDisplayColorsLayer0, ...NoPlot and their
+    /// ...Color): "1" their own colour, as Keep non-plotting layers wrote it; else the colour
+    /// chosen; else the colour of the mode.
+    /// </summary>
     [Fact]
     public void ReadsTheRulesOfLayer0AndNonPlottingLayers()
     {
@@ -197,4 +196,13 @@ public class ModesTests
     [InlineData("0", false)]
     [InlineData("A-Defpoints", false)]
     public void KnowsDefpointsNeverPlots(string layer, bool never) => Assert.Equal(never, Modes.NeverPlots(layer));
+
+    private static string Shipped()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "Contents", "Resources")))
+            dir = dir.Parent;
+        Assert.NotNull(dir);
+        return Path.Combine(dir.FullName, "Contents", "Resources", "Res", "DisplayColors.csv");
+    }
 }

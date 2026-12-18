@@ -56,40 +56,33 @@ namespace AggioCad.Windows
 {
     internal sealed class PagesView
     {
-        sealed class Section
-        {
-            public GroupBox Box;
-            public string Page;
-            public TextBlock Crumb;
-            public List<FrameworkElement> Heads = new List<FrameworkElement>();
-            // its rows, each with the descriptions that follow it:
-            public List<List<FrameworkElement>> Rows = new List<List<FrameworkElement>>();
-        }
+        /// <summary>
+        /// The main page: every section, one page under the other.
+        /// </summary>
+        private const string All = "*";
 
-        readonly View _view;
-        readonly List<RadioButton> _items;
-        readonly List<Section> _sections = new List<Section>();
-        // the name of each page above its first section, shown on the main page:
-        readonly Dictionary<string, TextBlock> _heads = new Dictionary<string, TextBlock>(StringComparer.Ordinal);
-        readonly TextBox _search;
-        readonly List<TextBlock> _titles;
-        readonly Dictionary<RadioButton, (TextBlock Label, Border Badge, TextBlock Count)> _parts =
+        private readonly View _view;
+
+        private readonly List<RadioButton> _items;
+        private readonly List<Section> _sections = new List<Section>();
+        /// <summary>
+        /// the name of each page above its first section, shown on the main page:
+        /// </summary>
+        private readonly Dictionary<string, TextBlock> _heads = new Dictionary<string, TextBlock>(StringComparer.Ordinal);
+
+        private readonly TextBox _search;
+        private readonly List<TextBlock> _titles;
+        private readonly Dictionary<RadioButton, (TextBlock Label, Border Badge, TextBlock Count)> _parts =
             new Dictionary<RadioButton, (TextBlock, Border, TextBlock)>();
-        // the texts marked by a search, with what they were:
-        readonly Dictionary<FrameworkElement, object> _marked = new Dictionary<FrameworkElement, object>();
-        string _page;
-        string[] _words = new string[0];
-        bool _busy;
+        /// <summary>
+        /// the texts marked by a search, with what they were:
+        /// </summary>
+        private readonly Dictionary<FrameworkElement, object> _marked = new Dictionary<FrameworkElement, object>();
 
-        // A window of pages: one RadioButton at least with a Win.Page.
-        internal static PagesView Of(View view, IEnumerable<FrameworkElement> all)
-        {
-            var list = all.ToList();
-            var items = list.OfType<RadioButton>().Where(r => Win.GetPage(r) != null).ToList();
-            return items.Count == 0 ? null : new PagesView(view, items, list);
-        }
-
-        PagesView(View view, List<RadioButton> items, List<FrameworkElement> all)
+        private string _page;
+        private string[] _words = new string[0];
+        private bool _busy;
+        private PagesView(View view, List<RadioButton> items, List<FrameworkElement> all)
         {
             _view = view;
             _items = items;
@@ -111,9 +104,11 @@ namespace AggioCad.Windows
                 r.HorizontalContentAlignment = HorizontalAlignment.Stretch;
                 _parts[r] = (label, badge, count);
                 r.Checked += (a, b) => { if (!_busy) Pick(Win.GetPage(r)); };
+
                 // an item clicked while a search is shown leaves it for its page:
                 r.PreviewMouseLeftButtonDown += (a, b) => { if (_words.Length > 0) { b.Handled = true; Pick(Win.GetPage(r)); } };
             }
+
             foreach (var g in all.OfType<GroupBox>().Where(g => Win.GetPage(g) != null)) _sections.Add(Read(g));
             foreach (var r in items.Where(r => Win.GetPage(r) != All))
             {
@@ -125,6 +120,7 @@ namespace AggioCad.Windows
                 body.Children.Insert(body.Children.IndexOf(s.Box), head);
                 _heads[page] = head;
             }
+
             if (_search != null) _search.TextChanged += (a, b) => Find(_search.Text);
             view.Window.PreviewKeyDown += (a, e) =>
             {
@@ -136,6 +132,7 @@ namespace AggioCad.Windows
                 }
             };
             FocusSearch(view.Window);
+
             // (the page asked by the caller, win/page: the pictures of the docs)
             string first = Win.GetPage(items[0]);
             if (view.Session.Values.TryGetValue("win/page", out string asked) && items.Any(r => Win.GetPage(r) == asked))
@@ -143,12 +140,131 @@ namespace AggioCad.Windows
             Pick(first);
         }
 
-        // The main page: every section, one page under the other.
-        const string All = "*";
+        /// <summary>
+        /// A window of pages: one RadioButton at least with a Win.Page.
+        /// </summary>
+        internal static PagesView Of(View view, IEnumerable<FrameworkElement> all)
+        {
+            var list = all.ToList();
+            var items = list.OfType<RadioButton>().Where(r => Win.GetPage(r) != null).ToList();
+            return items.Count == 0 ? null : new PagesView(view, items, list);
+        }
 
-        // The search box given the keyboard focus once the window is shown and active, so a
-        // search can be typed at once (as in the Gallery):
-        void FocusSearch(Window w)
+        /// <summary>
+        /// The page or the search on the sections, after the rules (View.Refresh):
+        /// </summary>
+        internal void Apply()
+        {
+            Unmark();
+            bool searching = _words.Length > 0;
+            bool main = !searching && _page == All;
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            var found = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var s in _sections)
+            {
+                bool rule = Rule(s.Box);
+                foreach (var row in s.Rows)
+                    foreach (var e in row) e.Visibility = Rule(e) ? Visibility.Visible : Visibility.Collapsed;
+
+                // a section found is shown whole, the words found marked in it:
+                bool hit = searching && Holds(s.Heads.Concat(s.Rows.Where(r => Rule(r[0])).SelectMany(r => r)));
+                bool shown = rule && (searching ? hit : main || s.Page == _page);
+                if (shown) seen.Add(s.Page);
+                s.Box.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+                s.Crumb.Visibility = searching ? Visibility.Visible : Visibility.Collapsed;
+                s.Crumb.Text = PageName(s.Page) + "  ›";
+                if (shown && searching)
+                {
+                    found[s.Page] = found.TryGetValue(s.Page, out int n) ? n + 1 : 1;
+                    MarkPart(s.Heads);
+                    foreach (var row in s.Rows.Where(r => r[0].Visibility == Visibility.Visible)) MarkPart(row);
+                }
+            }
+
+            foreach (var kv in _heads)
+                kv.Value.Visibility = main && seen.Contains(kv.Key) ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var r in _items)
+            {
+                var (_, badge, count) = _parts[r];
+                int n = Win.GetPage(r) == All ? found.Values.Sum() : found.TryGetValue(Win.GetPage(r), out int m) ? m : 0;
+                badge.Visibility = searching && n > 0 ? Visibility.Visible : Visibility.Collapsed;
+                count.Text = n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                r.Opacity = searching && n == 0 ? 0.45 : 1;
+            }
+
+            foreach (var t in _titles)
+                t.Text = searching ? (found.Count > 0 ? Win.GetPageTitle(t) : "Nothing found") : PageName(_page);
+        }
+
+        /// <summary>
+        /// The page of an element (a section drawn alone by Shots), shown:
+        /// </summary>
+        internal void ShowOf(FrameworkElement e)
+        {
+            for (DependencyObject o = e; o != null; o = LogicalTreeHelper.GetParent(o) ?? VisualTreeHelper.GetParent(o))
+                if (o is GroupBox g && Win.GetPage(g) is string p) { Pick(p); return; }
+        }
+
+        private static bool Named(FrameworkElement e) => !string.IsNullOrEmpty(e.Name);
+
+        /// <summary>
+        /// The hint of a row on its labels only, never over its lists and boxes: shown once the
+        /// mouse has stayed a second on the text, even while the row is greyed out. A switch keeps
+        /// it (its label is its own):
+        /// </summary>
+        private static void HintOnLabels(FrameworkElement row)
+        {
+            if (row is ContentControl) { Hint(row); return; }
+            var labels = Labels(row).ToList();
+            if (labels.Count == 0) { Hint(row); return; }
+            foreach (var t in labels) { t.ToolTip = row.ToolTip; Hint(t); }
+            row.ToolTip = null;
+        }
+
+        private static IEnumerable<TextBlock> Labels(FrameworkElement e)
+        {
+            foreach (var c in LogicalTreeHelper.GetChildren(e).OfType<FrameworkElement>())
+            {
+                if (c is TextBlock t) { if (!Named(t) && !Desc(t)) yield return t; continue; }
+                if (c is Panel) foreach (var k in Labels(c)) yield return k;
+            }
+        }
+
+        private static void Hint(FrameworkElement e)
+        {
+            ToolTipService.SetShowOnDisabled(e, true);
+            ToolTipService.SetInitialShowDelay(e, 1000);
+        }
+
+        private static bool Desc(FrameworkElement e) =>
+            e is TextBlock t && ReferenceEquals(t.Style, t.TryFindResource("Dyl.Desc"));
+
+        /// <summary>
+        /// The texts of an element as the user reads them: its labels and descriptions, the
+        /// labels of its switches and buttons, its hint (its tooltip); never what a list holds or
+        /// a box was given:
+        /// </summary>
+        private static IEnumerable<string> Texts(FrameworkElement e) => Texts(e, true);
+
+        private static IEnumerable<string> Texts(FrameworkElement e, bool tips)
+        {
+            if (tips && e.ToolTip is string tip) yield return tip;
+            switch (e)
+            {
+                case TextBlock t: yield return t.Text; yield break;
+                case ComboBox _: case TextBox _: case ListBox _: yield break;
+                case ContentControl c when c.Content is string s: yield return s.Replace("_", "", StringComparison.Ordinal); yield break;
+            }
+
+            foreach (var c in LogicalTreeHelper.GetChildren(e).OfType<FrameworkElement>())
+                foreach (var s in Texts(c, tips)) yield return s;
+        }
+
+        /// <summary>
+        /// The search box given the keyboard focus once the window is shown and active, so a
+        /// search can be typed at once (as in the Gallery):
+        /// </summary>
+        private void FocusSearch(Window w)
         {
             if (_search == null || w == null) return;
             bool done = false;
@@ -159,14 +275,17 @@ namespace AggioCad.Windows
                 _search.Focus();
                 Keyboard.Focus(_search);
             }
+
             void Later() => _search.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, (Action)Go);
             _search.IsVisibleChanged += (a, b) => { if (_search.IsVisible && w.IsActive) Later(); };
             w.Activated += (a, b) => Later();
             if (w.IsActive) Later();
         }
 
-        // A section: its title (its header, the texts of a header that holds a switch), its rows:
-        Section Read(GroupBox g)
+        /// <summary>
+        /// A section: its title (its header, the texts of a header that holds a switch), its rows:
+        /// </summary>
+        private Section Read(GroupBox g)
         {
             var s = new Section { Box = g, Page = Win.GetPage(g) };
             s.Crumb = new TextBlock { FontWeight = FontWeights.Normal, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), Visibility = Visibility.Collapsed };
@@ -189,6 +308,7 @@ namespace AggioCad.Windows
                     s.Heads.AddRange(hp.Children.OfType<TextBlock>().Where(t => t != s.Crumb && string.IsNullOrEmpty(t.Name)));
                     break;
             }
+
             // the hint of the section (the ToolTip of its GroupBox) on its title, so the hints of its
             // rows are not hidden by it:
             if (g.ToolTip != null && s.Heads.FirstOrDefault() is TextBlock head)
@@ -197,6 +317,7 @@ namespace AggioCad.Windows
                 g.ToolTip = null;
                 Hint(head);
             }
+
             // (the rows of a StackPanel in the section, the settings a switch greys out, are
             // rows of the section)
             List<FrameworkElement> row = null;
@@ -205,6 +326,7 @@ namespace AggioCad.Windows
                 foreach (var c in body.Children.OfType<FrameworkElement>())
                 {
                     if (c is StackPanel inner && inner.Orientation == Orientation.Vertical) { Rows(inner); continue; }
+
                     // the description of the section, before its first row, is part of its title:
                     if (row == null && Desc(c)) { s.Heads.Add(c); continue; }
                     if (row != null && Desc(c)) { row.Add(c); continue; }
@@ -213,47 +335,18 @@ namespace AggioCad.Windows
                     s.Rows.Add(row);
                 }
             }
+
             if (g.Content is Panel body) Rows(body);
             return s;
         }
 
-        static bool Named(FrameworkElement e) => !string.IsNullOrEmpty(e.Name);
-
-        // The hint of a row on its labels only, never over its lists and boxes: shown once the
-        // mouse has stayed a second on the text, even while the row is greyed out. A switch keeps
-        // it (its label is its own):
-        static void HintOnLabels(FrameworkElement row)
-        {
-            if (row is ContentControl) { Hint(row); return; }
-            var labels = Labels(row).ToList();
-            if (labels.Count == 0) { Hint(row); return; }
-            foreach (var t in labels) { t.ToolTip = row.ToolTip; Hint(t); }
-            row.ToolTip = null;
-        }
-
-        static IEnumerable<TextBlock> Labels(FrameworkElement e)
-        {
-            foreach (var c in LogicalTreeHelper.GetChildren(e).OfType<FrameworkElement>())
-            {
-                if (c is TextBlock t) { if (!Named(t) && !Desc(t)) yield return t; continue; }
-                if (c is Panel) foreach (var k in Labels(c)) yield return k;
-            }
-        }
-
-        static void Hint(FrameworkElement e)
-        {
-            ToolTipService.SetShowOnDisabled(e, true);
-            ToolTipService.SetInitialShowDelay(e, 1000);
-        }
-
-        static bool Desc(FrameworkElement e) =>
-            e is TextBlock t && ReferenceEquals(t.Style, t.TryFindResource("Dyl.Desc"));
-
-        // ---- The page shown, the search ----
-
-        void Pick(string page)
+        /// <summary>
+        /// ---- The page shown, the search ----
+        /// </summary>
+        private void Pick(string page)
         {
             _page = page;
+
             // (the page shown, for the caller that opens the window again on it: win/page)
             _view.Session.Values["win/page"] = page;
             _busy = true;
@@ -263,7 +356,7 @@ namespace AggioCad.Windows
             else Show();
         }
 
-        void Find(string text)
+        private void Find(string text)
         {
             _words = View.Fold(text).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             _busy = true;
@@ -272,15 +365,16 @@ namespace AggioCad.Windows
             Show();
         }
 
-        void Show()
+        private void Show()
         {
             Apply();
+
             // the page shown from its top:
             var sv = Scroller();
             sv?.ScrollToTop();
         }
 
-        ScrollViewer Scroller()
+        private ScrollViewer Scroller()
         {
             if (_sections.Count == 0) return null;
             for (DependencyObject o = _sections[0].Box; o != null; o = LogicalTreeHelper.GetParent(o))
@@ -288,82 +382,27 @@ namespace AggioCad.Windows
             return null;
         }
 
-        // The page or the search on the sections, after the rules (View.Refresh):
-        internal void Apply()
-        {
-            Unmark();
-            bool searching = _words.Length > 0;
-            bool main = !searching && _page == All;
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            var found = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (var s in _sections)
-            {
-                bool rule = Rule(s.Box);
-                foreach (var row in s.Rows)
-                    foreach (var e in row) e.Visibility = Rule(e) ? Visibility.Visible : Visibility.Collapsed;
-                // a section found is shown whole, the words found marked in it:
-                bool hit = searching && Holds(s.Heads.Concat(s.Rows.Where(r => Rule(r[0])).SelectMany(r => r)));
-                bool shown = rule && (searching ? hit : main || s.Page == _page);
-                if (shown) seen.Add(s.Page);
-                s.Box.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
-                s.Crumb.Visibility = searching ? Visibility.Visible : Visibility.Collapsed;
-                s.Crumb.Text = PageName(s.Page) + "  ›";
-                if (shown && searching)
-                {
-                    found[s.Page] = found.TryGetValue(s.Page, out int n) ? n + 1 : 1;
-                    MarkPart(s.Heads);
-                    foreach (var row in s.Rows.Where(r => r[0].Visibility == Visibility.Visible)) MarkPart(row);
-                }
-            }
-            foreach (var kv in _heads)
-                kv.Value.Visibility = main && seen.Contains(kv.Key) ? Visibility.Visible : Visibility.Collapsed;
-            foreach (var r in _items)
-            {
-                var (_, badge, count) = _parts[r];
-                int n = Win.GetPage(r) == All ? found.Values.Sum() : found.TryGetValue(Win.GetPage(r), out int m) ? m : 0;
-                badge.Visibility = searching && n > 0 ? Visibility.Visible : Visibility.Collapsed;
-                count.Text = n.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                r.Opacity = searching && n == 0 ? 0.45 : 1;
-            }
-            foreach (var t in _titles)
-                t.Text = searching ? (found.Count > 0 ? Win.GetPageTitle(t) : "Nothing found") : PageName(_page);
-        }
-
-        string PageName(string page) =>
+        private string PageName(string page) =>
             _items.Where(r => Win.GetPage(r) == page).Select(r => _parts[r].Label.Text).FirstOrDefault() ?? "";
 
-        bool Rule(FrameworkElement e) => !(Win.GetVisibleBy(e) is string vb) || _view.Holds(vb);
+        private bool Rule(FrameworkElement e) => !(Win.GetVisibleBy(e) is string vb) || _view.Holds(vb);
 
-        // Every word typed in the texts of the elements:
-        bool Holds(IEnumerable<FrameworkElement> es)
+        /// <summary>
+        /// Every word typed in the texts of the elements:
+        /// </summary>
+        private bool Holds(IEnumerable<FrameworkElement> es)
         {
             string hay = string.Join("\n", es.SelectMany(Texts).Select(View.Fold));
             return _words.All(w => hay.IndexOf(w, StringComparison.Ordinal) >= 0);
         }
 
-        // The texts of an element as the user reads them: its labels and descriptions, the
-        // labels of its switches and buttons, its hint (its tooltip); never what a list holds or
-        // a box was given:
-        static IEnumerable<string> Texts(FrameworkElement e) => Texts(e, true);
-
-        static IEnumerable<string> Texts(FrameworkElement e, bool tips)
-        {
-            if (tips && e.ToolTip is string tip) yield return tip;
-            switch (e)
-            {
-                case TextBlock t: yield return t.Text; yield break;
-                case ComboBox _: case TextBox _: case ListBox _: yield break;
-                case ContentControl c when c.Content is string s: yield return s.Replace("_", "", StringComparison.Ordinal); yield break;
-            }
-            foreach (var c in LogicalTreeHelper.GetChildren(e).OfType<FrameworkElement>())
-                foreach (var s in Texts(c, tips)) yield return s;
-        }
-
         // ---- The words found, marked ----
 
-        // The words found in a row (or the title of a section) marked; when they are only in its
-        // hint (its tooltip), its label marked whole:
-        void MarkPart(List<FrameworkElement> part)
+        /// <summary>
+        /// The words found in a row (or the title of a section) marked; when they are only in its
+        /// hint (its tooltip), its label marked whole:
+        /// </summary>
+        private void MarkPart(List<FrameworkElement> part)
         {
             bool seen = part.SelectMany(e => Texts(e, false)).Any(t => Hits(t).Any());
             if (seen) { foreach (var e in part) Mark(e); return; }
@@ -372,8 +411,10 @@ namespace AggioCad.Windows
                 if (MarkWhole(e)) return;
         }
 
-        // The first text of an element, its label, marked whole:
-        bool MarkWhole(FrameworkElement e)
+        /// <summary>
+        /// The first text of an element, its label, marked whole:
+        /// </summary>
+        private bool MarkWhole(FrameworkElement e)
         {
             switch (e)
             {
@@ -391,12 +432,13 @@ namespace AggioCad.Windows
                     c.Content = tb;
                     return true;
             }
+
             foreach (var k in LogicalTreeHelper.GetChildren(e).OfType<FrameworkElement>().ToList())
                 if (MarkWhole(k)) return true;
             return false;
         }
 
-        void Mark(FrameworkElement e)
+        private void Mark(FrameworkElement e)
         {
             switch (e)
             {
@@ -418,14 +460,14 @@ namespace AggioCad.Windows
             }
         }
 
-        void MarkText(TextBlock t, string text)
+        private void MarkText(TextBlock t, string text)
         {
             if (string.IsNullOrEmpty(text) || !Hits(text).Any() || _marked.ContainsKey(t)) return;
             _marked[t] = text;
             Fill(t, text);
         }
 
-        void Fill(TextBlock t, string text, bool whole = false)
+        private void Fill(TextBlock t, string text, bool whole = false)
         {
             var hits = whole ? new List<(int, int)> { (0, text.Length) } : Hits(text).OrderBy(h => h.Item1).ToList();
             t.Inlines.Clear();
@@ -439,12 +481,15 @@ namespace AggioCad.Windows
                 t.Inlines.Add(run);
                 at = end;
             }
+
             if (at < text.Length) t.Inlines.Add(new Run(text.Substring(at)));
         }
 
-        // Where each word typed is in a text (start, end in the text), its folded letters mapped
-        // back to the letters of the text:
-        IEnumerable<(int, int)> Hits(string text)
+        /// <summary>
+        /// Where each word typed is in a text (start, end in the text), its folded letters mapped
+        /// back to the letters of the text:
+        /// </summary>
+        private IEnumerable<(int, int)> Hits(string text)
         {
             var folded = new System.Text.StringBuilder();
             var from = new List<int>();
@@ -453,27 +498,37 @@ namespace AggioCad.Windows
                 string f = View.Fold(text[i].ToString());
                 foreach (char ch in f) { folded.Append(ch); from.Add(i); }
             }
+
             string hay = folded.ToString();
             foreach (var w in _words)
+            {
                 for (int k = hay.IndexOf(w, StringComparison.Ordinal); k >= 0; k = hay.IndexOf(w, k + w.Length, StringComparison.Ordinal))
                     yield return (from[k], from[k + w.Length - 1] + 1);
+            }
         }
 
-        void Unmark()
+        private void Unmark()
         {
             foreach (var kv in _marked)
             {
                 if (kv.Key is TextBlock t) t.Text = (string)kv.Value;
                 else if (kv.Key is ContentControl c) c.Content = kv.Value;
             }
+
             _marked.Clear();
         }
 
-        // The page of an element (a section drawn alone by Shots), shown:
-        internal void ShowOf(FrameworkElement e)
+        private sealed class Section
         {
-            for (DependencyObject o = e; o != null; o = LogicalTreeHelper.GetParent(o) ?? VisualTreeHelper.GetParent(o))
-                if (o is GroupBox g && Win.GetPage(g) is string p) { Pick(p); return; }
+            public GroupBox Box;
+            public string Page;
+            public TextBlock Crumb;
+            public List<FrameworkElement> Heads = new List<FrameworkElement>();
+
+            /// <summary>
+            /// its rows, each with the descriptions that follow it:
+            /// </summary>
+            public List<List<FrameworkElement>> Rows = new List<List<FrameworkElement>>();
         }
     }
 }

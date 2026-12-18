@@ -1,23 +1,26 @@
 ;; LayerFilter - Initial layer filtering commands for visibility setup (work with AIA based layer names)
 ;; Copyright (C) 2023  Samuel Martineau
-;; 
+;;
 ;; This program is free software: you can redistribute it and/or modify
 ;; it under the term  of the GNU General Public License as published by
 ;; the Free Software Foundation, either version 3 of the License, or
 ;; (at y ur option) any later version.
-;; 
+;;
 ;; This program is distributed in the hope that it will be useful,
 ;; but WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-;; GNU General Public License for more details 
-;; 
+;; GNU General Public License for more details
+;;
 ;; You should have received a copy of the GNU General Public License
-;; along with this program.  If not, see <https://www.gnu.org/licenses/>. 
+;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ;;
 ;;-------------------------=={ End of Licence }==------------------------;;
 
-(defun Dyl-LayerFilter (*shw *hid *sh2 *hi2 *scn *lck *msg / *error* *cme *xrl *blk *nam *rst *dir *fll
-                        *inp *ctr *out *lst *ss *vps *vpa *dyl-marked *dyl-in-error) 
+;;; Show, hide and screen the layers of the drawing (and of the viewports selected in a
+;;; layout) by name patterns, the groups of layers expanded, for the filter commands below
+;;; (each argument described inside). Asks for the viewports in a layout.
+(defun Dyl:LayerFilter (*shw *hid *sh2 *hi2 *scn *lck *msg / *error* *cme *xrl *blk *nam *rst *dir *fll
+                        *inp *ctr *out *lst *ss *vps *vpa *dyl-marked *dyl-in-error)
 
   ;;  Arguments:
   ;;  *shw = [lst] layer name patterns to turn ON and thaw (primary set)
@@ -48,15 +51,15 @@
 
 
   ;;---------------------------------------------------------------------------------------
-  ;; Error handling function:
-  (defun *error* (*erm) 
-    (if (not *dyl-in-error) 
-      (progn 
+  ;;; Error handling function:
+  (defun *error* (*erm)
+    (if (not *dyl-in-error)
+      (progn
         (setq *dyl-in-error T)
         (*pop-error-mode*)
         (if *cme (setvar 'cmdecho *cme))
-        (if *dyl-marked 
-          (progn 
+        (if *dyl-marked
+          (progn
             (setq *dyl-marked nil)
             (vl-catch-all-apply '(lambda () (command "_.undo" "_back")))
           )
@@ -64,9 +67,9 @@
         (setq *dyl-in-error nil)
       )
     )
-    (if (= *erm "Function cancelled") 
+    (if (= *erm "Function cancelled")
       (prompt "\nFunction cancelled.")
-      (if (not (= *erm "quit / exit abort")) 
+      (if (not (= *erm "quit / exit abort"))
         (princ (strcat "\nError: " *erm))
       )
     )
@@ -88,11 +91,11 @@
   (setq *xrl '())
 
   ;;  Get all the active document block name and add them to the list if they are xref:
-  (vlax-for *blk (vla-get-Blocks (vla-get-ActiveDocument (vlax-get-acad-object))) 
-    (if (= (vla-get-IsXRef *blk) :vlax-true) 
-      (progn 
+  (vlax-for *blk (vla-get-Blocks (vla-get-ActiveDocument (vlax-get-acad-object)))
+    (if (= (vla-get-IsXRef *blk) :vlax-true)
+      (progn
         (setq *nam (vla-get-Name *blk))
-        (if (= nil (member *nam *xrl)) 
+        (if (= nil (member *nam *xrl))
           (setq *xrl (cons *nam *xrl))
         )
       )
@@ -100,8 +103,8 @@
   )
 
   ;;  Check if the xref name if being used as a layer name also, if not remove it from the list:
-  (foreach x *xrl 
-    (if (not (tblsearch "LAYER" x)) 
+  (foreach x *xrl
+    (if (not (tblsearch "LAYER" x))
       (setq *xrl (vl-remove x *xrl))
     )
   )
@@ -124,8 +127,8 @@
   (setq *dir (getvar 'dwgprefix))
   (setq *dir (strcat *dir "\\Model views"))
   (setq *fll (vl-directory-files *dir "*.dwg" 1))
-  (foreach x *xrl 
-    (if (member x *fll) 
+  (foreach x *xrl
+    (if (member x *fll)
       (setq *scn (append (list (strcat x "|*")) *scn))
       (setq *rst (append (list (strcat x "|*")) *rst))
     )
@@ -146,42 +149,42 @@
 
   ;;  process each list form the input list of list in search for the corresponding layer groups
   ;;  if a group is found; replace the groupe name by a list of preset layer names:
-  (foreach *lst *inp 
-    (if (member "A-Flor" *lst) 
-      (progn 
+  (foreach *lst *inp
+    (if (member "A-Flor" *lst)
+      (progn
         (setq *lst (vl-remove "A-Flor" *lst))
         (setq *lst (append '("*A-Flor*" "*A-Wall*" "*A-Door*" "*A-Glaz*") *lst))
       )
     )
-    (if (member "N-Architectural" *lst) 
-      (progn 
+    (if (member "N-Architectural" *lst)
+      (progn
         (setq *lst (vl-remove "N-Architectural" *lst))
         (setq *lst (append '("S-*" "P-*" "I-*" "L-*") *lst))
       )
     )
-    (if (member "N-Structural" *lst) 
-      (progn 
+    (if (member "N-Structural" *lst)
+      (progn
         (setq *lst (vl-remove "N-Structural" *lst))
         (setq *lst (append '("A-*" "P-*" "I-*" "L-*") *lst))
       )
     )
-    (if (member "A-Scrn" *lst) 
-      (progn 
+    (if (member "A-Scrn" *lst)
+      (progn
         (setq *lst (vl-remove "A-Flor" *lst))
         (setq *lst (append '("L-*" "S-*" "*A-Door*" "*A-Door*") *lst))
       )
     )
-    (if (member "Pattern" *lst) 
-      (progn 
+    (if (member "Pattern" *lst)
+      (progn
         (setq *lst (vl-remove "Pattern" *lst))
         (setq *lst (append '("*-Patt*" "*-Elev*-Mcut*") *lst))
       )
     )
-    (if (member "Annotation" *lst) 
-      (progn 
+    (if (member "Annotation" *lst)
+      (progn
         (setq *lst (vl-remove "Annotation" *lst))
-        (setq *lst (append 
-                     '("*-Anno*" "*-Tags*" "*-Dims*" "*-Text*" "*-Note*" "*-Titl*" "*-Symb*" "*-Iden*" "*-Mark*" 
+        (setq *lst (append
+                     '("*-Anno*" "*-Tags*" "*-Dims*" "*-Text*" "*-Note*" "*-Titl*" "*-Symb*" "*-Iden*" "*-Mark*"
                        "*-Keyn*" "*-Exst*" "*-Grid*"
                       )
                      *lst
@@ -189,11 +192,11 @@
         )
       )
     )
-    (if (member "Highlight" *lst) 
-      (progn 
+    (if (member "Highlight" *lst)
+      (progn
         (setq *lst (vl-remove "Highlight" *lst))
-        (setq *lst (append 
-                     '("*-Elev*-Main*" "*-Elev*-Otln*" "*-Elev*-Blin*" "*-Elev*-Sect*" "*-Elev*-Medm*" "*-Elev*-Wide*" 
+        (setq *lst (append
+                     '("*-Elev*-Main*" "*-Elev*-Otln*" "*-Elev*-Blin*" "*-Elev*-Sect*" "*-Elev*-Medm*" "*-Elev*-Wide*"
                        "*-Elev*-X~~~*" "*-Elev*-XX~~*" "*-Elev*-XXX~*" "*-Elev*-XXXX*"
                       )
                      *lst
@@ -201,29 +204,29 @@
         )
       )
     )
-    (if (member "Hidden" *lst) 
-      (progn 
+    (if (member "Hidden" *lst)
+      (progn
         (setq *lst (vl-remove "Hidden" *lst))
         (setq *lst (append '("*-Elev-*Hidd*" "*-Elev-*Bgrd*" "*-Elev-*Nplt*") *lst))
       )
     )
-    (if (member "Standard" *lst) 
-      (progn 
+    (if (member "Standard" *lst)
+      (progn
         (setq *lst (vl-remove "Hidden" *lst))
         (setq *lst (append '("*-Elev-*Line*" "*-Elev-*Hidd*" "*-Elev-*Bgrd*" "*-Elev-*Nplt*" "*-Elev-*Scrn*") *lst))
       )
     )
-    (if (member "Fstk" *lst) 
-      (progn 
+    (if (member "Fstk" *lst)
+      (progn
         (setq *lst (vl-remove "Fstk" *lst))
-        (if (or (= 0 *ctr) (= 2 *ctr)) 
+        (if (or (= 0 *ctr) (= 2 *ctr))
           ;; item to show (with out asterix; selected phase only):
-          (setq *lst (append '("*-0001" "*-0002" "*-0003" "*-0004" "*-0005" "*-0006" "*-0007" "*-0008" "*-0009") 
+          (setq *lst (append '("*-0001" "*-0002" "*-0003" "*-0004" "*-0005" "*-0006" "*-0007" "*-0008" "*-0009")
                              *lst
                      )
           )
           ;; item to Hide (with asterix; all phase):
-          (setq *lst (append 
+          (setq *lst (append
                        '("*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*" "*-0007*" "*-0008*" "*-0009*")
                        *lst
                      )
@@ -231,38 +234,38 @@
         )
       )
     )
-    (if (member "Demo" *lst) 
-      (progn 
+    (if (member "Demo" *lst)
+      (progn
         (setq *lst (vl-remove "Demo" *lst))
         (setq *lst (append '("*-D" "*-S" "*-T") *lst))
       )
     )
-    (if (member "Neww" *lst) 
-      (progn 
+    (if (member "Neww" *lst)
+      (progn
         (setq *lst (vl-remove "Neww" *lst))
         (setq *lst (append '("*-N" "*-M" "*-R") *lst))
       )
     )
-    (if (member "Exst" *lst) 
-      (progn 
+    (if (member "Exst" *lst)
+      (progn
         (setq *lst (vl-remove "Exst" *lst))
         (setq *lst (append '("*-@@??" "*-E" "*-X") *lst))
       )
     )
-    (if (member "Futw" *lst) 
-      (progn 
+    (if (member "Futw" *lst)
+      (progn
         (setq *lst (vl-remove "Futw" *lst))
         (setq *lst (append '("*-F") *lst))
       )
     )
-    (if (member "Abnd" *lst) 
-      (progn 
+    (if (member "Abnd" *lst)
+      (progn
         (setq *lst (vl-remove "Abnd" *lst))
         (setq *lst (append '("*-A") *lst))
       )
     )
-    (if (member "Ustk" *lst) 
-      (progn 
+    (if (member "Ustk" *lst)
+      (progn
         (setq *lst (vl-remove "Ustk" *lst))
         (setq *lst (append '("*-@@??" "*-@@??-?") *lst))
       )
@@ -290,25 +293,25 @@
 
   ;;TODO finish removing asterix from to show list
   ;; Add phasing to all the selected group:
-  (if (wcmatch *msg "*Existing*") 
-    (progn 
-      (if (and (not (wcmatch *msg "*New*")) (not (wcmatch *msg "*Demo*"))) 
-        (progn 
-          (foreach x *shw 
+  (if (wcmatch *msg "*Existing*")
+    (progn
+      (if (and (not (wcmatch *msg "*New*")) (not (wcmatch *msg "*Demo*")))
+        (progn
+          (foreach x *shw
             (setq *shw (cons (strcat x "-E") *shw)
                   *shw (cons (strcat x "-X") *shw)
             )
           )
-          (foreach x *sh2 
+          (foreach x *sh2
             (setq *sh2 (cons (strcat x "-E") *sh2)
                   *sh2 (cons (strcat x "-X") *sh2)
             )
           )
         )
       )
-      (if (wcmatch *msg "*New*") 
-        (progn 
-          (foreach x *shw 
+      (if (wcmatch *msg "*New*")
+        (progn
+          (foreach x *shw
             (setq *shw (cons (strcat x "-E") *shw)
                   *shw (cons (strcat x "-X") *shw)
                   *shw (cons (strcat x "-N") *shw)
@@ -316,7 +319,7 @@
                   *shw (cons (strcat x "-M") *shw)
             )
           )
-          (foreach x *sh2 
+          (foreach x *sh2
             (setq *sh2 (cons (strcat x "-E") *sh2)
                   *sh2 (cons (strcat x "-X") *sh2)
                   *sh2 (cons (strcat x "-N") *sh2)
@@ -326,9 +329,9 @@
           )
         )
       )
-      (if (wcmatch *msg "*Demo*") 
-        (progn 
-          (foreach x *shw 
+      (if (wcmatch *msg "*Demo*")
+        (progn
+          (foreach x *shw
             (setq *shw (cons (strcat x "-E") *shw)
                   *shw (cons (strcat x "-X") *shw)
                   *shw (cons (strcat x "-D") *shw)
@@ -336,7 +339,7 @@
                   *shw (cons (strcat x "-T") *shw)
             )
           )
-          (foreach x *sh2 
+          (foreach x *sh2
             (setq *sh2 (cons (strcat x "-E") *sh2)
                   *sh2 (cons (strcat x "-X") *sh2)
                   *sh2 (cons (strcat x "-D") *sh2)
@@ -351,23 +354,23 @@
 
 
   ;; Convert all the list into string to process in the layer command:
-  (if (= 0 (length *shw)) 
+  (if (= 0 (length *shw))
     (setq *shw "Empty")
     (setq *shw (Local>>LM:lst->str *shw ","))
   )
-  (if (= 0 (length *hid)) 
+  (if (= 0 (length *hid))
     (setq *hid "Empty")
     (setq *hid (Local>>LM:lst->str *hid ","))
   )
-  (if (= 0 (length *sh2)) 
+  (if (= 0 (length *sh2))
     (setq *sh2 "Empty")
     (setq *sh2 (Local>>LM:lst->str *sh2 ","))
   )
-  (if (= 0 (length *hi2)) 
+  (if (= 0 (length *hi2))
     (setq *hi2 "Empty")
     (setq *hi2 (Local>>LM:lst->str *hi2 ","))
   )
-  (if (= 0 (length *scn)) 
+  (if (= 0 (length *scn))
     (setq *scn "Empty")
     (setq *scn (Local>>LM:lst->str *scn ","))
   )
@@ -375,10 +378,10 @@
 
 
   ;; main command
-  (if (= 1 (getvar "tilemode")) 
+  (if (= 1 (getvar "tilemode"))
 
     ;;  if in model space
-    (progn 
+    (progn
       (command "_.undo" "_mark")
       (setq *dyl-marked T)
 
@@ -386,10 +389,10 @@
       (command "_.-layer" "_TR" "0" "*" "_U" "*" "")
 
       ;; Startup state switch
-      (if (= "Empty" *str) 
+      (if (= "Empty" *str)
         (command "_.-layer" "_Set" "0" "_Off" "*" "_No" "_Freeze" "*" "")
       )
-      (if (= "AllVisible" *str) 
+      (if (= "AllVisible" *str)
         (command "_.-layer" "_On" "*" "_Thaw" "*" "")
       )
 
@@ -408,26 +411,26 @@
     )
 
     ;;  if in paper space:
-    (progn 
+    (progn
       (prompt "\nSelect Viewport(s): ")
       (setq *ss (ssget))
-      (if *ss 
-        (progn 
+      (if *ss
+        (progn
           (setq *vps (ssget "P" '((0 . "VIEWPORT"))))
-          (if (not *vps) 
+          (if (not *vps)
             (prompt "\nNo viewports in selection. Please select viewport objects only.")
-            (progn 
-              (if (< (sslength *vps) (sslength *ss)) 
+            (progn
+              (if (< (sslength *vps) (sslength *ss))
                 (prompt "\nNote: Non-viewport objects were ignored.")
               )
               (command "_.undo" "_mark")
               (setq *dyl-marked T)
 
               ;; Startup state switch (mirrors the model-space switch above):
-              (if (= "Empty" *str) 
+              (if (= "Empty" *str)
                 (command "_.vplayer" "_F" "*" "_S" *vps "" "")
               )
-              (if (= "AllVisible" *str) 
+              (if (= "AllVisible" *str)
                 (command "_.vplayer" "_T" "*" "_S" *vps "" "")
               )
 
@@ -441,7 +444,7 @@
               (if (> (length *vpa) 1) (apply 'command (append *vpa (list ""))))
 
               ;: Layer utility
-              (if (not (= *scn "Empty")) 
+              (if (not (= *scn "Empty"))
                 (command "_.vplayer" "_TR" "50" *scn "_S" *vps "" "")
               )
 
@@ -459,14 +462,15 @@
   (setvar 'cmdecho *cme)
   (princ)
 )
+(setq Dyl-LayerFilter Dyl:LayerFilter)  ; former name, for a module of the user written before 2.4 (MyTools)
 
 
-  ;; List to String  -  Lee Mac
-  ;; Concatenates each string in a supplied list, separated by a given delimiter
-  ;; lst - [lst] List of strings to concatenate
-  ;; del - [str] Delimiter string to separate each item
-(defun Local>>LM:lst->str (lst del) 
-  (if (cdr lst) 
+;;; List to String  -  Lee Mac
+;;; Concatenates each string in a supplied list, separated by a given delimiter
+;;; lst - [lst] List of strings to concatenate
+;;; del - [str] Delimiter string to separate each item
+(defun Local>>LM:lst->str (lst del)
+  (if (cdr lst)
     (strcat (car lst) del (Local>>LM:lst->str (cdr lst) del))
     (car lst)
   )
@@ -478,19 +482,17 @@
 ;;  The filter presets are the child commands Pst-* below, run by their aliases
 ;;  (SH-ALL, E1...) or picked in the Dyl-LayerFilter dialog.
 
-;; Layer Filters
-;; Lists the layer filter presets with their aliases and applies the one picked.
-
+;;; Layer Filters
+;;; Lists the layer filter presets with their aliases and applies the one picked.
 (defun c:Dyl-LayerFilter ()
   (Agl:ChildPicker "Dyl-LayerFilter.lsp" "Layer Filters" "Double-click a filter (or OK) to apply it. In a layout, select the viewports next." '*lf:last*)
 )
 
 ;#region Architectural
 
-;; Architectural Floor Plan Filter
-;; Sets the layer visibility to show only the architectural floor plan layers.
-
-(defun c:Pst-ArchitecturalFloorPlanFilter (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Architectural Floor Plan Filter
+;;; Sets the layer visibility to show only the architectural floor plan layers.
+(defun c:Pst-ArchitecturalFloorPlanFilter (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("A-Flor")
         *hid '()
@@ -500,7 +502,7 @@
         *lck "No"
         *msg "Architectural floor plan"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 
@@ -508,10 +510,9 @@
 
 ;#region Basic to Show
 
-;; Show All Layers
-;; Turns on and thaws every layer of the drawing, xrefs included.
-
-(defun c:Pst-ShowAllLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Show All Layers
+;;; Turns on and thaws every layer of the drawing, xrefs included.
+(defun c:Pst-ShowAllLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Curent"
         *shw '("*")
         *hid '()
@@ -521,13 +522,12 @@
         *lck "No"
         *msg "Show All (Xref included)"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Show Non-Plotting Layers
-;; Turns on and thaws the Defpoints, non-plotting and readme layers.
-
-(defun c:Pst-ShowNonPlottingLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Show Non-Plotting Layers
+;;; Turns on and thaws the Defpoints, non-plotting and readme layers.
+(defun c:Pst-ShowNonPlottingLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Curent"
         *shw '("Defpoints" "*Nptl*" "*Rdme*")
         *hid '()
@@ -537,13 +537,12 @@
         *lck "No"
         *msg "Show Non-Plotting Only"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Show New Work Layers
-;; Turns on and thaws the new work phase layers.
-
-(defun c:Pst-ShowNewWorkLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Show New Work Layers
+;;; Turns on and thaws the new work phase layers.
+(defun c:Pst-ShowNewWorkLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Curent"
         *shw '("Neww")
         *hid '()
@@ -553,13 +552,12 @@
         *lck "No"
         *msg "Show Existing to remain + New"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Show Demolition Layers
-;; Turns on and thaws the existing to demolish phase layers.
-
-(defun c:Pst-ShowDemolitionLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Show Demolition Layers
+;;; Turns on and thaws the existing to demolish phase layers.
+(defun c:Pst-ShowDemolitionLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Curent"
         *shw '("Demo")
         *hid '()
@@ -569,13 +567,12 @@
         *lck "No"
         *msg "Show Existing to remain + Demo"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Show Existing Layers
-;; Turns on and thaws the existing to remain phase layers.
-
-(defun c:Pst-ShowExistingLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Show Existing Layers
+;;; Turns on and thaws the existing to remain phase layers.
+(defun c:Pst-ShowExistingLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Curent"
         *shw '("Exst")
         *hid '()
@@ -585,13 +582,12 @@
         *lck "No"
         *msg "Show Existing to remain Only"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Show Key Plan Layers
-;; Turns on and thaws the key plan layers.
-
-(defun c:Pst-ShowKeyPlanLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Show Key Plan Layers
+;;; Turns on and thaws the key plan layers.
+(defun c:Pst-ShowKeyPlanLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Curent"
         *shw '("*-Keyp*")
         *hid '()
@@ -601,17 +597,16 @@
         *lck "No"
         *msg "Show Key Plan Only"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 ;#endregion
 
 
 ;#region Basic to Hide
 
-;; Hide All Layers
-;; Turns off and freezes every layer of the drawing, xrefs included.
-
-(defun c:Pst-HideAllLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Hide All Layers
+;;; Turns off and freezes every layer of the drawing, xrefs included.
+(defun c:Pst-HideAllLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Curent"
         *shw '()
         *hid '()
@@ -621,13 +616,12 @@
         *lck "No"
         *msg "Hide All (Xref included)"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Hide Annotation Layers
-;; Turns off and freezes the annotation layers.
-
-(defun c:Pst-HideAnnotationLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Hide Annotation Layers
+;;; Turns off and freezes the annotation layers.
+(defun c:Pst-HideAnnotationLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Curent"
         *shw '()
         *hid '()
@@ -637,13 +631,12 @@
         *lck "No"
         *msg "Hide All (Xref included)"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Hide Membrane Layers
-;; Turns off and freezes the vapour, air and water membrane layers.
-
-(defun c:Pst-HideMembraneLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Hide Membrane Layers
+;;; Turns off and freezes the vapour, air and water membrane layers.
+(defun c:Pst-HideMembraneLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Curent"
         *shw '()
         *hid '()
@@ -653,13 +646,12 @@
         *lck "No"
         *msg "Hide All (Xref included)"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Screen Existing Layers
-;; Applies a 50 percent screening transparency to the existing layers.
-
-(defun c:Pst-ScreenExistingLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Screen Existing Layers
+;;; Applies a 50 percent screening transparency to the existing layers.
+(defun c:Pst-ScreenExistingLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Curent"
         *shw '()
         *hid '()
@@ -669,13 +661,12 @@
         *lck "No"
         *msg "Existing layer screening applied"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Hide Non-Plotting Layers
-;; Turns off and freezes the Defpoints, non-plotting and readme layers.
-
-(defun c:Pst-HideNonPlottingLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Hide Non-Plotting Layers
+;;; Turns off and freezes the Defpoints, non-plotting and readme layers.
+(defun c:Pst-HideNonPlottingLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Curent"
         *shw '()
         *hid '()
@@ -685,13 +676,12 @@
         *lck "No"
         *msg "Hide Non-Plotting Layers Only"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Hide New Work Layers
-;; Turns off and freezes the new work phase layers.
-
-(defun c:Pst-HideNewWorkLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Hide New Work Layers
+;;; Turns off and freezes the new work phase layers.
+(defun c:Pst-HideNewWorkLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Curent"
         *shw '()
         *hid '()
@@ -701,13 +691,12 @@
         *lck "No"
         *msg "Hide New Work Only"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Hide Demolition Layers
-;; Turns off and freezes the existing to demolish phase layers.
-
-(defun c:Pst-HideDemolitionLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Hide Demolition Layers
+;;; Turns off and freezes the existing to demolish phase layers.
+(defun c:Pst-HideDemolitionLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Curent"
         *shw '()
         *hid '()
@@ -717,13 +706,12 @@
         *lck "No"
         *msg "Hide Existing to demolish Only"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Hide Existing Layers
-;; Turns off and freezes the existing to remain phase layers.
-
-(defun c:Pst-HideExistingLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Hide Existing Layers
+;;; Turns off and freezes the existing to remain phase layers.
+(defun c:Pst-HideExistingLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Curent"
         *shw '()
         *hid '()
@@ -733,13 +721,12 @@
         *lck "No"
         *msg "Hide Existing to remain Only"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Hide Key Plan Layers
-;; Turns off and freezes the key plan layers.
-
-(defun c:Pst-HideKeyPlanLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Hide Key Plan Layers
+;;; Turns off and freezes the key plan layers.
+(defun c:Pst-HideKeyPlanLayers (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Curent"
         *shw '()
         *hid '()
@@ -749,17 +736,16 @@
         *lck "No"
         *msg "Hide Key Plan Only"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 ;#endregion
 
 
 ;#region Stacked
 
-;; Existing View Stack 0001
-;; Shows the existing to remain layers of stack 0001 with the upper stacks screened.
-
-(defun c:Pst-ExistingViewStack0001 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Existing View Stack 0001
+;;; Shows the existing to remain layers of stack 0001 with the upper stacks screened.
+(defun c:Pst-ExistingViewStack0001 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden")
@@ -769,13 +755,12 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0001"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Existing View Stack 0002
-;; Shows the existing to remain layers of stack 0002 with the lower stacks hidden and the upper stacks screened.
-
-(defun c:Pst-ExistingViewStack0002 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Existing View Stack 0002
+;;; Shows the existing to remain layers of stack 0002 with the lower stacks hidden and the upper stacks screened.
+(defun c:Pst-ExistingViewStack0002 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*")
@@ -785,13 +770,12 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0002"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Existing View Stack 0003
-;; Shows the existing to remain layers of stack 0003 with the lower stacks hidden and the upper stacks screened.
-
-(defun c:Pst-ExistingViewStack0003 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Existing View Stack 0003
+;;; Shows the existing to remain layers of stack 0003 with the lower stacks hidden and the upper stacks screened.
+(defun c:Pst-ExistingViewStack0003 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*")
@@ -801,13 +785,12 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0003"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Existing View Stack 0004
-;; Shows the existing to remain layers of stack 0004 with the lower stacks hidden and the upper stacks screened.
-
-(Defun c:Pst-ExistingViewStack0004 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Existing View Stack 0004
+;;; Shows the existing to remain layers of stack 0004 with the lower stacks hidden and the upper stacks screened.
+(Defun c:Pst-ExistingViewStack0004 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*")
@@ -817,13 +800,12 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0004"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Existing View Stack 0005
-;; Shows the existing to remain layers of stack 0005 with the lower stacks hidden and the upper stacks screened.
-
-(defun c:Pst-ExistingViewStack0005 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Existing View Stack 0005
+;;; Shows the existing to remain layers of stack 0005 with the lower stacks hidden and the upper stacks screened.
+(defun c:Pst-ExistingViewStack0005 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*")
@@ -833,13 +815,12 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0005"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Existing View Stack 0006
-;; Shows the existing to remain layers of stack 0006 with the lower stacks hidden and the upper stacks screened.
-
-(defun c:Pst-ExistingViewStack0006 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Existing View Stack 0006
+;;; Shows the existing to remain layers of stack 0006 with the lower stacks hidden and the upper stacks screened.
+(defun c:Pst-ExistingViewStack0006 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*")
@@ -849,13 +830,12 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0006"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Existing View Stack 0007
-;; Shows the existing to remain layers of stack 0007 with the lower stacks hidden and the upper stacks screened.
-
-(defun c:Pst-ExistingViewStack0007 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Existing View Stack 0007
+;;; Shows the existing to remain layers of stack 0007 with the lower stacks hidden and the upper stacks screened.
+(defun c:Pst-ExistingViewStack0007 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*")
@@ -865,16 +845,15 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0007"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Existing View Stack 0008
-;; Shows the existing to remain layers of stack 0008 with the lower stacks hidden and the upper stacks screened.
-
-(defun c:Pst-ExistingViewStack0008 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Existing View Stack 0008
+;;; Shows the existing to remain layers of stack 0008 with the lower stacks hidden and the upper stacks screened.
+(defun c:Pst-ExistingViewStack0008 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
-        *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*" 
+        *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*"
                "*-0007*"
               )
         *sh2 '("Ustk" "*-0008*")
@@ -883,16 +862,15 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0008"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Existing View Stack 0009
-;; Shows the existing to remain layers of stack 0009 with the lower stacks hidden.
-
-(defun c:Pst-ExistingViewStack0009 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Existing View Stack 0009
+;;; Shows the existing to remain layers of stack 0009 with the lower stacks hidden.
+(defun c:Pst-ExistingViewStack0009 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("*-@@??" "Exst")
-        *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*" 
+        *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*"
                "*-0007*" "*-0008*"
               )
         *sh2 '("Ustk" "*-0009*")
@@ -901,13 +879,12 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0009"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Demolition View Architecture
-;; Shows the existing and demolition layers with the new architectural group screened.
-
-(defun c:Pst-DemolitionViewArchitecture (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Demolition View Architecture
+;;; Shows the existing and demolition layers with the new architectural group screened.
+(defun c:Pst-DemolitionViewArchitecture (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden")
@@ -917,14 +894,13 @@
         *lck "No"
         *msg "Existing to remain + Demo - Architecture"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 
-;; Demolition View Stack 0001
-;; Shows the existing and demolition layers of stack 0001 with the upper stacks screened.
-
-(defun c:Pst-DemolitionViewStack0001 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Demolition View Stack 0001
+;;; Shows the existing and demolition layers of stack 0001 with the upper stacks screened.
+(defun c:Pst-DemolitionViewStack0001 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden")
@@ -934,13 +910,12 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0001"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Demolition View Stack 0002
-;; Shows the existing and demolition layers of stack 0002 with the lower stacks hidden and the upper stacks screened.
-
-(defun c:Pst-DemolitionViewStack0002 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Demolition View Stack 0002
+;;; Shows the existing and demolition layers of stack 0002 with the lower stacks hidden and the upper stacks screened.
+(defun c:Pst-DemolitionViewStack0002 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*")
@@ -950,13 +925,12 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0002"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Demolition View Stack 0003
-;; Shows the existing and demolition layers of stack 0003 with the lower stacks hidden and the upper stacks screened.
-
-(defun c:Pst-DemolitionViewStack0003 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Demolition View Stack 0003
+;;; Shows the existing and demolition layers of stack 0003 with the lower stacks hidden and the upper stacks screened.
+(defun c:Pst-DemolitionViewStack0003 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*")
@@ -966,13 +940,12 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0003"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Demolition View Stack 0004
-;; Shows the existing and demolition layers of stack 0004 with the lower stacks hidden and the upper stacks screened.
-
-(Defun c:Pst-DemolitionViewStack0004 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Demolition View Stack 0004
+;;; Shows the existing and demolition layers of stack 0004 with the lower stacks hidden and the upper stacks screened.
+(Defun c:Pst-DemolitionViewStack0004 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*")
@@ -982,13 +955,12 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0004"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Demolition View Stack 0005
-;; Shows the existing and demolition layers of stack 0005 with the lower stacks hidden and the upper stacks screened.
-
-(defun c:Pst-DemolitionViewStack0005 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Demolition View Stack 0005
+;;; Shows the existing and demolition layers of stack 0005 with the lower stacks hidden and the upper stacks screened.
+(defun c:Pst-DemolitionViewStack0005 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*")
@@ -998,13 +970,12 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0005"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Demolition View Stack 0006
-;; Shows the existing and demolition layers of stack 0006 with the lower stacks hidden and the upper stacks screened.
-
-(defun c:Pst-DemolitionViewStack0006 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Demolition View Stack 0006
+;;; Shows the existing and demolition layers of stack 0006 with the lower stacks hidden and the upper stacks screened.
+(defun c:Pst-DemolitionViewStack0006 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*")
@@ -1014,13 +985,12 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0006"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Demolition View Stack 0007
-;; Shows the existing and demolition layers of stack 0007 with the lower stacks hidden and the upper stacks screened.
-
-(defun c:Pst-DemolitionViewStack0007 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Demolition View Stack 0007
+;;; Shows the existing and demolition layers of stack 0007 with the lower stacks hidden and the upper stacks screened.
+(defun c:Pst-DemolitionViewStack0007 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*")
@@ -1030,16 +1000,15 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0007"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Demolition View Stack 0008
-;; Shows the existing and demolition layers of stack 0008 with the lower stacks hidden and the upper stacks screened.
-
-(defun c:Pst-DemolitionViewStack0008 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Demolition View Stack 0008
+;;; Shows the existing and demolition layers of stack 0008 with the lower stacks hidden and the upper stacks screened.
+(defun c:Pst-DemolitionViewStack0008 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
-        *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*" 
+        *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*"
                "*-0007*"
               )
         *sh2 '("Ustk" "*-0008*")
@@ -1048,16 +1017,15 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0008"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; Demolition View Stack 0009
-;; Shows the existing and demolition layers of stack 0009 with the lower stacks hidden.
-
-(defun c:Pst-DemolitionViewStack0009 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; Demolition View Stack 0009
+;;; Shows the existing and demolition layers of stack 0009 with the lower stacks hidden.
+(defun c:Pst-DemolitionViewStack0009 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Demo" "Fstk")
-        *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*" 
+        *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*"
                "*-0007*" "*-0008*"
               )
         *sh2 '("Ustk" "*-0009*")
@@ -1066,13 +1034,12 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0009"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; New Work View Architecture
-;; Shows the existing and new work layers with the new architectural group screened.
-
-(defun c:Pst-NewWorkViewArchitecture (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; New Work View Architecture
+;;; Shows the existing and new work layers with the new architectural group screened.
+(defun c:Pst-NewWorkViewArchitecture (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden")
@@ -1082,13 +1049,12 @@
         *lck "No"
         *msg "Existing to remain + New - Architecture"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; New Work View Structure
-;; Shows the existing and new work layers with the new structural group screened.
-
-(defun c:Pst-NewWorkViewStructure (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; New Work View Structure
+;;; Shows the existing and new work layers with the new structural group screened.
+(defun c:Pst-NewWorkViewStructure (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden")
@@ -1098,15 +1064,14 @@
         *lck "No"
         *msg "Existing to remain + New - Architecture"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
 
 
-;; New Work View Stack 0001
-;; Shows the existing and new work layers of stack 0001 with the upper stacks screened.
-
-(defun c:Pst-NewWorkViewStack0001 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; New Work View Stack 0001
+;;; Shows the existing and new work layers of stack 0001 with the upper stacks screened.
+(defun c:Pst-NewWorkViewStack0001 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden")
@@ -1116,13 +1081,12 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0001"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; New Work View Stack 0002
-;; Shows the existing and new work layers of stack 0002 with the lower stacks hidden and the upper stacks screened.
-
-(defun c:Pst-NewWorkViewStack0002 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; New Work View Stack 0002
+;;; Shows the existing and new work layers of stack 0002 with the lower stacks hidden and the upper stacks screened.
+(defun c:Pst-NewWorkViewStack0002 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*")
@@ -1132,13 +1096,12 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0002"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; New Work View Stack 0003
-;; Shows the existing and new work layers of stack 0003 with the lower stacks hidden and the upper stacks screened.
-
-(defun c:Pst-NewWorkViewStack0003 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; New Work View Stack 0003
+;;; Shows the existing and new work layers of stack 0003 with the lower stacks hidden and the upper stacks screened.
+(defun c:Pst-NewWorkViewStack0003 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*")
@@ -1148,13 +1111,12 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0003"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; New Work View Stack 0004
-;; Shows the existing and new work layers of stack 0004 with the lower stacks hidden and the upper stacks screened.
-
-(Defun c:Pst-NewWorkViewStack0004 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; New Work View Stack 0004
+;;; Shows the existing and new work layers of stack 0004 with the lower stacks hidden and the upper stacks screened.
+(Defun c:Pst-NewWorkViewStack0004 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*")
@@ -1164,13 +1126,12 @@
         *lck "No"
         *msg "Existing to remain + New - Number 0004"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; New Work View Stack 0005
-;; Shows the existing and new work layers of stack 0005 with the lower stacks hidden and the upper stacks screened.
-
-(defun c:Pst-NewWorkViewStack0005 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; New Work View Stack 0005
+;;; Shows the existing and new work layers of stack 0005 with the lower stacks hidden and the upper stacks screened.
+(defun c:Pst-NewWorkViewStack0005 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*")
@@ -1180,13 +1141,12 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0005"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; New Work View Stack 0006
-;; Shows the existing and new work layers of stack 0006 with the lower stacks hidden and the upper stacks screened.
-
-(defun c:Pst-NewWorkViewStack0006 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; New Work View Stack 0006
+;;; Shows the existing and new work layers of stack 0006 with the lower stacks hidden and the upper stacks screened.
+(defun c:Pst-NewWorkViewStack0006 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*")
@@ -1196,13 +1156,12 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0006"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; New Work View Stack 0007
-;; Shows the existing and new work layers of stack 0007 with the lower stacks hidden and the upper stacks screened.
-
-(defun c:Pst-NewWorkViewStack0007 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; New Work View Stack 0007
+;;; Shows the existing and new work layers of stack 0007 with the lower stacks hidden and the upper stacks screened.
+(defun c:Pst-NewWorkViewStack0007 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
         *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*")
@@ -1212,16 +1171,15 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0007"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; New Work View Stack 0008
-;; Shows the existing and new work layers of stack 0008 with the lower stacks hidden and the upper stacks screened.
-
-(defun c:Pst-NewWorkViewStack0008 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; New Work View Stack 0008
+;;; Shows the existing and new work layers of stack 0008 with the lower stacks hidden and the upper stacks screened.
+(defun c:Pst-NewWorkViewStack0008 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
-        *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*" 
+        *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*"
                "*-0007*"
               )
         *sh2 '("Ustk" "*-0008*")
@@ -1230,16 +1188,15 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0008"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 
-;; New Work View Stack 0009
-;; Shows the existing and new work layers of stack 0009 with the lower stacks hidden.
-
-(defun c:Pst-NewWorkViewStack0009 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg) 
+;;; New Work View Stack 0009
+;;; Shows the existing and new work layers of stack 0009 with the lower stacks hidden.
+(defun c:Pst-NewWorkViewStack0009 (/ *str *shw *hid *sh2 *hi2 *scn *lck *msg)
   (setq *str "Empty"
         *shw '("Ustk" "Exst" "Neww" "Fstk")
-        *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*" 
+        *hid '("Annotation" "Pattern" "Highlight" "Hidden" "*-0001*" "*-0002*" "*-0003*" "*-0004*" "*-0005*" "*-0006*"
                "*-0007*" "*-0008*"
               )
         *sh2 '("Ustk" "*-0009*")
@@ -1248,6 +1205,6 @@
         *lck "No"
         *msg "Existing to remain + New - Stack Number 0009"
   )
-  (Dyl-LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
+  (Dyl:LayerFilter *shw *hid *sh2 *hi2 *scn *lck *msg)
 )
 ;#endregion

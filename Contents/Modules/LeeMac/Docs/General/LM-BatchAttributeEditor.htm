@@ -53,33 +53,33 @@
 <p>This program allows the user to modify the values of multiple attributes residing within multiple attributed blocks across
                 multiple drawings.</p>
 <p>Upon starting the program using the command syntax <span class="fixw">BAtte</span>
-                (<span class="fixw">B</span>atch <span class="fixw">Att</span>ribute <span class="fixw">E</span>ditor) at the command-line, 
-                the user is presented with the first of two dialog interfaces: the first screen for input of attribute data; 
+                (<span class="fixw">B</span>atch <span class="fixw">Att</span>ribute <span class="fixw">E</span>ditor) at the command-line,
+                the user is presented with the first of two dialog interfaces: the first screen for input of attribute data;
                 the second for drawing selection.</p>
 <div class="cent">
 <h3>Batch Attribute Editor Attribute Data Interface</h3>
 <img alt="Batch Attribute Editor Attribute Data Interface" height="518" src="images/LM-batte1-5-1.png" width="522"/>
 </div>
 <h3>Entering Attribute Data</h3>
-<p>At the top of the first dialog there are three edit boxes in which the user can input a Block Name, Attribute Tag and a 
+<p>At the top of the first dialog there are three edit boxes in which the user can input a Block Name, Attribute Tag and a
                 new value for such attribute.</p>
-<p>The Block Name field specifies the block in which the attribute to be modified is located. This field is not case-sensitive 
+<p>The Block Name field specifies the block in which the attribute to be modified is located. This field is not case-sensitive
                 and may use wildcards to match multiple blocks containing the same attribute tag.</p>
 <p>For example, specifying a Block Name: <span class="fixw">*BLOCK</span> will match all blocks whose block name ends with
                 <span class="fixw">BLOCK</span>, or any case variation of that pattern.</p>
-<p>The Attribute Tag field specifies the tag name of the attribute to be modified (Note: this is <u>not</u> the attribute prompt string). 
+<p>The Attribute Tag field specifies the tag name of the attribute to be modified (Note: this is <u>not</u> the attribute prompt string).
                 This field is also not case-sensitive and, as per the restrictions on attribute tag names, the attribute tag cannot contain spaces.</p>
 <p>Finally, the Value field specifies the new content for the attribute. There are no restrictions on this field and it may be left
                 blank if the attribute value is to be removed.</p>
 <p>Note that the Attribute Value section may contain Field Expressions (expressions displayed at the base of the Field Command dialog),
-                and may also use values that will increment with every drawing processed by the program (this is explained in more detail in the 
+                and may also use values that will increment with every drawing processed by the program (this is explained in more detail in the
                 section below entitled:
                 <em><a href="#incrementingattributes" title="Incrementing Attribute Values">Incrementing Attribute Values</a></em>.</p>
 <p>After specifying the Block Name, Attribute Tag and Value, the item may be added to the list of items to be modified by clicking
                 the '<span class="fixw">Add Item</span>' button, or by pressing '<span class="fixw">Enter</span>' from within the Value edit box.</p>
 <h3 id="incrementingattributes">Incrementing Attribute Values</h3>
 <p>The Editor also allows the user to automatically increment attribute values or sections of attribute values across layouts
-                or drawings as they are processed by the program. This functionality may be particularly useful where attributes displaying 
+                or drawings as they are processed by the program. This functionality may be particularly useful where attributes displaying
                 drawing or layout numbers are concerned.</p>
 <h4>Incrementing by Layout (<span class="fixw">&lt;L# ... #L&gt;</span>)</h4>
 <p>To increment an attribute value for every layout in a drawing, enclose a numerical section of the new attribute value
@@ -93,7 +93,7 @@
 <p>Attribute value in <span class="fixw">3rd</span> Paperspace layout: <span class="fixw">Layout 3 of 3</span></p>
 <p>...</p>
 <p><strong>Note:</strong> The program has been designed with the assumption that the first Paperspace layout should
-                represent layout number 1. If, however, the Modelspace layout forms one of the sheets in your drawing, commence the 
+                represent layout number 1. If, however, the Modelspace layout forms one of the sheets in your drawing, commence the
                 numbering at layout 2, e.g.: <span class="fixw">Layout &lt;L#2#L&gt; of 3</span>.</p>
 <h4>Incrementing by Drawing (<span class="fixw">&lt;D# ... #D&gt;</span>)</h4>
 <p>To increment an attribute value across drawings, enclose a numerical section of the attribute with the markers
@@ -104,7 +104,7 @@
 <p>Attribute value in <span class="fixw">2nd</span> drawing processed: <span class="fixw">DWG 2 of 100</span></p>
 <p>Attribute value in <span class="fixw">3rd</span> drawing processed: <span class="fixw">DWG 3 of 100</span></p>
 <p>...</p>
-<p>The above example is also illustrated in the 
+<p>The above example is also illustrated in the
                 <a href="#dialogpreviews" title="Dialog Previews">program screenshots</a> below.</p>
 <h3 id="referencingattributes">Referencing Existing Attribute Values</h3>
 <p>The Editor also provides the ability to reference an existing attribute value, either that of the attribute
@@ -122,35 +122,35 @@
 <h3>Selecting Blocks</h3>
 <p>Attribute items may also be added to the list by selecting attributed blocks from the active drawing. Upon the clicking the
                 '<span class="fixw">Select Blocks</span>' button on the main dialog, the user is prompted to make a selection of attributed blocks.</p>
-<p>The values of all attributes within each block in the selection are then displayed in an intermediate dialog interface, 
+<p>The values of all attributes within each block in the selection are then displayed in an intermediate dialog interface,
                 allowing the user to choose which items from the selection should be added to the list of items to be modified by the program.</p>
-<p>Duplicate items, (that is, where a block and tag combination appears more than once in the selection), will be removed from 
+<p>Duplicate items, (that is, where a block and tag combination appears more than once in the selection), will be removed from
                 the selection and the user will be notified of the items that have been discarded.</p>
-<p>The user will also be informed of an item clash, (that is, when selected block and tag combinations from the block selection 
+<p>The user will also be informed of an item clash, (that is, when selected block and tag combinations from the block selection
                 already exist in the main attribute data list). If the user decides to proceed at this prompt, these selected items will replace
                 those already present in the main list.</p>
 <h3>The Attribute Data List</h3>
-<p>The list box panel displays a list of attributes to be modified by the program. 
+<p>The list box panel displays a list of attributes to be modified by the program.
                 Items in this list may be edited by double-clicking on them.</p>
-<p>Multiple items may be removed from the list by selecting them and clicking the '<span class="fixw">Remove Item</span>' button. 
+<p>Multiple items may be removed from the list by selecting them and clicking the '<span class="fixw">Remove Item</span>' button.
                 Or the whole list may be removed by clicking the '<span class="fixw">Clear</span>' button.</p>
-<p>The list of attribute data may be exported to a CSV or Text file by clicking the '<span class="fixw">Save to File</span>' 
+<p>The list of attribute data may be exported to a CSV or Text file by clicking the '<span class="fixw">Save to File</span>'
                 button and creating an appropriate file saved to a desired location using the dialog that subsequently appears.</p>
 <p>Similarly, attribute data be loaded from a CSV or Text file by clicking the '<span class="fixw">Load from File</span>' button
                 and selecting a file from the dialog that is displayed. For information about the required format of data for importing, see
-                the section below entitled 
+                the section below entitled
                 <em><a href="#notesonimport" title="Notes on Importing Attribute Data">Notes on Importing Attribute Data</a></em>.</p>
 <h3>Selecting Drawings</h3>
-<p>The second dialog interface is dedicated to selection of drawings to be processed by the program. Here, the user 
-                may select a directory using either the '<span class="fixw">Browse</span>' button at the top of the dialog, or by entering a 
-                folder path into the '<span class="fixw">Folder</span>' edit box; then proceed to browse the files and folders within that 
+<p>The second dialog interface is dedicated to selection of drawings to be processed by the program. Here, the user
+                may select a directory using either the '<span class="fixw">Browse</span>' button at the top of the dialog, or by entering a
+                folder path into the '<span class="fixw">Folder</span>' edit box; then proceed to browse the files and folders within that
                 directory from the left-hand list pane.</p>
-<p>The folder structure may be navigated from within the left-hand list pane by double-clicking on a listed folder, or on the 
+<p>The folder structure may be navigated from within the left-hand list pane by double-clicking on a listed folder, or on the
                 parent folder symbol ('<span class="fixw">..</span>').</p>
-<p>Drawing files may be added to the right-hand list pane by double-clicking on a file, or by selecting multiple files and 
+<p>Drawing files may be added to the right-hand list pane by double-clicking on a file, or by selecting multiple files and
                 clicking the '<span class="fixw">Add Files</span>' button. Similarly, files may be removed from the right-hand list pane by
                 double-clicking on a file or by selecting a group of files and clicking the '<span class="fixw">Remove Files</span>' button.</p>
-<p>Drawing files in the right-hand list pane are displayed using a relative path, relative to the directory that is currently 
+<p>Drawing files in the right-hand list pane are displayed using a relative path, relative to the directory that is currently
                 selected in the left-hand list pane.</p>
 <p>After attribute data has been entered and a number of drawings have been selected to be processed, the user may click the
                 '<span class="fixw">Run</span>' button to modify the listed attributes in each of the select drawings.</p>
@@ -169,19 +169,19 @@
 <li>Comma Separated Value files (<span class="fixw">.csv</span>)</li>
 <li>Text files (<span class="fixw">.txt</span>)</li>
 </ul>
-<p>The file to be imported should have three columns for Block Name, Attribute Tag and Attribute Value (in that order). 
+<p>The file to be imported should have three columns for Block Name, Attribute Tag and Attribute Value (in that order).
                 If using a Text file, the columns should be tab-delimited.</p>
-<p>As per adding items from within the program, the Block and Tag values must be present; however, the Value item may be empty 
+<p>As per adding items from within the program, the Block and Tag values must be present; however, the Value item may be empty
                 if required.</p>
 <p>The Tag values must not contain spaces.</p>
-<p>Items that are not in the format required by the program will be removed from the list, and the user will be notified of 
+<p>Items that are not in the format required by the program will be removed from the list, and the user will be notified of
                 which items have been removed.</p>
-<p>Duplicate items will be removed from the list. Duplicate items arise when the same block and tag combination appears more 
+<p>Duplicate items will be removed from the list. Duplicate items arise when the same block and tag combination appears more
                 than once in the list. For these cases, the first occurrence of the item will be used.</p>
 <h2 id="hints">Hints and Tips!</h2>
 <div id="bullets">
 <ul>
-<li>When the dialog first appears, the Block Name field will take focus. The user can then cycle between the Block Name, 
+<li>When the dialog first appears, the Block Name field will take focus. The user can then cycle between the Block Name,
                         Attribute Tag and Attribute Value fields by pressing '<span class="fixw">Enter</span>', finally adding the item to the list by
                         pressing '<span class="fixw">Enter</span>' from within the Value field.</li>
 <li>Drawing files may be added and removed to and from the left and right list box panels by double clicking on the files.</li>

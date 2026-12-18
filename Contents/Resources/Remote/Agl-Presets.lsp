@@ -56,20 +56,20 @@
 
 ;;-------------------------=={ Presets }==------------------------;;
 
-;;  Value of the property prop of the spec of the tool key:
+;;;  Value of the property prop of the spec of the tool key:
 (defun Remote>>Agl:PresetProp (key prop)
   (cdr (assoc prop (cdr (assoc key *agl:presetspecs*))))
 )
 
-;;  Default presets file of the tool key:
+;;;  Default presets file of the tool key:
 (defun Remote>>Agl:PresetDefault (key)
   (strcat *agl:res "\\" (Remote>>Agl:PresetProp key 'file))
 )
 
-;;  Presets file of the tool key to read: the user copy when there is one, else the default
-;;  (see Agl:UserFile in AggioCad.mnl). With (head . n) in its spec, a user copy whose header
-;;  does not begin with the first n names of the header of the tool (any case) is another file
-;;  of the same name (of an older version): the default is read in its place:
+;;;  Presets file of the tool key to read: the user copy when there is one, else the default
+;;;  (see Agl:UserFile in AggioCad.mnl). With (head . n) in its spec, a user copy whose header
+;;;  does not begin with the first n names of the header of the tool (any case) is another file
+;;;  of the same name (of an older version): the default is read in its place:
 (defun Remote>>Agl:PresetFile (key / def fle n)
   (setq def (Remote>>Agl:PresetDefault key)
         fle (Agl:UserFile def)
@@ -86,17 +86,17 @@
   )
 )
 
-;;  Presets file of the tool key to write: the user copy:
+;;;  Presets file of the tool key to write: the user copy:
 (defun Remote>>Agl:PresetFileW (key)
   (Agl:UserFileW (Remote>>Agl:PresetDefault key))
 )
 
-;;  Rows of the presets file of the tool key (as many columns as its header):
+;;;  Rows of the presets file of the tool key (as many columns as its header):
 (defun Remote>>Agl:PresetCsv (key)
   (Agl:CsvRead (Remote>>Agl:PresetFile key) (length (Remote>>Agl:PresetProp key 'header)))
 )
 
-;;  Name -> its letters and digits in CamelCase ("Modular brick 2" -> "ModularBrick2"):
+;;;  Name -> its letters and digits in CamelCase ("Modular brick 2" -> "ModularBrick2"):
 (defun Remote>>Agl:PresetCamel (nam / up out)
   (setq up  T
         out ""
@@ -112,8 +112,8 @@
   out
 )
 
-;;  Give the presets of lst without id ("") a custom id made from their name,
-;;  unique in lst (cu-Test, cu-Test2...):
+;;;  Give the presets of lst without id ("") a custom id made from their name,
+;;;  unique in lst (cu-Test, cu-Test2...):
 (defun Remote>>Agl:PresetIds (lst / ids base id i)
   (setq ids (mapcar '(lambda (r) (strcase (car r))) lst))
   (mapcar
@@ -135,11 +135,11 @@
   )
 )
 
-;;  Clean the rows read from the presets file of the tool key. defs are the default
-;;  presets of the App (nil when the App is not loaded: the default ids are then told
-;;  apart by their prefix). Any other id that is not a custom id (cu-...), or a repeated
-;;  custom id, is cleared; rows without name or column 3 (unless the tool says it may be
-;;  empty, blank3) and repeated default ids are dropped; then the presets without id get one:
+;;;  Clean the rows read from the presets file of the tool key. defs are the default
+;;;  presets of the App (nil when the App is not loaded: the default ids are then told
+;;;  apart by their prefix). Any other id that is not a custom id (cu-...), or a repeated
+;;;  custom id, is cleared; rows without name or column 3 (unless the tool says it may be
+;;;  empty, blank3) and repeated default ids are dropped; then the presets without id get one:
 (defun Remote>>Agl:PresetClean (key rows defs / lst)
   (foreach row rows
     (cond
@@ -162,14 +162,14 @@
   (Remote>>Agl:PresetIds (reverse lst))
 )
 
-;;  Read the presets of the tool key with the default presets defs of its App. Each row
-;;  goes through the App function fix (values in upper case...), then the rows are
-;;  cleaned (see above) and the default presets missing from the file are added with
-;;  their default values. A read is kept (*pst:readcache*: ((key stamp . presets) ...)) and
-;;  given again while none of the data files it depends on changed (see
-;;  Remote>>Agl:PresetStamps) and with the same fix and the same number of defaults: the 860
-;;  assemblies of the building code, read and cleaned again each time a preset window or a
-;;  tab of the Manager opened, took seconds:
+;;;  Read the presets of the tool key with the default presets defs of its App. Each row
+;;;  goes through the App function fix (values in upper case...), then the rows are
+;;;  cleaned (see above) and the default presets missing from the file are added with
+;;;  their default values. A read is kept (*pst:readcache*: ((key stamp . presets) ...)) and
+;;;  given again while none of the data files it depends on changed (see
+;;;  Remote>>Agl:PresetStamps) and with the same fix and the same number of defaults: the 860
+;;;  assemblies of the building code, read and cleaned again each time a preset window or a
+;;;  tab of the Manager opened, took seconds:
 (defun Remote>>Agl:PresetRead (key defs fix / stm hit lst miss)
   (setq stm (list (Remote>>Agl:PresetStamps) fix (length defs))
         hit (assoc key *pst:readcache*)
@@ -192,11 +192,11 @@
   )
 )
 
-;;  The same read by AggioCad.Core when it is loaded, the same rows (checked by the witness
-;;  files): the assemblies of Quick Draw read with their own fix and defaults (Agl:AsmRead, in
-;;  millimetres as they are written: the factor 1.0). nil for any other read, or when the Lisp
-;;  reads them (see Installer\Core\Data\Assemblies.cs). The 860 assemblies fixed and cleaned in
-;;  Lisp took a second in each drawing the Assembly Presets tab opened in:
+;;;  The same read by AggioCad.Core when it is loaded, the same rows (checked by the witness
+;;;  files): the assemblies of Quick Draw read with their own fix and defaults (Agl:AsmRead, in
+;;;  millimetres as they are written: the factor 1.0). nil for any other read, or when the Lisp
+;;;  reads them (see Installer\Core\Data\Assemblies.cs). The 860 assemblies fixed and cleaned in
+;;;  Lisp took a second in each drawing the Assembly Presets tab opened in:
 (defun Remote>>Agl:PresetReadCore (key defs fix)
   (if (and (= "QuickDrawAssembly" key)
            (eq 'Agl:QuickDrawAsmFix fix)
@@ -208,10 +208,10 @@
   )
 )
 
-;;  The date and size of every data file a read of presets depends on: the presets of every
-;;  tool (the fix of Quick Draw reads the materials, that of the materials the hatch presets)
-;;  and the groups (a row gets the case of its group). The user copy of each, else the
-;;  default. Read again when one of them changes, in DynALisp or out of it (Excel):
+;;;  The date and size of every data file a read of presets depends on: the presets of every
+;;;  tool (the fix of Quick Draw reads the materials, that of the materials the hatch presets)
+;;;  and the groups (a row gets the case of its group). The user copy of each, else the
+;;;  default. Read again when one of them changes, in DynALisp or out of it (Excel):
 (defun Remote>>Agl:PresetStamps ()
   (mapcar '(lambda (f) (list f (vl-file-systime f) (vl-file-size f)))
           (append (mapcar '(lambda (s) (Agl:UserFile (Remote>>Agl:PresetDefault (car s)))) *agl:presetspecs*)
@@ -223,14 +223,14 @@
 ;;  The presets read (Remote>>Agl:PresetRead), read again when DynALisp loads:
 (setq *pst:readcache* nil)
 
-;;  What is made from the data files the same way in every drawing and is slow to make (the
-;;  860 assemblies read and fixed, what Quick Draw shows of them) is kept for the whole session
-;;  on the blackboard, under name: (key . value). f is applied to args only when what it is
-;;  made from differs from the key kept: key (what the caller adds: the units of the drawing...)
-;;  with Remote>>Agl:SessionStamps. A drawing opened after the first one gets it without making
-;;  it. vl-bb-ref gives a copy of what it holds, so the keys are kept apart
-;;  (*agl:sessionkeys*: ((name . key) ...)), and the value is copied only when its key is the
-;;  one asked. Each part is timed in the Manager (Pst-DiagnosticsAggioCad):
+;;;  What is made from the data files the same way in every drawing and is slow to make (the
+;;;  860 assemblies read and fixed, what Quick Draw shows of them) is kept for the whole session
+;;;  on the blackboard, under name: (key . value). f is applied to args only when what it is
+;;;  made from differs from the key kept: key (what the caller adds: the units of the drawing...)
+;;;  with Remote>>Agl:SessionStamps. A drawing opened after the first one gets it without making
+;;;  it. vl-bb-ref gives a copy of what it holds, so the keys are kept apart
+;;;  (*agl:sessionkeys*: ((name . key) ...)), and the value is copied only when its key is the
+;;;  one asked. Each part is timed in the Manager (Pst-DiagnosticsAggioCad):
 (defun Remote>>Agl:SessionKept (name key f args / keys v)
   (setq key  (cons (Remote>>Agl:SessionStamps) key)
         keys (vl-bb-ref '*agl:sessionkeys*)
@@ -246,12 +246,12 @@
   )
 )
 
-;;  What every drawing reads alike: the date and size of every presets file and groups file
-;;  (Remote>>Agl:PresetStamps: the presets, the assemblies, the materials, the hatch presets),
-;;  the count of the data files written by DynALisp in the session (*agl:datawrites*, see
-;;  Agl:CsvWrite: a file written twice in the same second at the same size), and the
-;;  date of the defaults of the presets (read with a user copy: the default assemblies) and of
-;;  the files of the code that makes what is kept (both changed by a git pull in the session):
+;;;  What every drawing reads alike: the date and size of every presets file and groups file
+;;;  (Remote>>Agl:PresetStamps: the presets, the assemblies, the materials, the hatch presets),
+;;;  the count of the data files written by DynALisp in the session (*agl:datawrites*, see
+;;;  Agl:CsvWrite: a file written twice in the same second at the same size), and the
+;;;  date of the defaults of the presets (read with a user copy: the default assemblies) and of
+;;;  the files of the code that makes what is kept (both changed by a git pull in the session):
 (defun Remote>>Agl:SessionStamps ()
   (list (Remote>>Agl:PresetStamps)
         (vl-bb-ref '*agl:datawrites*)
@@ -262,9 +262,9 @@
   )
 )
 
-;;  Write the presets file of the tool key, the new custom presets getting their id
-;;  first. Returns T on success (nil if the file is open in Excel). The reads kept are
-;;  dropped, even when the date of the file did not change (written in the same second):
+;;;  Write the presets file of the tool key, the new custom presets getting their id
+;;;  first. Returns T on success (nil if the file is open in Excel). The reads kept are
+;;;  dropped, even when the date of the file did not change (written in the same second):
 (defun Remote>>Agl:PresetWrite (key lst)
   (setq *pst:readcache* nil)
   (Agl:CsvWrite (cons (Remote>>Agl:PresetProp key 'header) (Remote>>Agl:PresetIds lst))
@@ -272,8 +272,8 @@
   )
 )
 
-;;  Preset id of the tool key, with the values edited by the user (defs and fix: see
-;;  Remote>>Agl:PresetRead):
+;;;  Preset id of the tool key, with the values edited by the user (defs and fix: see
+;;;  Remote>>Agl:PresetRead):
 (defun Remote>>Agl:PresetGet (key defs fix id)
   (cond
     ((assoc id (Remote>>Agl:PresetRead key defs fix)))
@@ -283,14 +283,14 @@
 
 ;;-------------------------=={ Custom preset commands }==------------------------;;
 
-;;  Command of a custom preset id of the tool key: "cu-Test" -> "Pst-QuickDrawCustomTest"
+;;;  Command of a custom preset id of the tool key: "cu-Test" -> "Pst-QuickDrawCustomTest"
 (defun Remote>>Agl:PresetCmd (key id)
   (strcat (Remote>>Agl:PresetProp key 'cmd) (substr id 4))
 )
 
-;;  Command of the preset id of the tool key, default or custom (nil for a custom preset
-;;  without id yet, or a tool without commands): "qd-Brick" -> "Pst-QuickDrawBrick",
-;;  "cu-Test" -> "Pst-QuickDrawCustomTest"
+;;;  Command of the preset id of the tool key, default or custom (nil for a custom preset
+;;;  without id yet, or a tool without commands): "qd-Brick" -> "Pst-QuickDrawBrick",
+;;;  "cu-Test" -> "Pst-QuickDrawCustomTest"
 (defun Remote>>Agl:PresetCommand (key id)
   (cond
     ((or (= "" id) (not (Remote>>Agl:PresetProp key 'cmd))) nil)
@@ -299,8 +299,8 @@
   )
 )
 
-;;  The custom presets of every tool (with commands) as dynamic children of its main command:
-;;  ((COMMAND NAME DESCRIPTION PATH BODY) ...), see Agl:DynList in AggioCad.mnl.
+;;;  The custom presets of every tool (with commands) as dynamic children of its main command:
+;;;  ((COMMAND NAME DESCRIPTION PATH BODY) ...), see Agl:DynList in AggioCad.mnl.
 (defun Remote>>Agl:PresetChildren (/ key res)
   (foreach spec *agl:presetspecs*
     (setq key (car spec))
@@ -327,7 +327,7 @@
   (reverse res)
 )
 
-;;  Run the custom preset id of the tool key, loading its App first if needed:
+;;;  Run the custom preset id of the tool key, loading its App first if needed:
 (defun Remote>>Agl:PresetCustomRun (key id / path run rec)
   (setq path (Remote>>Agl:PresetProp key 'path)
         run  (Remote>>Agl:PresetProp key 'run)
@@ -359,10 +359,10 @@
 ;;  the witness of each window confirmed the plugin gives the same values; git keeps its code.
 ;;  What the Lisp alone knows is given to the window by the App:
 
-;;  The names an alias cannot take: ((NAME what-has-it) ...), the Lisp commands defined
-;;  (not the aliases of DynALisp: they are aliases) and the aliases of acad.pgp. The
-;;  commands of AutoCAD are checked once the window is closed (getcname, status -4 of the
-;;  window):
+;;;  The names an alias cannot take: ((NAME what-has-it) ...), the Lisp commands defined
+;;;  (not the aliases of DynALisp: they are aliases) and the aliases of acad.pgp. The
+;;;  commands of AutoCAD are checked once the window is closed (getcname, status -4 of the
+;;;  window):
 (defun Remote>>Agl:PresetCmdsTaken (/ defs res v)
   (setq defs (mapcar 'strcase *agl:aliasdefs*))
   (foreach a (atoms-family 1)

@@ -1,24 +1,41 @@
 # Build.ps1 - build the AggioCad setup: Releases\AggioCad-Setup-<version>.exe
 # Copyright (C) 2023  Samuel Martineau, GNU General Public License v3
-#
-#   powershell -ExecutionPolicy Bypass -File Installer\Build.ps1 [-Iscc <path of ISCC.exe>]
-#
-# The version is the AppVersion of PackageContents.xml, and CHANGELOG.md (What's New) must
-# have its "## <version>" section (written to Releases\build\notes.md, the notes of the
-# GitHub release, grouped by kind by Installer\Docs\BuildDocs.py --notes). The
-# setup holds the files git knows (committed or new,
-# never the ignored ones: User, MyTools...), without the dev files (Installer,
-# .github, .vscode, Conventions, AGENTS.md, the settings of the editor and the linters) and without the Docs (User Guide) and
-# DevDocs (Developer docs) folders of each module: the docs open on the website (Resources\DocsPages.txt, the list of its pages,
-# is installed), and a git clone has them to edit: Installer\Docs\BuildDocs.py --check
-# must find that list up to date. Needs git, Python 3 and Inno Setup 6.
-# Works in Windows PowerShell 5.1 and PowerShell 7 (the release workflow runs it).
+
+<#
+.SYNOPSIS
+    Build the AggioCad setup: Releases\AggioCad-Setup-<version>.exe.
+
+.DESCRIPTION
+    The version is the AppVersion of PackageContents.xml, and CHANGELOG.md (What's New) must
+    have its "## <version>" section (written to Releases\build\notes.md, the notes of the
+    GitHub release, grouped by kind by Installer\Docs\BuildDocs.py --notes).
+
+    The setup holds the files git knows (committed or new, never the ignored ones: User,
+    MyTools...), without the dev files (Installer, .github, .vscode, Conventions, AGENTS.md, the
+    settings of the editor and the linters) and without the Docs (User Guide) and DevDocs
+    (Developer docs) folders of each module: the docs open on the website
+    (Resources\DocsPages.txt, the list of its pages, is installed), and a git clone has them to
+    edit: Installer\Docs\BuildDocs.py --check must find that list up to date.
+
+    Needs git, Python 3 and Inno Setup 6. Works in Windows PowerShell 5.1 and PowerShell 7 (the
+    release workflow runs it).
+
+.PARAMETER Iscc
+    The path of ISCC.exe, the compiler of Inno Setup, when it is neither on the PATH nor where
+    Inno Setup 6 installs it.
+
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File Installer\Build.ps1
+
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File Installer\Build.ps1 -Iscc "D:\Inno Setup 6\ISCC.exe"
+#>
 
 param([string]$Iscc)
 
 $ErrorActionPreference = 'Stop'
-$repo  = Split-Path $PSScriptRoot -Parent
-$out   = Join-Path $repo 'Releases'
+$repo = Split-Path $PSScriptRoot -Parent
+$out = Join-Path $repo 'Releases'
 $build = Join-Path $out 'build'
 $stage = Join-Path $build 'bundle'
 

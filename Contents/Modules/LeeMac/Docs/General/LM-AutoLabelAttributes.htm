@@ -45,24 +45,24 @@
 <tr class="alt"><td>Original Page</td><td><a href="https://lee-mac.com/autolabelattributes.html" target="_blank">lee-mac.com/autolabelattributes.html</a></td></tr></table>
 </div>
 <h2>Program Description</h2>
-<p>This program will automatically populate a specific attribute tag with a unique label within a set of attributed blocks or 
+<p>This program will automatically populate a specific attribute tag with a unique label within a set of attributed blocks or
                 multileaders with attributed block content, automatically renumbering if blocks are added, copied or erased.</p>
-<p>The program uses an Object Reactor to monitor modification events for the set of all attributed blocks or multileaders (mleaders) 
+<p>The program uses an Object Reactor to monitor modification events for the set of all attributed blocks or multileaders (mleaders)
                 with a block name matching a block name or wildcard pattern specified within the program source code.</p>
-<p>Following modification to any matching attributed block or multileader, a Command Reactor will trigger the program to automatically 
+<p>Following modification to any matching attributed block or multileader, a Command Reactor will trigger the program to automatically
                 renumber a specific attribute tag held by all matching attributed blocks or multileaders in the active layout of the drawing.</p>
-<p>The block references or multileaders are numbered in the order in which they are encountered in the drawing database 
+<p>The block references or multileaders are numbered in the order in which they are encountered in the drawing database
                 of the active drawing (that is, the order in which the objects were created).</p>
-<p>The program also allows the user to specify a numbering prefix &amp; suffix, the starting number for the numbering, and the number of 
+<p>The program also allows the user to specify a numbering prefix &amp; suffix, the starting number for the numbering, and the number of
                 characters to be used for fixed length numbering with leading zeros (i.e. if the numbering length is set to <span class="fixw">2</span>,
                 the program will number the objects <span class="fixw">01,02,03,...,10,11,12</span>).</p>
-<p>The autonumbering functionality is automatically enabled on drawing startup when the program is loaded, and may be subsequently 
+<p>The autonumbering functionality is automatically enabled on drawing startup when the program is loaded, and may be subsequently
                 enabled or disabled manually using the commands <span class="fixw">autolabelon</span> &amp; <span class="fixw">autolabeloff</span>
                 respectively.</p>
-<p>For continuous operation it is recommended that the program is automatically loaded on drawing startup - please refer to my 
-                <a href="https://lee-mac.com/autoloading.html" target="_blank" title="Loading Programs Automatically">Loading Programs Automatically</a> tutorial if you are unsure 
+<p>For continuous operation it is recommended that the program is automatically loaded on drawing startup - please refer to my
+                <a href="https://lee-mac.com/autoloading.html" target="_blank" title="Loading Programs Automatically">Loading Programs Automatically</a> tutorial if you are unsure
                 how to accomplish this.</p>
-<p>For instructions on how to set up the program to work with your attributed blocks, please 
+<p>For instructions on how to set up the program to work with your attributed blocks, please
                 read the <a href="#instructions">Instructions for Running</a> section below.</p>
 <div class="cent">
 <h3>Demonstration of Automatic Renumbering</h3>
@@ -70,7 +70,7 @@
 <p><img alt="AutoLabel.gif" height="300" src="images/LM-AutoLabel.gif" width="500"/></p>
 </div>
 <h3 id="instructions">Instructions for Running</h3>
-<p><strong>This program will run automatically when loaded on drawing startup</strong> and may be subsequently enabled or disabled 
+<p><strong>This program will run automatically when loaded on drawing startup</strong> and may be subsequently enabled or disabled
                 using the commands <span class="fixw">autolabelon</span> and <span class="fixw">autolabeloff</span> respectively.</p>
 <p>The following instructions explain how to configure the program to automatically label an attribute within a specific block:</p>
 <div class="spacedbullets">
@@ -104,10 +104,10 @@
                         specify a starting number for the numbering, specify a number of characters for fixed length numbering (as described above), configure
                         whether the application is enabled by default on drawing startup, and specify whether the program should renumber attributed blocks,
                         multileaders with attributed block content, or both.</li>
-<li>Note that the block name &amp; attribute tag parameters are <u>not</u> case-sensitive and may use wildcard patterns to 
+<li>Note that the block name &amp; attribute tag parameters are <u>not</u> case-sensitive and may use wildcard patterns to
                         match multiple block names or attribute tags.</li>
 <li>When you are satisfied with the configuration, save the modified file.</li>
-<li>Load the program as usual. (Refer to 
+<li>Load the program as usual. (Refer to
                         <a href="https://lee-mac.com/runlisp.html" target="_blank" title="How to Run an AutoLISP Program">How to Run an AutoLISP Program</a> for instructions).</li>
 </ul>
 </div>

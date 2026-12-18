@@ -26,9 +26,8 @@
 
 ;;-------------------------=={ Commands }==------------------------;;
 
-;; Lineweight Monitor
-;; Turns on or off a box beside the cursor with the object under it: its layer, color, linetype and lineweight as set and as shown, its pen and the width it is shown at.
-
+;;; Lineweight Monitor
+;;; Turns on or off a box beside the cursor with the object under it: its layer, color, linetype and lineweight as set and as shown, its pen and the width it is shown at.
 (defun c:Agl-LineweightMonitor (/ r)
   (if Agl:LineweightMonitor
     (progn

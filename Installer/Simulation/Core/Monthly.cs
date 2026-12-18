@@ -39,16 +39,6 @@ namespace AggioCad.Simulation.Core
     {
         public static readonly int[] Days = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
 
-        public class Month
-        {
-            public bool Condenses;      // with every cell dry: does vapour condense in it?
-            public double Condensed;    // g/m condensed over the month (of the balance)
-            public double Dried;        // g/m dried over the month
-            public double Water;        // g/m held at its end
-            public int Wet;             // the cells that hold water at its end
-            public bool Converged = true;
-        }
-
         public Detail Detail;
         public Month[] Months = new Month[12];   // January first
         public Thermal[] Heat = new Thermal[12]; // the heat flow of each month
@@ -61,10 +51,12 @@ namespace AggioCad.Simulation.Core
         public double Remaining;                 // g/m still held at the end of the twelve months
         public bool Dries = true;                // every cell dry at the end of the twelve months
 
-        // The detail d, the conductivity (W/(m.K)) and the vapour permeability (ng/(Pa.s.m)) of each
-        // region, the surface resistance of each climate (m2.K/W), the temperature (C) and the
-        // relative humidity (%) of each climate for each month (temp[m][region], rh[m][region],
-        // January first), and the metres of a drawing unit:
+        /// <summary>
+        /// The detail d, the conductivity (W/(m.K)) and the vapour permeability (ng/(Pa.s.m)) of each
+        /// region, the surface resistance of each climate (m2.K/W), the temperature (C) and the
+        /// relative humidity (%) of each climate for each month (temp[m][region], rh[m][region],
+        /// January first), and the metres of a drawing unit:
+        /// </summary>
         public static Monthly Solve(Detail d, double[] lambda, double[] delta, double[] rs, double[][] temp, double[][] rh, double metres)
         {
             int n = d.Grid.Nx * d.Grid.Ny;
@@ -85,13 +77,16 @@ namespace AggioCad.Simulation.Core
                 var v = Vapour.Solve(d, delta, rh[m], heat[m], temp[m], metres);
                 res.Months[m] = new Month { Condenses = v.Total() > 0, Converged = v.Converged };
             }
+
             int any = 0;
             for (int m = 0; m < 12; m++) if (res.Months[m].Condenses) any++;
             if (any == 0) return res;
             res.Start = 0;
             if (any < 12)
+            {
                 for (int m = 0; m < 12; m++)
                     if (res.Months[m].Condenses && !res.Months[(m + 11) % 12].Condenses) { res.Start = m; break; }
+            }
 
             // The twelve months of the balance:
             var water = new double[n];
@@ -114,8 +109,10 @@ namespace AggioCad.Simulation.Core
                         else mo.Dried += Math.Min(-add, water[c]);
                         water[c] = Math.Max(0, water[c] + add);
                     }
+
                     if (water[c] > 0) { mo.Wet++; total += water[c]; }
                 }
+
                 mo.Water = total;
                 if (total > res.MaxWater)
                 {
@@ -127,17 +124,28 @@ namespace AggioCad.Simulation.Core
                     res.MaxVapour = v;
                 }
             }
+
             res.Remaining = 0;
             foreach (var w in water) res.Remaining += w;
             res.Dries = res.Remaining == 0;
             return res;
         }
 
-        static bool Same(double[] a, double[] b)
+        private static bool Same(double[] a, double[] b)
         {
             for (int i = 0; i < a.Length; i++)
                 if (!(a[i] == b[i] || (double.IsNaN(a[i]) && double.IsNaN(b[i])))) return false;
             return true;
+        }
+
+        public class Month
+        {
+            public bool Condenses;      // with every cell dry: does vapour condense in it?
+            public double Condensed;    // g/m condensed over the month (of the balance)
+            public double Dried;        // g/m dried over the month
+            public double Water;        // g/m held at its end
+            public int Wet;             // the cells that hold water at its end
+            public bool Converged = true;
         }
     }
 }

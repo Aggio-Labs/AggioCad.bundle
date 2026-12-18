@@ -113,21 +113,31 @@ using System.Windows.Input;
 
 namespace AggioCad.Windows
 {
-    // An item of the list of the presets, shown by the ItemTemplate of the list:
+    /// <summary>
+    /// An item of the list of the presets, shown by the ItemTemplate of the list:
+    /// </summary>
     public sealed class PresetItem : INotifyPropertyChanged
     {
-        string _spec, _group, _name, _aliases, _count;
+        private string _spec;
+        private string _group;
+        private string _name;
+        private string _aliases;
+        private string _count;
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
         public int Index { get; internal set; }
         public string Spec { get => _spec; set => Set(ref _spec, value, "Spec"); }
         public string Group { get => _group; set => Set(ref _group, value, "Group"); }
         public string Name { get => _name; set => Set(ref _name, value, "Name"); }
         public string Aliases { get => _aliases; set => Set(ref _aliases, value, "Aliases"); }
-        // its number of variants (pst/family), "" for a family of one:
+
+        /// <summary>
+        /// its number of variants (pst/family), "" for a family of one:
+        /// </summary>
         public string Count { get => _count; set => Set(ref _count, value, "Count"); }
 
-        public event PropertyChangedEventHandler PropertyChanged;
-
-        void Set(ref string field, string value, string name)
+        private void Set(ref string field, string value, string name)
         {
             if (field == value) return;
             field = value;
@@ -135,59 +145,71 @@ namespace AggioCad.Windows
         }
     }
 
-    sealed class PresetEditor
+    internal sealed class PresetEditor
     {
         public const string RowsKey = "pst/rows";
-        const int GroupCol = 1, NameCol = 2;
-        static readonly StringComparer Ic = StringComparer.OrdinalIgnoreCase;
-        static readonly string[] Sorts = { "Name", "Group" };
+        private const int GroupCol = 1;
+        private const int NameCol = 2;
+        private static readonly StringComparer Ic = StringComparer.OrdinalIgnoreCase;
+        private static readonly string[] Sorts = { "Name", "Group" };
 
-        sealed class Field
-        {
-            public string Key;
-            public int Col;
-            public bool Inv, Up;
-            public FrameworkElement El;
-            public List<string> Vals;
-        }
+        private readonly View _v;
+        private readonly Session _s;
+        private readonly List<string[]> _rows;
+        private readonly List<string[]> _defs;
+        private readonly List<string[]> _mats;
+        private readonly List<string[]> _als;
+        private readonly string[] _new;
+        private readonly List<Field> _fields = new List<Field>();
+        private readonly Dictionary<string, string> _taken = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private readonly ObservableCollection<PresetItem> _items = new ObservableCollection<PresetItem>();
+        private readonly bool _cmds;
+        private readonly string _base;
+        private readonly string _cmd;
+        private readonly string _noun;
+        private readonly string _title;
+        private readonly string _specBy;
+        private readonly string _blankBy;
+        private readonly string _outlineBy;
+        private readonly string _prefix;
+        private readonly string _matNoun;
+        private readonly bool _matFree;
+        private readonly int _matCol = -1, _specCol = -1, _followCol = -1, _viewCol = -1;
+        private readonly int[] _followTo = new int[0];
+        private readonly List<string[]> _follow;
+        private readonly int[] _hatchCols = new int[0];
+        private readonly List<string[]> _pats;
+        private readonly double _ds = 1.0;
+        private readonly int _famCol = -1, _famDescCol = -1;
+        private readonly HashSet<int> _famCols = new HashSet<int>();
+        private readonly List<KeyValuePair<int, string>> _famLabel = new List<KeyValuePair<int, string>>();
 
-        readonly View _v;
-        readonly Session _s;
-        readonly List<string[]> _rows, _defs, _mats, _als;
-        readonly string[] _new;
-        readonly List<Field> _fields = new List<Field>();
-        readonly Dictionary<string, string> _taken = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        readonly ObservableCollection<PresetItem> _items = new ObservableCollection<PresetItem>();
-        readonly bool _cmds;
-        readonly string _base, _cmd, _noun, _title, _specBy, _blankBy, _outlineBy, _prefix, _matNoun;
-        readonly bool _matFree;
-        readonly int _matCol = -1, _specCol = -1, _followCol = -1, _viewCol = -1;
-        readonly int[] _followTo = new int[0];
-        readonly List<string[]> _follow;
-        readonly int[] _hatchCols = new int[0];
-        readonly List<string[]> _pats;
-        readonly double _ds = 1.0;
-        readonly int _famCol = -1, _famDescCol = -1;
-        readonly HashSet<int> _famCols = new HashSet<int>();
-        readonly List<KeyValuePair<int, string>> _famLabel = new List<KeyValuePair<int, string>>();
+        private readonly ListBox _list;
+        private readonly ListBox _alsList;
+        private readonly TextBox _flt;
+        private readonly TextBox _aln;
+        private readonly ComboBox _srt;
+        private readonly ComboBox _shg;
+        private readonly ComboBox _mat;
+        private readonly ComboBox _mgr;
+        private readonly ComboBox _var;
+        private readonly TextBlock _pcn;
+        private readonly TextBlock _prm;
+        private readonly TextBlock _src;
+        private readonly TextBlock _ams;
+        private readonly HatchTile _mpv;
 
-        int _idx;
-        List<int> _sel = new List<int>();
-        string _shw = "";
-        string _bad;                       // the key of a value not valid (not stored), null else
-        List<string> _matIds = new List<string>();
-        List<string> _alst = new List<string>();
-        List<string> _shws = new List<string>();
-        List<string> _mgrs = new List<string>();
-        string _mgrVal = "";
-        List<int> _vars = new List<int>();
-        List<string> _varLabels = new List<string>();
-
-        readonly ListBox _list, _alsList;
-        readonly TextBox _flt, _aln;
-        readonly ComboBox _srt, _shg, _mat, _mgr, _var;
-        readonly TextBlock _pcn, _prm, _src, _ams;
-        readonly HatchTile _mpv;
+        private int _idx;
+        private List<int> _sel = new List<int>();
+        private string _shw = "";
+        private string _bad;                       // the key of a value not valid (not stored), null else
+        private List<string> _matIds = new List<string>();
+        private List<string> _alst = new List<string>();
+        private List<string> _shws = new List<string>();
+        private List<string> _mgrs = new List<string>();
+        private string _mgrVal = "";
+        private List<int> _vars = new List<int>();
+        private List<string> _varLabels = new List<string>();
 
         public PresetEditor(View v)
         {
@@ -224,12 +246,15 @@ namespace AggioCad.Windows
                 _followCol = Int(fw[0], -1);
                 _followTo = fw[1].Split(',').Select(x => Int(x, -1)).Where(c => c >= 0).ToArray();
             }
+
             _follow = Table("pst/follow/rows");
+
             // A preset that is itself a hatch (the hatch presets): its preview drawn from its
             // columns as they are edited (see HatchSpec):
             _hatchCols = (Val("pst/hatch") ?? "").Split(',').Select(x => Int(x.Trim(), -1)).ToArray();
             if (_hatchCols.Length != 6 || _hatchCols.Any(c => c < 0)) _hatchCols = new int[0];
             _pats = Table("pst/pats");
+
             // The families (pst/family), the columns given to all their variants (pst/famcols:
             // "1,6,13-14"), the label of a variant (pst/famlabel):
             var fm = (Val("pst/family") ?? "").Split(',');
@@ -246,6 +271,7 @@ namespace AggioCad.Windows
                     int a = Int(ab[0], -1), z = ab.Length > 1 ? Int(ab[1], -1) : a;
                     for (int c = a; a >= 0 && c <= z; c++) _famCols.Add(c);
                 }
+
                 foreach (var x in (Val("pst/famlabel") ?? "").Split(','))
                 {
                     int cut = x.IndexOf(':', StringComparison.Ordinal);
@@ -253,6 +279,7 @@ namespace AggioCad.Windows
                     if (col >= 0) _famLabel.Add(new KeyValuePair<int, string>(col, cut < 0 ? "" : x.Substring(cut + 1)));
                 }
             }
+
             if (double.TryParse(Val("pst/ds"), NumberStyles.Float, CultureInfo.InvariantCulture, out double ds) && ds > 0) _ds = ds;
 
             _list = (ListBox)v.Find("lst");
@@ -262,6 +289,7 @@ namespace AggioCad.Windows
             _srt = v.Find("srt") as ComboBox;
             _shg = v.Find("shg") as ComboBox;
             _mat = v.Find("mat") as ComboBox;
+
             // The group of the materials the material list lists (mgr/list): those groups,
             // then the other groups of the materials:
             if (_s.Lists.TryGetValue("mgr", out var mgrs) && mgrs != null && _matCol >= 0 && !_matFree)
@@ -272,6 +300,7 @@ namespace AggioCad.Windows
                     if (!_mgrs.Contains(g, Ic)) _mgrs.Add(g);
                 if (_mgr != null) _mgr.ItemsSource = _mgrs;
             }
+
             _pcn = v.Find("pcn") as TextBlock;
             _prm = v.Find("prm") as TextBlock;
             _src = v.Find("src") as TextBlock;
@@ -293,6 +322,7 @@ namespace AggioCad.Windows
                     fd.Vals = _s.Lists.TryGetValue(fd.Key + "/vals", out var vals) ? vals : labels;
                     if (fd.Key != "mat") c.ItemsSource = labels;
                 }
+
                 _fields.Add(fd);
             }
 
@@ -313,16 +343,174 @@ namespace AggioCad.Windows
             _shw = Val("pst.shw") ?? "";
         }
 
-        List<string[]> Table(string key) => _s.Rows.TryGetValue(key, out var t) ? t : (_s.Rows[key] = new List<string[]>());
+        /// <summary>
+        /// ---- Families (pst/family) ----
+        /// </summary>
+        private bool Fam => _famCol >= 0;
 
-        string Val(string key) => _s.Values.TryGetValue(key, out string v) ? v : null;
+        private List<string> SelFams => _sel.Select(FamOf).Distinct(Ic).ToList();
 
-        static int Int(string s, int def) =>
+        /// <summary>
+        /// How many are selected: the families, or the presets:
+        /// </summary>
+        private int SelCount => Fam ? SelFams.Count : _sel.Count;
+
+        private string[] Row => _rows.Count > 0 ? _rows[_idx] : new string[0];
+
+        private string Filter => (_flt?.Text ?? "").Trim();
+
+        private string Sort => _srt != null && _srt.SelectedIndex >= 0 && _srt.SelectedIndex < Sorts.Length ? Sorts[_srt.SelectedIndex] : "Name";
+
+        /// <summary>
+        /// What one preset is called (pst/noun without its plural: "preset", "material",
+        /// "assembly"):
+        /// </summary>
+        private string One => _noun.EndsWith("ies", StringComparison.Ordinal) ? _noun.Substring(0, _noun.Length - 3) + "y"
+                    : _noun.EndsWith("s", StringComparison.Ordinal) ? _noun.Substring(0, _noun.Length - 1) : _noun;
+
+        private int Ncols => Int(Val("pst/ncols"), int.MaxValue);
+
+        /// <summary>
+        /// ---- Aliases ----
+        /// </summary>
+        private string Acmd => Command(Cell(Row, 0));
+
+        private string PickedAlias => _alsList != null && _alsList.SelectedIndex >= 0 && _alsList.SelectedIndex < _alst.Count ? _alst[_alsList.SelectedIndex] : null;
+
+        /// <summary>
+        /// The keys the editor fills itself (not the view):
+        /// </summary>
+        public bool Owns(string key) =>
+            key == "lst" || key == "als" || key == "shg" || key == "mat" || key == "mgr" || key == "mpv" || (key == "var" && _var != null)
+            || _fields.Any(f => f.Key == key);
+
+        /// <summary>
+        /// ---- The preset shown ----
+        /// </summary>
+        public void Fill()
+        {
+            if (_rows.Count == 0) return;
+            Show();
+        }
+
+        /// <summary>
+        /// Enabled for the presets selected (after the rules of the view):
+        /// </summary>
+        public void Refresh()
+        {
+            var sel = _sel.Select(j => _rows[j]).ToList();
+            bool one = SelCount <= 1;
+            if (Fam)
+            {
+                Enable("fam", one);
+                Enable("var", one);
+                Enable("vnw", one && _rows.Count > 0);
+                Enable("vdl", one && _rows.Count > 0 && Def(Row) == null && Variants(FamOf(_idx)).Count > 1);
+            }
+
+            Enable("nam", one);
+            Enable("cpy", one);
+            Enable("del", sel.Count > 0 && sel.All(r => Def(r) == null));
+            Enable("rst", sel.Any(r => Def(r) is string[] d && !Same(r, d)));
+            Enable("als", one);
+            Enable("aln", one);
+            Enable("aad", one);
+            bool picked = one && _alsList != null && _alsList.SelectedIndex >= 0;
+            Enable("aren", picked);
+            Enable("adel", picked);
+        }
+
+        // ---- Changes ----
+
+        /// <summary>
+        /// A control changed by the user (its value already in the values):
+        /// </summary>
+        public void Changed(string key)
+        {
+            if (_rows.Count == 0) return;
+            if (key == "lst") { Picked(); return; }
+            if (key == "flt" || key == "srt") { Refilter(); return; }
+            if (key == "shg") { ShowPicked(); return; }
+            if (key == "als") { AliasPicked(); return; }
+            if (key == "mgr" && _mgr != null) { MgrPicked(); return; }
+            if (key == "var" && _var != null) { VarPicked(); return; }
+            var f = _fields.FirstOrDefault(x => x.Key == key);
+            if (f != null) FieldChanged(f);
+        }
+
+        /// <summary>
+        /// Before the presets selected change, the window closes or the list changes: a value
+        /// not valid is shown (false), unless its control is no longer enabled (its stored
+        /// value shown again):
+        /// </summary>
+        public bool Check()
+        {
+            if (_bad == null) return true;
+            var f = _fields.FirstOrDefault(x => x.Key == _bad);
+            if (f == null || !f.El.IsEnabled || !f.El.IsVisible)
+            {
+                _bad = null;
+                _v.Error("");
+                Show();
+                return true;
+            }
+
+            FieldChanged(f);
+            if (_bad == null) return true;
+            f.El.Focus();
+            if (f.El is TextBox x) x.SelectAll();
+            return false;
+        }
+
+        /// <summary>
+        /// ---- Buttons ----
+        /// </summary>
+        public bool Click(Button b)
+        {
+            switch (b.Name)
+            {
+                case "new": if (Check()) Add(NewRow()); return true;
+                case "cpy": if (Check()) Add(CopyRow()); return true;
+                case "del": if (Check()) Delete(); return true;
+                case "rst": Reset(); return true;
+                case "all": ResetAll(); return true;
+                case "vnw" when Fam: if (Check()) VariantAdd(); return true;
+                case "vdl" when Fam: if (Check()) VariantDelete(); return true;
+                case "aad": AliasAdd(); return true;
+                case "aren": AliasRename(); return true;
+                case "adel": AliasRemove(); return true;
+            }
+
+            // a sub-window on columns of the preset shown (not on the rows of a list, Rows.cs):
+            if (Win.GetOpen(b) is string file && Win.GetColumns(b) is string cols && !(_v.Rows?.HasSub(b) ?? false))
+            {
+                if (Check()) Sub(b, file, cols);
+                return true;
+            }
+
+            // a button of the window: the value shown must be valid first (Win.Close checks it)
+            return false;
+        }
+
+        /// <summary>
+        /// The column col of the preset shown, and a value given to it only (the rows of a list
+        /// of the window that it holds, Rows.cs: Win.RowsIn):
+        /// </summary>
+        internal string ShownCell(int col) => Cell(Row, col);
+
+        internal void PutShown(int col, string val)
+        {
+            if (_rows.Count == 0 || Cell(Row, col) == val) return;
+            _rows[_idx] = Put(_rows[_idx], col, val);
+            State();
+        }
+
+        private static int Int(string s, int def) =>
             int.TryParse((s ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) ? i : def;
 
-        static string Cell(string[] r, int col) => r != null && col >= 0 && col < r.Length ? r[col] ?? "" : "";
+        private static string Cell(string[] r, int col) => r != null && col >= 0 && col < r.Length ? r[col] ?? "" : "";
 
-        static string[] Put(string[] r, int col, string val)
+        private static string[] Put(string[] r, int col, string val)
         {
             if (col < 0) return r;
             if (col >= r.Length) Array.Resize(ref r, col + 1);
@@ -331,53 +519,10 @@ namespace AggioCad.Windows
             return r;
         }
 
-        void PutAll(int col, string val, bool one = false)
-        {
-            foreach (int j in one ? new List<int> { _idx } : Targets(col)) _rows[j] = Put(_rows[j], col, val);
-        }
-
-        // ---- Families (pst/family) ----
-
-        bool Fam => _famCol >= 0;
-
-        // The family of the preset i (its name when it has none), or the preset itself:
-        string FamOf(int i)
-        {
-            if (!Fam) return i.ToString(CultureInfo.InvariantCulture);
-            string f = Cell(_rows[i], _famCol);
-            return f.Length > 0 ? f : Cell(_rows[i], NameCol);
-        }
-
-        // The variants of the family f, by name ("B6a" before "B6b", "W2" before "W10"):
-        List<int> Variants(string f) =>
-            Enumerable.Range(0, _rows.Count).Where(i => Ic.Equals(FamOf(i), f))
-                      .OrderBy(i => Natural(Cell(_rows[i], NameCol)), StringComparer.Ordinal).ThenBy(i => i).ToList();
-
-        List<string> SelFams => _sel.Select(FamOf).Distinct(Ic).ToList();
-
-        // How many are selected: the families, or the presets:
-        int SelCount => Fam ? SelFams.Count : _sel.Count;
-
-        // The presets selected are every variant of the families selected:
-        void FamSel()
-        {
-            if (!Fam || _rows.Count == 0) return;
-            var fs = SelFams;
-            if (!fs.Contains(FamOf(_idx), Ic)) fs.Add(FamOf(_idx));
-            _sel = Enumerable.Range(0, _rows.Count).Where(i => fs.Contains(FamOf(i), Ic)).ToList();
-        }
-
-        // The presets a value of the column col is given to: with families, every variant of
-        // the families selected for a column of the family (pst/famcols), else the variant
-        // shown while one family is selected:
-        IEnumerable<int> Targets(int col)
-        {
-            if (!Fam || _famCols.Contains(col) || SelCount > 1) return _sel;
-            return new List<int> { _idx };
-        }
-
-        // "W10b" -> "W0000000010b": the numbers of a name sorted as numbers:
-        static string Natural(string s)
+        /// <summary>
+        /// "W10b" -&gt; "W0000000010b": the numbers of a name sorted as numbers:
+        /// </summary>
+        private static string Natural(string s)
         {
             var sb = new System.Text.StringBuilder();
             string u = (s ?? "").ToUpperInvariant();
@@ -390,22 +535,96 @@ namespace AggioCad.Windows
                     sb.Append(u.Substring(i, j - i).TrimStart('0').PadLeft(10, '0'));
                     i = j;
                 }
-                else sb.Append(u[i++]);
+                else
+                {
+                    sb.Append(u[i++]);
+                }
             }
+
             return sb.ToString();
         }
 
-        // A rating in minutes as the building code writes it: "45" -> "45 min", "90" -> "1.5 h":
-        static string Minutes(string v)
+        /// <summary>
+        /// A rating in minutes as the building code writes it: "45" -&gt; "45 min", "90" -&gt; "1.5 h":
+        /// </summary>
+        private static string Minutes(string v)
         {
             if (!int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int n)) return v;
             return n >= 60 && n % 30 == 0 ? (n / 60.0).ToString("0.#", CultureInfo.InvariantCulture) + " h" : n + " min";
         }
 
-        // What the list var shows of the variant r: its name, then its values of pst/famlabel
-        // ("9:min,10:NLB:min,11:STC": a column, the word written before its value, min for
-        // minutes), each one but a value the same as that of the column before it:
-        string VarLabel(string[] r)
+        /// <summary>
+        /// "Modular brick 2" -&gt; "ModularBrick2" (Remote&gt;&gt;Agl:PresetCamel):
+        /// </summary>
+        private static string Camel(string name)
+        {
+            var sb = new System.Text.StringBuilder();
+            bool up = true;
+            foreach (char c in name ?? "")
+            {
+                bool alnum = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+                if (!alnum) { up = true; continue; }
+                sb.Append(up && c >= 'a' && c <= 'z' ? char.ToUpperInvariant(c) : c);
+                up = false;
+            }
+
+            return sb.ToString();
+        }
+
+        private List<string[]> Table(string key) => _s.Rows.TryGetValue(key, out var t) ? t : (_s.Rows[key] = new List<string[]>());
+
+        private string Val(string key) => _s.Values.TryGetValue(key, out string v) ? v : null;
+
+        private void PutAll(int col, string val, bool one = false)
+        {
+            foreach (int j in one ? new List<int> { _idx } : Targets(col)) _rows[j] = Put(_rows[j], col, val);
+        }
+
+        /// <summary>
+        /// The family of the preset i (its name when it has none), or the preset itself:
+        /// </summary>
+        private string FamOf(int i)
+        {
+            if (!Fam) return i.ToString(CultureInfo.InvariantCulture);
+            string f = Cell(_rows[i], _famCol);
+            return f.Length > 0 ? f : Cell(_rows[i], NameCol);
+        }
+
+        /// <summary>
+        /// The variants of the family f, by name ("B6a" before "B6b", "W2" before "W10"):
+        /// </summary>
+        private List<int> Variants(string f) =>
+            Enumerable.Range(0, _rows.Count).Where(i => Ic.Equals(FamOf(i), f))
+                      .OrderBy(i => Natural(Cell(_rows[i], NameCol)), StringComparer.Ordinal).ThenBy(i => i).ToList();
+
+        /// <summary>
+        /// The presets selected are every variant of the families selected:
+        /// </summary>
+        private void FamSel()
+        {
+            if (!Fam || _rows.Count == 0) return;
+            var fs = SelFams;
+            if (!fs.Contains(FamOf(_idx), Ic)) fs.Add(FamOf(_idx));
+            _sel = Enumerable.Range(0, _rows.Count).Where(i => fs.Contains(FamOf(i), Ic)).ToList();
+        }
+
+        /// <summary>
+        /// The presets a value of the column col is given to: with families, every variant of
+        /// the families selected for a column of the family (pst/famcols), else the variant
+        /// shown while one family is selected:
+        /// </summary>
+        private IEnumerable<int> Targets(int col)
+        {
+            if (!Fam || _famCols.Contains(col) || SelCount > 1) return _sel;
+            return new List<int> { _idx };
+        }
+
+        /// <summary>
+        /// What the list var shows of the variant r: its name, then its values of pst/famlabel
+        /// ("9:min,10:NLB:min,11:STC": a column, the word written before its value, min for
+        /// minutes), each one but a value the same as that of the column before it:
+        /// </summary>
+        private string VarLabel(string[] r)
         {
             var parts = new List<string>();
             string before = null;
@@ -420,12 +639,15 @@ namespace AggioCad.Windows
                 if (w.Contains("min")) v = Minutes(v);
                 parts.Add(word.Length > 0 ? word + " " + v : v);
             }
+
             string n = Cell(r, NameCol);
             return parts.Count == 0 ? n : n + "   " + string.Join(", ", parts);
         }
 
-        // The list var: the variants of the family shown, the one shown picked:
-        void VarFill()
+        /// <summary>
+        /// The list var: the variants of the family shown, the one shown picked:
+        /// </summary>
+        private void VarFill()
         {
             if (_var == null) return;
             _vars = _rows.Count == 0 ? new List<int>() : Variants(FamOf(_idx));
@@ -438,8 +660,10 @@ namespace AggioCad.Windows
             _s.Values["var"] = _vars.IndexOf(_idx).ToString(CultureInfo.InvariantCulture);
         }
 
-        // Another variant picked: the one shown (the value shown valid first):
-        void VarPicked()
+        /// <summary>
+        /// Another variant picked: the one shown (the value shown valid first):
+        /// </summary>
+        private void VarPicked()
         {
             int i = _var.SelectedIndex;
             if (i < 0 || i >= _vars.Count || _vars[i] == _idx) return;
@@ -449,9 +673,11 @@ namespace AggioCad.Windows
             Show();
         }
 
-        // The name of a new variant of the family f: f and the first letter no preset has
-        // (B6 -> B6f; "Wall 2" -> "Wall 2 b"):
-        string NextVariant(string f)
+        /// <summary>
+        /// The name of a new variant of the family f: f and the first letter no preset has
+        /// (B6 -&gt; B6f; "Wall 2" -&gt; "Wall 2 b"):
+        /// </summary>
+        private string NextVariant(string f)
         {
             string sep = f.Length > 0 && char.IsDigit(f[f.Length - 1]) ? "" : " ";
             for (char c = 'a'; c <= 'z'; c++)
@@ -459,11 +685,14 @@ namespace AggioCad.Windows
                 string n = f + sep + c;
                 if (!_rows.Any(r => Ic.Equals(Cell(r, NameCol), n))) return n;
             }
+
             return Unique(f + sep + "z", -1);
         }
 
-        // New variant: a copy of the variant shown, after it, its name selected:
-        void VariantAdd()
+        /// <summary>
+        /// New variant: a copy of the variant shown, after it, its name selected:
+        /// </summary>
+        private void VariantAdd()
         {
             if (_rows.Count == 0 || SelCount > 1) return;
             string f = FamOf(_idx);
@@ -479,8 +708,10 @@ namespace AggioCad.Windows
             Focus("nam");
         }
 
-        // Delete variant: a custom variant of a family that has others:
-        void VariantDelete()
+        /// <summary>
+        /// Delete variant: a custom variant of a family that has others:
+        /// </summary>
+        private void VariantDelete()
         {
             if (_rows.Count == 0 || SelCount > 1 || Def(Row) != null) return;
             string f = FamOf(_idx);
@@ -495,8 +726,10 @@ namespace AggioCad.Windows
             Show();
         }
 
-        // A family name not taken by another family than those of skip (" (2)"...):
-        string UniqueFam(string name, ICollection<int> skip)
+        /// <summary>
+        /// A family name not taken by another family than those of skip (" (2)"...):
+        /// </summary>
+        private string UniqueFam(string name, ICollection<int> skip)
         {
             string n = name;
             for (int i = 2; Enumerable.Range(0, _rows.Count).Any(j => !skip.Contains(j) && Ic.Equals(FamOf(j), n)); i++)
@@ -504,7 +737,7 @@ namespace AggioCad.Windows
             return n;
         }
 
-        void Focus(string key)
+        private void Focus(string key)
         {
             if (_v.Find(key) is TextBox t)
             {
@@ -513,29 +746,13 @@ namespace AggioCad.Windows
             }
         }
 
-        string[] Row => _rows.Count > 0 ? _rows[_idx] : new string[0];
-
-        // The column col of the preset shown, and a value given to it only (the rows of a list
-        // of the window that it holds, Rows.cs: Win.RowsIn):
-        internal string ShownCell(int col) => Cell(Row, col);
-
-        internal void PutShown(int col, string val)
-        {
-            if (_rows.Count == 0 || Cell(Row, col) == val) return;
-            _rows[_idx] = Put(_rows[_idx], col, val);
-            State();
-        }
-
-        // The keys the editor fills itself (not the view):
-        public bool Owns(string key) =>
-            key == "lst" || key == "als" || key == "shg" || key == "mat" || key == "mgr" || key == "mpv" || (key == "var" && _var != null)
-            || _fields.Any(f => f.Key == key);
-
         // ---- Values and rules ----
 
-        // The value of key for the preset r, as a rule reads it (a checkbox "1" / "0", the
-        // value stored for a list); pst/solid: its material is a solid fill:
-        string RowGet(string[] r, string key)
+        /// <summary>
+        /// The value of key for the preset r, as a rule reads it (a checkbox "1" / "0", the
+        /// value stored for a list); pst/solid: its material is a solid fill:
+        /// </summary>
+        private string RowGet(string[] r, string key)
         {
             if (key == "pst/solid") return Solid(r) ? "1" : "0";
             var f = _fields.FirstOrDefault(x => x.Key == key);
@@ -545,20 +762,22 @@ namespace AggioCad.Windows
             return v;
         }
 
-        string[] MatOf(string[] r) =>
+        private string[] MatOf(string[] r) =>
             _matCol < 0 ? null : _mats.FirstOrDefault(m => m.Length > 0 && m[0] == Cell(r, _matCol));
 
-        // The cell of the material m for the preset r: its Cut (spec 3, pattern 4), or its
-        // Surface (5, 6) while the view of r (pst/matview) is Surface:
-        string MatCell(string[] r, string[] m, int i) =>
+        /// <summary>
+        /// The cell of the material m for the preset r: its Cut (spec 3, pattern 4), or its
+        /// Surface (5, 6) while the view of r (pst/matview) is Surface:
+        /// </summary>
+        private string MatCell(string[] r, string[] m, int i) =>
             _viewCol >= 0 && m != null && m.Length > i + 2 && Ic.Equals(Cell(r, _viewCol), "Surface") ? Cell(m, i + 2) : Cell(m, i);
 
-        bool Solid(string[] r) => string.Equals(MatCell(r, MatOf(r), 4), "SOLID", StringComparison.OrdinalIgnoreCase);
+        private bool Solid(string[] r) => string.Equals(MatCell(r, MatOf(r), 4), "SOLID", StringComparison.OrdinalIgnoreCase);
 
         // The preview of the preset r: its own (an assembly), else a space while pst/blank holds
         // for it (no hatch), else the hatch of its material; outlined while pst/outline holds
         // for it (as the gallery shows it):
-        string Spec(string[] r)
+        private string Spec(string[] r)
         {
             string sp;
             if (_hatchCols.Length > 0) sp = HatchSpec(r);
@@ -569,14 +788,16 @@ namespace AggioCad.Windows
             return sp;
         }
 
-        // The preview of a preset that is a hatch (pst/hatch: the columns of its pattern, scale,
-        // angle, annotative, adaptive scaling and type), as Remote>>Agl:MaterialBand draws it:
-        // no pattern a space, SOLID a fill, else its pattern, from the .pat file pst/pats gives
-        // it ((PATTERN file metric) ...: "1" a metric pattern, its scale in mm), its scale in
-        // inches on paper divided by the drawing scale pst/ds, unless it keeps its size on paper
-        // (annotative or adaptive scaling, never a Model hatch), then its type (a Drafting
-        // hatch drawn 1:1, a Model one zoomed out to show its pattern):
-        string HatchSpec(string[] r)
+        /// <summary>
+        /// The preview of a preset that is a hatch (pst/hatch: the columns of its pattern, scale,
+        /// angle, annotative, adaptive scaling and type), as Remote&gt;&gt;Agl:MaterialBand draws it:
+        /// no pattern a space, SOLID a fill, else its pattern, from the .pat file pst/pats gives
+        /// it ((PATTERN file metric) ...: "1" a metric pattern, its scale in mm), its scale in
+        /// inches on paper divided by the drawing scale pst/ds, unless it keeps its size on paper
+        /// (annotative or adaptive scaling, never a Model hatch), then its type (a Drafting
+        /// hatch drawn 1:1, a Model one zoomed out to show its pattern):
+        /// </summary>
+        private string HatchSpec(string[] r)
         {
             string pat = Cell(r, _hatchCols[0]).Trim().ToUpperInvariant();
             if (pat.Length == 0) return "S?1";
@@ -594,35 +815,23 @@ namespace AggioCad.Windows
                                model ? "Model" : "Drafting");
         }
 
-        // ---- Commands and aliases ----
-
-        string Command(string id)
+        /// <summary>
+        /// ---- Commands and aliases ----
+        /// </summary>
+        private string Command(string id)
         {
             if (!_cmds || string.IsNullOrEmpty(id) || id.Length < 4) return null;
             return (id.StartsWith("cu-", StringComparison.OrdinalIgnoreCase) ? _cmd + id.Substring(3) : _base + id.Substring(3)).ToUpperInvariant();
         }
 
-        List<string> AliasesOf(string cmd) =>
+        private List<string> AliasesOf(string cmd) =>
             cmd == null ? new List<string>() :
             _als.Where(a => a.Length > 1 && Ic.Equals(a[1], cmd)).Select(a => a[0]).OrderBy(a => a, Ic).ToList();
 
-        // "Modular brick 2" -> "ModularBrick2" (Remote>>Agl:PresetCamel):
-        static string Camel(string name)
-        {
-            var sb = new System.Text.StringBuilder();
-            bool up = true;
-            foreach (char c in name ?? "")
-            {
-                bool alnum = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
-                if (!alnum) { up = true; continue; }
-                sb.Append(up && c >= 'a' && c <= 'z' ? char.ToUpperInvariant(c) : c);
-                up = false;
-            }
-            return sb.ToString();
-        }
-
-        // A custom id for the preset at index i, from its name, unique (Remote>>Agl:PresetIds):
-        void GiveId(int i)
+        /// <summary>
+        /// A custom id for the preset at index i, from its name, unique (Remote&gt;&gt;Agl:PresetIds):
+        /// </summary>
+        private void GiveId(int i)
         {
             if (Cell(_rows[i], 0).Length > 0) return;
             string camel = Camel(Cell(_rows[i], NameCol));
@@ -631,7 +840,7 @@ namespace AggioCad.Windows
             _rows[i] = Put(_rows[i], 0, id);
         }
 
-        string Prefix(string[] r)
+        private string Prefix(string[] r)
         {
             // "4|Polyline=PL-|*=QD-": by the value of column 4:
             var f = (_prefix ?? "").Split('|');
@@ -644,16 +853,16 @@ namespace AggioCad.Windows
                 string k = p.Substring(0, eq);
                 if (k == "*" || Ic.Equals(k, v)) return p.Substring(eq + 1);
             }
+
             return "";
         }
 
-        // ---- The list ----
+        /// <summary>
+        /// ---- The list ----
+        /// </summary>
+        private bool InShow(string[] r) => _shw.Length == 0 || Ic.Equals(_shw, Cell(r, GroupCol));
 
-        bool InShow(string[] r) => _shw.Length == 0 || Ic.Equals(_shw, Cell(r, GroupCol));
-
-        string Filter => (_flt?.Text ?? "").Trim();
-
-        bool Match(string[] r, string f)
+        private bool Match(string[] r, string f)
         {
             if (f.Length == 0) return true;
             bool has(string s) => (s ?? "").IndexOf(f, StringComparison.OrdinalIgnoreCase) >= 0;
@@ -661,18 +870,18 @@ namespace AggioCad.Windows
                    || has(Cell(MatOf(r), 2));
         }
 
-        string Sort => _srt != null && _srt.SelectedIndex >= 0 && _srt.SelectedIndex < Sorts.Length ? Sorts[_srt.SelectedIndex] : "Name";
-
-        string SortKey(int i)
+        private string SortKey(int i)
         {
             var r = _rows[i];
             if (Fam) return (Sort == "Group" ? Cell(r, GroupCol).ToUpperInvariant() + "\t" : "") + Natural(FamOf(i));
             return (Sort == "Group" ? Cell(r, GroupCol) + "\t" + Cell(r, NameCol) : Cell(r, NameCol)).ToUpperInvariant();
         }
 
-        // With families, a family listed when one of its variants is, or its name or its
-        // short description matches: its first variant (by name) stands for it:
-        List<int> ListedFams(bool pin)
+        /// <summary>
+        /// With families, a family listed when one of its variants is, or its name or its
+        /// short description matches: its first variant (by name) stands for it:
+        /// </summary>
+        private List<int> ListedFams(bool pin)
         {
             string f = Filter, shown = _rows.Count > 0 ? FamOf(_idx) : null;
             bool has(string s) => (s ?? "").IndexOf(f, StringComparison.OrdinalIgnoreCase) >= 0;
@@ -684,6 +893,7 @@ namespace AggioCad.Windows
                 bool fits = InShow(_rows[vs[0]]) && (f.Length == 0 || has(g.Key) || has(Cell(_rows[vs[0]], _famDescCol)) || vs.Any(i => Match(_rows[i], f)));
                 if (pinned || fits) l.Add(vs[0]);
             }
+
             l.Sort((a, b) =>
             {
                 int c = string.CompareOrdinal(SortKey(a), SortKey(b));
@@ -692,9 +902,11 @@ namespace AggioCad.Windows
             return l;
         }
 
-        // The presets listed: those of the Show group and of the filter, and the one shown
-        // when pin is true (the fields shown are those of a line of the list), sorted:
-        List<int> Listed(bool pin)
+        /// <summary>
+        /// The presets listed: those of the Show group and of the filter, and the one shown
+        /// when pin is true (the fields shown are those of a line of the list), sorted:
+        /// </summary>
+        private List<int> Listed(bool pin)
         {
             if (Fam) return ListedFams(pin);
             string f = Filter;
@@ -707,7 +919,7 @@ namespace AggioCad.Windows
             return l;
         }
 
-        PresetItem Item(int i)
+        private PresetItem Item(int i)
         {
             var r = _rows[i];
             return new PresetItem
@@ -721,9 +933,11 @@ namespace AggioCad.Windows
             };
         }
 
-        // The list again: its items replaced only when the presets listed changed, else
-        // updated in place (it does not scroll), then the selection:
-        void List()
+        /// <summary>
+        /// The list again: its items replaced only when the presets listed changed, else
+        /// updated in place (it does not scroll), then the selection:
+        /// </summary>
+        private void List()
         {
             var l = Listed(true);
             _v.Quiet(() =>
@@ -741,6 +955,7 @@ namespace AggioCad.Windows
                         it.Spec = n.Spec; it.Group = n.Group; it.Name = n.Name; it.Aliases = n.Aliases; it.Count = n.Count;
                     }
                 }
+
                 _list.SelectedItems.Clear();
                 var fams = Fam ? SelFams : null;
                 foreach (var it in _items.Where(x => Fam ? fams.Contains(FamOf(x.Index), Ic) : _sel.Contains(x.Index))) _list.SelectedItems.Add(it);
@@ -752,6 +967,7 @@ namespace AggioCad.Windows
             {
                 int m = Listed(false).Count;
                 int all = _rows.Count;
+
                 // with families (the assemblies), no count: only No match
                 _pcn.Text = m == 0 && (_shw.Length > 0 || Filter.Length > 0) ? "No match"
                           : Fam ? ""
@@ -760,9 +976,11 @@ namespace AggioCad.Windows
             }
         }
 
-        // The Show list: All, then the groups of the presets (in the order of the groups), and
-        // the group shown when no preset is in it any more:
-        void ShowFill()
+        /// <summary>
+        /// The Show list: All, then the groups of the presets (in the order of the groups), and
+        /// the group shown when no preset is in it any more:
+        /// </summary>
+        private void ShowFill()
         {
             if (_shg == null) return;
             var used = _rows.Select(r => Cell(r, GroupCol)).Distinct(Ic).ToList();
@@ -778,21 +996,16 @@ namespace AggioCad.Windows
                     _shws = lst;
                     _shg.ItemsSource = _shws;
                 }
+
                 int i = _shw.Length == 0 ? 0 : _shws.FindIndex(g => Ic.Equals(g, _shw));
                 _shg.SelectedIndex = Math.Max(0, i);
             });
         }
 
-        // ---- The preset shown ----
-
-        public void Fill()
-        {
-            if (_rows.Count == 0) return;
-            Show();
-        }
-
-        // The values of the preset shown in the controls and the values:
-        void Show()
+        /// <summary>
+        /// The values of the preset shown in the controls and the values:
+        /// </summary>
+        private void Show()
         {
             var r = Row;
             MgrShow();
@@ -838,11 +1051,13 @@ namespace AggioCad.Windows
             _v.Rows?.Load();
         }
 
-        // The material list of the preset shown: the materials of its group (with mgr, of the
-        // group picked there) by name, then its material when it is not one of them ("group -
-        // name", or marked missing); every material when the group has none
-        // (Remote>>Dyl:PresetDlgMatFill), or always with pst/matfree:
-        void MatFill()
+        /// <summary>
+        /// The material list of the preset shown: the materials of its group (with mgr, of the
+        /// group picked there) by name, then its material when it is not one of them ("group -
+        /// name", or marked missing); every material when the group has none
+        /// (Remote&gt;&gt;Dyl:PresetDlgMatFill), or always with pst/matfree:
+        /// </summary>
+        private void MatFill()
         {
             if (_mat == null || _matCol < 0) return;
             var r = Row;
@@ -856,7 +1071,11 @@ namespace AggioCad.Windows
                 var m = _mats.FirstOrDefault(x => Cell(x, 0) == cur);
                 if (m != null && !lst.Contains(m)) lst.Add(m);
             }
-            else lst = _mats.OrderBy(m => Cell(m, 1) + "\t" + Cell(m, 2), StringComparer.OrdinalIgnoreCase).ToList();
+            else
+            {
+                lst = _mats.OrderBy(m => Cell(m, 1) + "\t" + Cell(m, 2), StringComparer.OrdinalIgnoreCase).ToList();
+            }
+
             var ids = lst.Select(m => Cell(m, 0)).ToList();
             var labels = lst.Select(m => byName && Ic.Equals(Cell(m, 1), grp) ? Cell(m, 2) : Cell(m, 1) + " - " + Cell(m, 2)).ToList();
             if (cur.Length > 0 && !ids.Contains(cur)) { ids.Add(cur); labels.Add(cur + "   (missing " + _matNoun + ")"); }
@@ -864,9 +1083,11 @@ namespace AggioCad.Windows
             _v.Quiet(() => _mat.ItemsSource = labels);
         }
 
-        // The group of the material of the preset shown in mgr (kept when it no longer
-        // exists, the first group when there is none yet):
-        void MgrShow()
+        /// <summary>
+        /// The group of the material of the preset shown in mgr (kept when it no longer
+        /// exists, the first group when there is none yet):
+        /// </summary>
+        private void MgrShow()
         {
             if (_mgr == null) return;
             if (MatOf(Row) is string[] m && Cell(m, 1).Length > 0) _mgrVal = Cell(m, 1);
@@ -876,10 +1097,12 @@ namespace AggioCad.Windows
             _s.Values["mgr"] = i.ToString(CultureInfo.InvariantCulture);
         }
 
-        // Another group picked in mgr: the material list lists its materials, the first one
-        // given to the presets selected when the material of the preset shown is not one of
-        // them (as another group of the preset without mgr):
-        void MgrPicked()
+        /// <summary>
+        /// Another group picked in mgr: the material list lists its materials, the first one
+        /// given to the presets selected when the material of the preset shown is not one of
+        /// them (as another group of the preset without mgr):
+        /// </summary>
+        private void MgrPicked()
         {
             int i = _mgr.SelectedIndex;
             if (i < 0 || i >= _mgrs.Count) return;
@@ -891,6 +1114,7 @@ namespace AggioCad.Windows
                 Show();
                 return;
             }
+
             MatFill();
             _v.Quiet(() =>
             {
@@ -900,11 +1124,13 @@ namespace AggioCad.Windows
             });
         }
 
-        List<string[]> MatsOf(string grp) =>
+        private List<string[]> MatsOf(string grp) =>
             _mats.Where(m => Ic.Equals(Cell(m, 1), grp)).OrderBy(m => Cell(m, 2), StringComparer.OrdinalIgnoreCase).ToList();
 
-        // The state of the preset shown: its status, its command, the buttons, the list:
-        void State()
+        /// <summary>
+        /// The state of the preset shown: its status, its command, the buttons, the list:
+        /// </summary>
+        private void State()
         {
             var r = Row;
             var d = _defs.FirstOrDefault(x => x.Length > 0 && x[0] == Cell(r, 0));
@@ -912,10 +1138,13 @@ namespace AggioCad.Windows
             _s.Values["pst/solid"] = Solid(r) ? "1" : "0";
             _s.Values["pst.many"] = SelCount > 1 ? "1" : "0";
             if (_prm != null)
+            {
                 _prm.Text = SelCount > 1 ? SelCount + " " + _noun + " selected"
                           : d == null ? (_defs.Count == 0 ? "" : "Custom " + One)
                           : Same(r, d) ? "Default " + One
                           : "Default " + One + ", modified";
+            }
+
             if (_src != null)
                 _src.Text = !_cmds ? "" : Cell(r, 0).Length == 0 ? "Gets its command once saved or given an alias." : "Command: " + Command(Cell(r, 0));
             if (_mpv != null) _mpv.Spec = Spec(r);
@@ -924,77 +1153,34 @@ namespace AggioCad.Windows
             Out();
         }
 
-        // What one preset is called (pst/noun without its plural: "preset", "material",
-        // "assembly"):
-        string One => _noun.EndsWith("ies", StringComparison.Ordinal) ? _noun.Substring(0, _noun.Length - 3) + "y"
-                    : _noun.EndsWith("s", StringComparison.Ordinal) ? _noun.Substring(0, _noun.Length - 1) : _noun;
-
-        int Ncols => Int(Val("pst/ncols"), int.MaxValue);
-
-        // Two presets the same (the columns of the presets file only):
-        bool Same(string[] a, string[] b)
+        /// <summary>
+        /// Two presets the same (the columns of the presets file only):
+        /// </summary>
+        private bool Same(string[] a, string[] b)
         {
             int n = Math.Min(Ncols, Math.Max(a.Length, b.Length));
             for (int i = 0; i < n; i++) if (Cell(a, i) != Cell(b, i)) return false;
             return true;
         }
 
-        string[] Def(string[] r) => _defs.FirstOrDefault(x => x.Length > 0 && Cell(r, 0).Length > 0 && x[0] == Cell(r, 0));
+        private string[] Def(string[] r) => _defs.FirstOrDefault(x => x.Length > 0 && Cell(r, 0).Length > 0 && x[0] == Cell(r, 0));
 
-        // Enabled for the presets selected (after the rules of the view):
-        public void Refresh()
-        {
-            var sel = _sel.Select(j => _rows[j]).ToList();
-            bool one = SelCount <= 1;
-            if (Fam)
-            {
-                Enable("fam", one);
-                Enable("var", one);
-                Enable("vnw", one && _rows.Count > 0);
-                Enable("vdl", one && _rows.Count > 0 && Def(Row) == null && Variants(FamOf(_idx)).Count > 1);
-            }
-            Enable("nam", one);
-            Enable("cpy", one);
-            Enable("del", sel.Count > 0 && sel.All(r => Def(r) == null));
-            Enable("rst", sel.Any(r => Def(r) is string[] d && !Same(r, d)));
-            Enable("als", one);
-            Enable("aln", one);
-            Enable("aad", one);
-            bool picked = one && _alsList != null && _alsList.SelectedIndex >= 0;
-            Enable("aren", picked);
-            Enable("adel", picked);
-        }
-
-        void Enable(string key, bool on)
+        private void Enable(string key, bool on)
         {
             if (_v.Find(key) is FrameworkElement fe) fe.IsEnabled = on && !_s.Off.Contains(key);
         }
 
-        // What the Lisp gets back (with pst/rows and pst/als, kept up to date as they are):
-        void Out()
+        /// <summary>
+        /// What the Lisp gets back (with pst/rows and pst/als, kept up to date as they are):
+        /// </summary>
+        private void Out()
         {
             _s.Values["pst.idx"] = _idx.ToString(CultureInfo.InvariantCulture);
             _s.Values["pst.sel"] = string.Join(" ", _sel.Select(i => i.ToString(CultureInfo.InvariantCulture)));
             _s.Values["pst.shw"] = _shw;
         }
 
-        // ---- Changes ----
-
-        // A control changed by the user (its value already in the values):
-        public void Changed(string key)
-        {
-            if (_rows.Count == 0) return;
-            if (key == "lst") { Picked(); return; }
-            if (key == "flt" || key == "srt") { Refilter(); return; }
-            if (key == "shg") { ShowPicked(); return; }
-            if (key == "als") { AliasPicked(); return; }
-            if (key == "mgr" && _mgr != null) { MgrPicked(); return; }
-            if (key == "var" && _var != null) { VarPicked(); return; }
-            var f = _fields.FirstOrDefault(x => x.Key == key);
-            if (f != null) FieldChanged(f);
-        }
-
-        void FieldChanged(Field f)
+        private void FieldChanged(Field f)
         {
             var r = Row;
             string val;
@@ -1013,6 +1199,7 @@ namespace AggioCad.Windows
                 default:
                     return;
             }
+
             if (f.Up) val = val.ToUpperInvariant();
             string msg = Problem(f, val);
             if (msg != null)
@@ -1021,10 +1208,12 @@ namespace AggioCad.Windows
                 _v.Error(msg);
                 return;
             }
+
             if (_bad == f.Key) { _bad = null; _v.Error(""); }
             string old = Cell(r, f.Col);
             PutAll(f.Col, val, f.Key == "nam");
             if (Fam && f.Col == _famCol) { Show(); return; }
+
             // The columns that follow it (pst/follow), shown again:
             if (f.Col == _followCol && _followCol >= 0)
             {
@@ -1033,6 +1222,7 @@ namespace AggioCad.Windows
                 Show();
                 return;
             }
+
             // Another group: the materials of the new group (the first one given to the
             // presets selected when theirs is not one of them):
             if (f.Key == "grp" && _matCol >= 0 && !_matFree && _mgr == null && !Ic.Equals(old, val))
@@ -1042,11 +1232,14 @@ namespace AggioCad.Windows
                 Show();
                 return;
             }
+
             State();
         }
 
-        // Why the value val of f is not valid, null when it is:
-        string Problem(Field f, string val)
+        /// <summary>
+        /// Why the value val of f is not valid, null when it is:
+        /// </summary>
+        private string Problem(Field f, string val)
         {
             if (f.Key == "nam")
             {
@@ -1054,6 +1247,7 @@ namespace AggioCad.Windows
                 if (_rows.Where((r, i) => i != _idx).Any(r => Ic.Equals(Cell(r, NameCol), val))) return "Another preset is already named \"" + val + "\".";
                 return null;
             }
+
             if (Fam && f.Col == _famCol)
             {
                 if (val.Length == 0) return "The name cannot be empty.";
@@ -1062,6 +1256,7 @@ namespace AggioCad.Windows
                     return "Another " + One + " is already named \"" + val + "\".";
                 return null;
             }
+
             if (f.Key == "grp" && val.Length == 0) return "The group cannot be empty.";
             if (f.Key == "mat" && !_mats.Any(m => m[0] == val)) return "This " + _matNoun + " no longer exists: pick another one.";
             if (f.El is TextBox && Win.GetCheck(f.El) is string kind && !View.Valid(kind, val))
@@ -1069,30 +1264,11 @@ namespace AggioCad.Windows
             return null;
         }
 
-        // Before the presets selected change, the window closes or the list changes: a value
-        // not valid is shown (false), unless its control is no longer enabled (its stored
-        // value shown again):
-        public bool Check()
-        {
-            if (_bad == null) return true;
-            var f = _fields.FirstOrDefault(x => x.Key == _bad);
-            if (f == null || !f.El.IsEnabled || !f.El.IsVisible)
-            {
-                _bad = null;
-                _v.Error("");
-                Show();
-                return true;
-            }
-            FieldChanged(f);
-            if (_bad == null) return true;
-            f.El.Focus();
-            if (f.El is TextBox x) x.SelectAll();
-            return false;
-        }
-
-        // Lines picked in the list: the presets they show; the one shown stays when it is
-        // still selected, else the first one picked:
-        void Picked()
+        /// <summary>
+        /// Lines picked in the list: the presets they show; the one shown stays when it is
+        /// still selected, else the first one picked:
+        /// </summary>
+        private void Picked()
         {
             var l = _items.Where(it => _list.SelectedItems.Contains(it)).Select(it => it.Index).ToList();
             if (l.Count == 0 || !Check()) { List(); return; }
@@ -1107,15 +1283,18 @@ namespace AggioCad.Windows
                 Show();
                 return;
             }
+
             if (l.SequenceEqual(_sel)) return;
             _sel = l;
             if (!_sel.Contains(_idx)) _idx = _sel[0];
             Show();
         }
 
-        // The filter or the sort changed: the preset shown kept when it is listed, else the
-        // first one listed:
-        void Refilter()
+        /// <summary>
+        /// The filter or the sort changed: the preset shown kept when it is listed, else the
+        /// first one listed:
+        /// </summary>
+        private void Refilter()
         {
             if (_bad == null)
             {
@@ -1123,49 +1302,25 @@ namespace AggioCad.Windows
                 bool listed = Fam ? m.Any(i => Ic.Equals(FamOf(i), FamOf(_idx))) : m.Contains(_idx);
                 if (m.Count > 0 && !listed) { _idx = m[0]; _sel = new List<int> { _idx }; FamSel(); Show(); return; }
             }
+
             List();
             Out();
         }
 
-        void ShowPicked()
+        private void ShowPicked()
         {
             int i = _shg.SelectedIndex;
             _shw = i <= 0 || i >= _shws.Count ? "" : _shws[i];
             Refilter();
         }
 
-        // ---- Buttons ----
-
-        public bool Click(Button b)
-        {
-            switch (b.Name)
-            {
-                case "new": if (Check()) Add(NewRow()); return true;
-                case "cpy": if (Check()) Add(CopyRow()); return true;
-                case "del": if (Check()) Delete(); return true;
-                case "rst": Reset(); return true;
-                case "all": ResetAll(); return true;
-                case "vnw" when Fam: if (Check()) VariantAdd(); return true;
-                case "vdl" when Fam: if (Check()) VariantDelete(); return true;
-                case "aad": AliasAdd(); return true;
-                case "aren": AliasRename(); return true;
-                case "adel": AliasRemove(); return true;
-            }
-            // a sub-window on columns of the preset shown (not on the rows of a list, Rows.cs):
-            if (Win.GetOpen(b) is string file && Win.GetColumns(b) is string cols && !(_v.Rows?.HasSub(b) ?? false))
-            {
-                if (Check()) Sub(b, file, cols);
-                return true;
-            }
-            // a button of the window: the value shown must be valid first (Win.Close checks it)
-            return false;
-        }
-
-        // The window file opened on the columns cols of the preset shown ("out:5,bco:6"): their
-        // values as those of its keys (a list with key/vals: the index of the value); its OK
-        // gives them to every preset selected the rules of the button b hold for (as Rows.Sub:
-        // the lines of an assembly that has them off keep theirs), its Cancel keeps them:
-        void Sub(FrameworkElement b, string file, string cols)
+        /// <summary>
+        /// The window file opened on the columns cols of the preset shown ("out:5,bco:6"): their
+        /// values as those of its keys (a list with key/vals: the index of the value); its OK
+        /// gives them to every preset selected the rules of the button b hold for (as Rows.Sub:
+        /// the lines of an assembly that has them off keep theirs), its Cancel keeps them:
+        /// </summary>
+        private void Sub(FrameworkElement b, string file, string cols)
         {
             if (_rows.Count == 0) return;
             var map = new List<KeyValuePair<string, int>>();
@@ -1175,6 +1330,7 @@ namespace AggioCad.Windows
                 if (p.Length == 2 && p[0].Trim().Length > 0 && int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int c) && c >= 0)
                     map.Add(new KeyValuePair<string, int>(p[0].Trim(), c));
             }
+
             foreach (var m in map)
             {
                 string cell = Cell(Row, m.Value);
@@ -1182,6 +1338,7 @@ namespace AggioCad.Windows
                     _s.Values[m.Key] = Math.Max(0, vals.FindIndex(v => Ic.Equals(v, cell))).ToString(CultureInfo.InvariantCulture);
                 else _s.Values[m.Key] = cell;
             }
+
             if (_v.OpenSub(file) == 1)
             {
                 var rules = new List<string>();
@@ -1199,26 +1356,31 @@ namespace AggioCad.Windows
                     }
                 }
             }
+
             Show();
         }
 
-        string[] NewRow()
+        private string[] NewRow()
         {
             var r = (string[])_new.Clone();
             r = Put(r, 0, "");
             return Put(r, GroupCol, Cell(Row, GroupCol));
         }
 
-        // A copy of the preset shown (with families: of its variant shown, a family of its own):
-        string[] CopyRow()
+        /// <summary>
+        /// A copy of the preset shown (with families: of its variant shown, a family of its own):
+        /// </summary>
+        private string[] CopyRow()
         {
             var r = (string[])Row.Clone();
             r = Put(r, 0, "");
             return Put(r, NameCol, Cell(r, NameCol) + " copy");
         }
 
-        // " (2)", " (3)"... when the name is taken by another preset than skip:
-        string Unique(string name, int skip)
+        /// <summary>
+        /// " (2)", " (3)"... when the name is taken by another preset than skip:
+        /// </summary>
+        private string Unique(string name, int skip)
         {
             string n = name;
             for (int i = 2; _rows.Where((r, j) => j != skip).Any(r => Ic.Equals(Cell(r, NameCol), n)); i++)
@@ -1226,10 +1388,13 @@ namespace AggioCad.Windows
             return n;
         }
 
-        // A custom preset after the one shown, its name selected:
-        void Add(string[] r)
+        /// <summary>
+        /// A custom preset after the one shown, its name selected:
+        /// </summary>
+        private void Add(string[] r)
         {
             r = Put(r, NameCol, Unique(Cell(r, NameCol), -1));
+
             // a family of one variant, named after it:
             if (Fam) r = Put(r, _famCol, UniqueFam(Cell(r, NameCol), new int[0]));
             _idx = Math.Min(_idx + 1, _rows.Count);
@@ -1239,7 +1404,7 @@ namespace AggioCad.Windows
             Focus(Fam ? "fam" : "nam");
         }
 
-        void Delete()
+        private void Delete()
         {
             var sel = _sel.ToList();
             if (sel.Count == 0 || sel.Any(j => Def(_rows[j]) != null)) return;
@@ -1255,7 +1420,9 @@ namespace AggioCad.Windows
                 string c = Command(Cell(_rows[j], 0));
                 if (c != null) _als.RemoveAll(a => a.Length > 1 && Ic.Equals(a[1], c));
             }
+
             foreach (int j in sel.OrderByDescending(j => j)) _rows.RemoveAt(j);
+
             // the last one deleted: the fields show no preset (nor its rows), none selected
             if (_rows.Count == 0) { _items.Clear(); _idx = 0; _sel = new List<int>(); Show(); Out(); return; }
             _idx = Math.Min(sel.Min(), _rows.Count - 1);
@@ -1264,9 +1431,11 @@ namespace AggioCad.Windows
             Show();
         }
 
-        // The presets whose name is now used twice renamed; keep: the index of the preset that
-        // keeps its name (-1: only the custom presets are renamed):
-        void Rename(int keep)
+        /// <summary>
+        /// The presets whose name is now used twice renamed; keep: the index of the preset that
+        /// keeps its name (-1: only the custom presets are renamed):
+        /// </summary>
+        private void Rename(int keep)
         {
             for (int i = 0; i < _rows.Count; i++)
             {
@@ -1277,14 +1446,14 @@ namespace AggioCad.Windows
             }
         }
 
-        void Reset()
+        private void Reset()
         {
             foreach (int j in _sel)
                 if (Def(_rows[j]) is string[] d) { _rows[j] = (string[])d.Clone(); Rename(j); }
             Show();
         }
 
-        void ResetAll()
+        private void ResetAll()
         {
             if (!Ask("Reset every default preset to its default values? Custom presets are kept.")) return;
             for (int i = 0; i < _rows.Count; i++)
@@ -1293,8 +1462,10 @@ namespace AggioCad.Windows
             Show();
         }
 
-        // A question, OK / Cancel, in the look of the window:
-        bool Ask(string msg)
+        /// <summary>
+        /// A question, OK / Cancel, in the look of the window:
+        /// </summary>
+        private bool Ask(string msg)
         {
             var w = new Window { Title = _v.Window.Title, Owner = _v.Window };
             Theme.Apply(w, _s.Dark);
@@ -1313,12 +1484,10 @@ namespace AggioCad.Windows
             return w.ShowDialog() == true;
         }
 
-        // ---- Aliases ----
-
-        string Acmd => Command(Cell(Row, 0));
-
-        // The panel for the preset shown:
-        void Aliases()
+        /// <summary>
+        /// The panel for the preset shown:
+        /// </summary>
+        private void Aliases()
         {
             if (!_cmds) return;
             _alst = AliasesOf(Acmd);
@@ -1333,12 +1502,12 @@ namespace AggioCad.Windows
                 : "Pick an alias to rename or remove it.");
         }
 
-        void Say(string msg)
+        private void Say(string msg)
         {
             if (_ams != null) _ams.Text = msg;
         }
 
-        void AliasPicked()
+        private void AliasPicked()
         {
             int i = _alsList.SelectedIndex;
             if (i < 0 || i >= _alst.Count) return;
@@ -1346,14 +1515,16 @@ namespace AggioCad.Windows
             Say("");
         }
 
-        string Typed()
+        private string Typed()
         {
             string a = (_aln?.Text ?? "").Trim().ToUpperInvariant();
             return a.StartsWith("C:", StringComparison.Ordinal) ? a.Substring(2) : a;
         }
 
-        // Why the alias a cannot be given (old: the alias renamed), null when it can:
-        string AliasProblem(string a, string old)
+        /// <summary>
+        /// Why the alias a cannot be given (old: the alias renamed), null when it can:
+        /// </summary>
+        private string AliasProblem(string a, string old)
         {
             if (a.Length == 0) return "Type an alias name.";
             if (!a.All(c => (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || c == '-' || c == '_')) return "Use letters, digits, - and _ only.";
@@ -1366,14 +1537,14 @@ namespace AggioCad.Windows
             return null;
         }
 
-        void AliasDone(string msg)
+        private void AliasDone(string msg)
         {
             Aliases();
             State();
             Say(msg);
         }
 
-        void AliasAdd()
+        private void AliasAdd()
         {
             string a = Typed(), err = AliasProblem(a, null);
             if (err != null) { Say(err); return; }
@@ -1382,13 +1553,12 @@ namespace AggioCad.Windows
                 if (!Check()) return;
                 GiveId(_idx);
             }
+
             _als.Add(new[] { a, Acmd });
             AliasDone(a + " added.");
         }
 
-        string PickedAlias => _alsList != null && _alsList.SelectedIndex >= 0 && _alsList.SelectedIndex < _alst.Count ? _alst[_alsList.SelectedIndex] : null;
-
-        void AliasRename()
+        private void AliasRename()
         {
             string old = PickedAlias, a = Typed();
             if (old == null) { Say("Pick the alias to rename."); return; }
@@ -1399,12 +1569,22 @@ namespace AggioCad.Windows
             AliasDone(old + " renamed " + a + ".");
         }
 
-        void AliasRemove()
+        private void AliasRemove()
         {
             string old = PickedAlias;
             if (old == null) { Say("Pick the alias to remove."); return; }
             _als.RemoveAll(x => x.Length > 1 && Ic.Equals(x[0], old) && Ic.Equals(x[1], Acmd));
             AliasDone(old + " removed.");
+        }
+
+        private sealed class Field
+        {
+            public string Key;
+            public int Col;
+            public bool Inv;
+            public bool Up;
+            public FrameworkElement El;
+            public List<string> Vals;
         }
     }
 }

@@ -30,6 +30,8 @@ namespace AggioCad.Simulation.Core
 
     public class Detail
     {
+        public const long MaxCells = 1000000;
+
         public Grid Grid;
         public CellKind[] Kind;       // by cell, i + j * Nx
         public int[] Owner;           // the index of the region of the cell in Regions, -1 for none
@@ -38,12 +40,10 @@ namespace AggioCad.Simulation.Core
         public int Overlaps;          // the cells inside more than one region of a material
         public List<List<int>> Holes = new List<List<int>>(); // the cells of each hole
 
-        public const long MaxCells = 1000000;
-
-        public int Cell(int i, int j) => i + j * Grid.Nx;
-
-        // The detail of the zone (a closed shape), its regions and the target size h of the cells.
-        // More than MaxCells cells: an ArgumentException (a smaller zone, or a coarser grid):
+        /// <summary>
+        /// The detail of the zone (a closed shape), its regions and the target size h of the cells.
+        /// More than MaxCells cells: an ArgumentException (a smaller zone, or a coarser grid):
+        /// </summary>
         public static Detail Read(Shape zone, IList<Region> regions, double h)
         {
             var zb = zone.Bounds;
@@ -75,6 +75,7 @@ namespace AggioCad.Simulation.Core
             // The materials, then the climates, each cell to the one in front:
             var hits = new int[d.Kind.Length];
             for (int pass = 0; pass < 2; pass++)
+            {
                 for (int r = 0; r < regions.Count; r++)
                 {
                     var reg = regions[r];
@@ -96,26 +97,69 @@ namespace AggioCad.Simulation.Core
                         }
                     });
                 }
+            }
 
             for (int c = 0; c < d.Kind.Length; c++)
             {
                 if (!inZone[c]) { d.Kind[c] = CellKind.Outside; d.Owner[c] = -1; }
-                else if (d.Owner[c] < 0) d.Kind[c] = CellKind.Hole;
-                else d.CellsOf[d.Owner[c]]++;
+                else if (d.Owner[c] < 0)
+                {
+                    d.Kind[c] = CellKind.Hole;
+                }
+                else
+                {
+                    d.CellsOf[d.Owner[c]]++;
+                }
             }
+
             d.FindHoles();
             return d;
         }
 
-        static IEnumerable<double> Coords(List<Shape> shapes, bool x)
+        public int Cell(int i, int j) => i + (j * Grid.Nx);
+
+        public int Count(CellKind k)
         {
-            foreach (var s in shapes)
-                foreach (var l in s.Loops)
-                    foreach (var p in l) yield return x ? p.X : p.Y;
+            int n = 0;
+            foreach (var x in Kind) if (x == k) n++;
+            return n;
         }
 
-        // The holes: the cells of kind Hole, by groups of cells that share a side:
-        void FindHoles()
+        /// <summary>
+        /// The rectangles of the cells that pass the test, merged along each row (to draw them):
+        /// </summary>
+        public List<Box> Runs(Func<int, bool> test)
+        {
+            var res = new List<Box>();
+            var g = Grid;
+            for (int j = 0; j < g.Ny; j++)
+            {
+                int i = 0;
+                while (i < g.Nx)
+                {
+                    if (!test(Cell(i, j))) { i++; continue; }
+                    int i0 = i;
+                    while (i < g.Nx && test(Cell(i, j))) i++;
+                    res.Add(new Box(g.X[i0], g.Y[j], g.X[i], g.Y[j + 1]));
+                }
+            }
+
+            return res;
+        }
+
+        private static IEnumerable<double> Coords(List<Shape> shapes, bool x)
+        {
+            foreach (var s in shapes)
+            {
+                foreach (var l in s.Loops)
+                    foreach (var p in l) yield return x ? p.X : p.Y;
+            }
+        }
+
+        /// <summary>
+        /// The holes: the cells of kind Hole, by groups of cells that share a side:
+        /// </summary>
+        private void FindHoles()
         {
             int nx = Grid.Nx, ny = Grid.Ny;
             var seen = new bool[Kind.Length];
@@ -136,40 +180,15 @@ namespace AggioCad.Simulation.Core
                     if (j > 0) Visit(c - nx, seen, stack);
                     if (j < ny - 1) Visit(c + nx, seen, stack);
                 }
+
                 hole.Sort();
                 Holes.Add(hole);
             }
         }
 
-        void Visit(int c, bool[] seen, Stack<int> stack)
+        private void Visit(int c, bool[] seen, Stack<int> stack)
         {
             if (Kind[c] == CellKind.Hole && !seen[c]) { seen[c] = true; stack.Push(c); }
-        }
-
-        public int Count(CellKind k)
-        {
-            int n = 0;
-            foreach (var x in Kind) if (x == k) n++;
-            return n;
-        }
-
-        // The rectangles of the cells that pass the test, merged along each row (to draw them):
-        public List<Box> Runs(Func<int, bool> test)
-        {
-            var res = new List<Box>();
-            var g = Grid;
-            for (int j = 0; j < g.Ny; j++)
-            {
-                int i = 0;
-                while (i < g.Nx)
-                {
-                    if (!test(Cell(i, j))) { i++; continue; }
-                    int i0 = i;
-                    while (i < g.Nx && test(Cell(i, j))) i++;
-                    res.Add(new Box(g.X[i0], g.Y[j], g.X[i], g.Y[j + 1]));
-                }
-            }
-            return res;
         }
     }
 }

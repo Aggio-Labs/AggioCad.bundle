@@ -52,14 +52,14 @@
 <h2>Program Description</h2>
 <p>This program enables the user to generate one or more closed polylines or regions representing a silhouette or outline of
                 all objects in a selection.</p>
-<p>Similar in functionality to the <span class="fixw">SHRINKWRAP</span> command offered by some Vertical applications such as 
+<p>Similar in functionality to the <span class="fixw">SHRINKWRAP</span> command offered by some Vertical applications such as
                 Civil 3D, this program offers an alternative option for those users without access to such applications.</p>
-<p>Following a valid selection, the program first calculates the overall rectangular extents of all selected objects 
+<p>Following a valid selection, the program first calculates the overall rectangular extents of all selected objects
                 and constructs a temporary rectangular polyline offset outside of the calculated extents.</p>
 <p>Using a point located within the offset margin between the extents of the selection and the temporary rectangular frame,
-                the program then leverages the standard AutoCAD <span class="fixw">BOUNDARY</span> command to construct a set of polylines 
+                the program then leverages the standard AutoCAD <span class="fixw">BOUNDARY</span> command to construct a set of polylines
                 and/or regions surrounding all 'islands' within the temporary bounding frame.</p>
-<p>Finally, the program will prompt the user with the option of whether or not to erase the set of objects in the 
+<p>Finally, the program will prompt the user with the option of whether or not to erase the set of objects in the
                 original selection; at this prompt, the program offers a default option of proceeding with the erase operation.</p>
 <p>Since the construction of the outline is performed by the AutoCAD <span class="fixw">BOUNDARY</span> command, the program
                 is compatible with all objects which may be processed by this command - this includes all drawing objects with finite

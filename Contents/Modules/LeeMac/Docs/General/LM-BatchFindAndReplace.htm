@@ -50,20 +50,20 @@
 </table>
 </div>
 <h2>Program Description</h2>
-<p>This program uses ObjectDBX to perform multiple text replacements in the current drawing, all open drawings, or across a complete 
-                directory (and optionally subdirectories) of drawings. The program has the ability to search Text, MText, Block Attributes, 
+<p>This program uses ObjectDBX to perform multiple text replacements in the current drawing, all open drawings, or across a complete
+                directory (and optionally subdirectories) of drawings. The program has the ability to search Text, MText, Block Attributes,
                 Multileader Text, Table Cell Text, Dimension Override Text and all of these items within Block Definitions.</p>
-<p>The user may replace multiple search strings, and load &amp; save lists of search strings for future use, saving time in program 
+<p>The user may replace multiple search strings, and load &amp; save lists of search strings for future use, saving time in program
                 data entry.</p>
-<p>Users may perform a complete Find &amp; Replace operation, or merely search for potential replacements using the 
-                'Search Only' option. Following a search operation, a report is displayed informing the user of the replacements which 
-                would be performed should the user proceed with the replacement. The report also displays the object containing the text 
+<p>Users may perform a complete Find &amp; Replace operation, or merely search for potential replacements using the
+                'Search Only' option. Following a search operation, a report is displayed informing the user of the replacements which
+                would be performed should the user proceed with the replacement. The report also displays the object containing the text
                 to be replaced, along with the entity handle of the object, and the drawing filename in which the object resides.</p>
-<p>The program provides the user with additional refinement options, as displayed in the Options Dialog. 
+<p>The program provides the user with additional refinement options, as displayed in the Options Dialog.
                 This enables the user to control which objects are searched, whether locked layers are included in the replacement, search
                 item case-sensitivity and whether the search item must appear as a complete word to be replaced. The user can also restrict
                 the search to Model space, Layout space or both.</p>
-<p>The generation of a report following a text replacement may also be controlled within the Options Dialog 
+<p>The generation of a report following a text replacement may also be controlled within the Options Dialog
                 (the report will always be created following a search operation).</p>
 <h2>Dialog Preview</h2>
 <div class="cent">
@@ -82,11 +82,11 @@
 <li>
 <h3>Save Format</h3>
 <p>All drawings processed by the application will be saved to 'native' format (that is, the highest version
-                            available in the host application - i.e. running the program in AutoCAD 2011 will cause all drawings to be 
+                            available in the host application - i.e. running the program in AutoCAD 2011 will cause all drawings to be
                             saved to 2010 format, or running in AutoCAD 2013 will save drawings to 2013 format).</p>
 <p>The ActiveX <span class="fixw">save</span> method (equivalent to the AutoCAD <span class="fixw">QSAVE</span> command)
-                            is unavailable when interfacing with drawings through ObjectDBX, and so programs must use the 
-                            <span class="fixw">saveas</span> method to save any changes performed to the drawing database. 
+                            is unavailable when interfacing with drawings through ObjectDBX, and so programs must use the
+                            <span class="fixw">saveas</span> method to save any changes performed to the drawing database.
                             Usually this method accepts a drawing version parameter which allows the method to save the drawing in the
                             same format as configured in the AutoCAD 'Options' menu, however, due to a bug with this method when used in
                             conjunction with ObjectDBX, the method will not accept the version parameter.</p>
@@ -116,7 +116,7 @@
 <ul>
 <li>
 <h3>Curly Braces</h3>
-<p>The application is unable to search for the curly brace characters <span class="fixw">{</span> and 
+<p>The application is unable to search for the curly brace characters <span class="fixw">{</span> and
                             <span class="fixw">}</span>.</p>
 </li>
 </ul>

@@ -30,6 +30,8 @@ on:
       - 'Contents/Resources/docs.css'
       - 'Contents/Resources/DocsPages.txt'
       - 'Installer/Docs/**'
+      - '.editorconfig'
+      - '.gitattributes'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 

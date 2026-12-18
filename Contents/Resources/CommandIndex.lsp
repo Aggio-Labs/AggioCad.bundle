@@ -1,16 +1,16 @@
 ;; CommandIndex - Builds a CSV index of the commands of a LISP library
 ;; Copyright (C) 2026  Samuel Martineau
-;; 
+;;
 ;; This program is free software: you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation, either version 3 of the License, or
 ;; (at your option) any later version.
-;; 
+;;
 ;; This program is distributed in the hope that it will be useful,
 ;; but WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
-;; 
+;;
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
@@ -72,7 +72,7 @@
 ;;;               name   - file or folder name
 ;;;   Returns   : full path string
 ;;; --------------------------------------------------------------------------
-(defun cmdx:path-join (folder name) 
+(defun cmdx:path-join (folder name)
   (strcat (vl-string-right-trim "\\/" folder) "\\" name)
 )
 
@@ -85,10 +85,10 @@
 ;;;               new - replacement substring
 ;;;   Returns   : the modified string
 ;;; --------------------------------------------------------------------------
-(defun cmdx:string-replace-all (str old new / pos) 
+(defun cmdx:string-replace-all (str old new / pos)
   (setq pos 0)
-  (while (setq pos (vl-string-search old str pos)) 
-    (setq str (strcat (substr str 1 pos) 
+  (while (setq pos (vl-string-search old str pos))
+    (setq str (strcat (substr str 1 pos)
                       new
                       (substr str (+ pos 1 (strlen old)))
               )
@@ -105,7 +105,7 @@
 ;;;   Arguments : value - string or integer
 ;;;   Returns   : quoted string, e.g.  "My ""file"".lsp"
 ;;; --------------------------------------------------------------------------
-(defun cmdx:csv-field (value) 
+(defun cmdx:csv-field (value)
   (if (numberp value) (setq value (itoa value)))
   (strcat "\"" (cmdx:string-replace-all value "\"" "\"\"") "\"")
 )
@@ -116,9 +116,9 @@
 ;;;   Arguments : values - list of strings / integers
 ;;;   Returns   : the delimited line (without line break)
 ;;; --------------------------------------------------------------------------
-(defun cmdx:csv-line (values / line) 
+(defun cmdx:csv-line (values / line)
   (setq line (cmdx:csv-field (car values)))
-  (foreach v (cdr values) 
+  (foreach v (cdr values)
     (setq line (strcat line *cmdx:delimiter* (cmdx:csv-field v)))
   )
   line
@@ -136,14 +136,14 @@
 ;;;   Returns   : selected folder path, or nil if cancelled / not a real
 ;;;               file system folder
 ;;; --------------------------------------------------------------------------
-(defun cmdx:browse-folder (title / shell folder self path) 
+(defun cmdx:browse-folder (title / shell folder self path)
   (setq shell  (vla-GetInterfaceObject (vlax-get-acad-object) "Shell.Application")
-        folder (vl-catch-all-apply 'vlax-invoke-method 
+        folder (vl-catch-all-apply 'vlax-invoke-method
                                    (list shell 'BrowseForFolder 0 title 0)
                )
   )
-  (if (and folder (not (vl-catch-all-error-p folder))) 
-    (progn 
+  (if (and folder (not (vl-catch-all-error-p folder)))
+    (progn
       (setq self (vlax-get-property folder 'Self)
             path (vlax-get-property self 'Path)
       )
@@ -162,9 +162,9 @@
 ;;;   Arguments : folder - folder path
 ;;;   Returns   : list of subfolder names (not full paths)
 ;;; --------------------------------------------------------------------------
-(defun cmdx:list-subfolders (folder) 
-  (acad_strlsort 
-    (vl-remove-if '(lambda (d) (member d '("." ".."))) 
+(defun cmdx:list-subfolders (folder)
+  (acad_strlsort
+    (vl-remove-if '(lambda (d) (member d '("." "..")))
                   (vl-directory-files folder nil -1)
     )
   )
@@ -190,9 +190,9 @@
 ;;;   Closes the file currently open by this program, if any.
 ;;;   Called after normal use and by the error handler.
 ;;; --------------------------------------------------------------------------
-(defun cmdx:close-handle () 
-  (if *cmdx:fh* 
-    (progn 
+(defun cmdx:close-handle ()
+  (if *cmdx:fh*
+    (progn
       (vl-catch-all-apply 'close (list *cmdx:fh*))
       (setq *cmdx:fh* nil)
     )
@@ -216,16 +216,16 @@
 ;;;   cmdx:parse-file (token, line-no, prev-paren, expect-name, found).
 ;;;   AutoLISP dynamic scoping gives this function access to them.
 ;;; --------------------------------------------------------------------------
-(defun cmdx:flush-token (/ word) 
-  (if token 
-    (progn 
+(defun cmdx:flush-token (/ word)
+  (if token
+    (progn
       (setq word  (strcase (vl-list->string (reverse token)))
             token nil
       )
-      (cond 
+      (cond
         ;; Previous token was DEFUN : is this one a C: command name?
         (expect-name
-         (if (and (> (strlen word) 2) (= (substr word 1 2) "C:")) 
+         (if (and (> (strlen word) 2) (= (substr word 1 2) "C:"))
            (setq found (cons (list (substr word 3) line-no) found))
          )
          (setq expect-name nil)
@@ -247,36 +247,36 @@
 ;;;   Returns   : list of (COMMAND-NAME LINE-NUMBER), in file order,
 ;;;               or nil if the file has no command or cannot be opened
 ;;; --------------------------------------------------------------------------
-(defun cmdx:parse-file (path / line chars ch nxt step in-string in-block escape token line-no prev-paren expect-name 
+(defun cmdx:parse-file (path / line chars ch nxt step in-string in-block escape token line-no prev-paren expect-name
                         found
-                       ) 
+                       )
 
   ;; --- Initialize the parser state ---------------------------------------
   (setq line-no   0
         *cmdx:fh* (open path "r")
   )
 
-  (if (null *cmdx:fh*) 
+  (if (null *cmdx:fh*)
     (princ (strcat "\n  Warning: cannot open " path))
-    (progn 
+    (progn
 
       ;; --- Read the file line by line --------------------------------------
-      (while (setq line (read-line *cmdx:fh*)) 
+      (while (setq line (read-line *cmdx:fh*))
         (setq line-no (1+ line-no)
               chars   (vl-string->list line)
               escape  nil
         )
 
         ;; --- Scan each character of the line -------------------------------
-        (while chars 
+        (while chars
           (setq ch   (car chars)
                 nxt  (cadr chars)
                 step 1
           )
-          (cond 
+          (cond
             ;; Inside a block comment : wait for "|;"
             (in-block
-             (if (and (= ch 124) (= nxt 59)) 
+             (if (and (= ch 124) (= nxt 59))
                (setq in-block nil
                      step     2
                )
@@ -284,7 +284,7 @@
             )
             ;; Inside a string : handle escapes, wait for closing quote
             (in-string
-             (cond 
+             (cond
                (escape (setq escape nil))
                ((= ch 92) (setq escape T)) ; backslash
                ((= ch 34) (setq in-string nil)) ; closing "
@@ -293,7 +293,7 @@
             ;; ";|" opens a block comment, ";" comments the rest of the line
             ((= ch 59)
              (cmdx:flush-token)
-             (if (= nxt 124) 
+             (if (= nxt 124)
                (setq in-block T
                      step     2
                )
@@ -360,11 +360,11 @@
 ;;;               group  - group name to record  ("" if not in a group)
 ;;;   Returns   : list of records
 ;;; --------------------------------------------------------------------------
-(defun cmdx:scan-folder (folder module group / records full-path) 
-  (foreach file (cmdx:list-lsp-files folder) 
+(defun cmdx:scan-folder (folder module group / records full-path)
+  (foreach file (cmdx:list-lsp-files folder)
     (setq full-path (cmdx:path-join folder file))
-    (foreach cmd (cmdx:parse-file full-path) 
-      (setq records (cons (list (car cmd) file module group (cadr cmd) full-path) 
+    (foreach cmd (cmdx:parse-file full-path)
+      (setq records (cons (list (car cmd) file module group (cadr cmd) full-path)
                           records
                     )
       )
@@ -379,19 +379,19 @@
 ;;;   Arguments : root - root folder path
 ;;;   Returns   : list of records for the whole tree
 ;;; --------------------------------------------------------------------------
-(defun cmdx:scan-tree (root / records module-path group-path) 
+(defun cmdx:scan-tree (root / records module-path group-path)
 
   ;; --- Level 0 : files in the root folder -------------------------------
   (setq records (cmdx:scan-folder root "" ""))
 
   ;; --- Level 1 : Modules ------------------------------------------------
-  (foreach module (cmdx:list-subfolders root) 
+  (foreach module (cmdx:list-subfolders root)
     (setq module-path (cmdx:path-join root module))
     (princ (strcat "\n  Module: " module))
     (setq records (append records (cmdx:scan-folder module-path module "")))
 
     ;; --- Level 2 : Groups inside the module -----------------------------
-    (foreach group (cmdx:list-subfolders module-path) 
+    (foreach group (cmdx:list-subfolders module-path)
       (setq group-path (cmdx:path-join module-path group))
       (setq records (append records (cmdx:scan-folder group-path module group)))
     )
@@ -410,10 +410,10 @@
 ;;;   Arguments : records - list of records
 ;;;   Returns   : sorted list
 ;;; --------------------------------------------------------------------------
-(defun cmdx:sort-records (records) 
-  (vl-sort records 
-           '(lambda (a b) 
-              (< (strcase (strcat (nth 2 a) "\t" (nth 3 a) "\t" (nth 1 a) "\t" (nth 0 a))) 
+(defun cmdx:sort-records (records)
+  (vl-sort records
+           '(lambda (a b)
+              (< (strcase (strcat (nth 2 a) "\t" (nth 3 a) "\t" (nth 1 a) "\t" (nth 0 a)))
                  (strcase (strcat (nth 2 b) "\t" (nth 3 b) "\t" (nth 1 b) "\t" (nth 0 b)))
               )
             )
@@ -427,9 +427,9 @@
 ;;;   Arguments : records - list of records
 ;;;   Returns   : association list ((COMMAND . count) ...)
 ;;; --------------------------------------------------------------------------
-(defun cmdx:count-commands (records / counts cell) 
-  (foreach rec records 
-    (if (setq cell (assoc (car rec) counts)) 
+(defun cmdx:count-commands (records / counts cell)
+  (foreach rec records
+    (if (setq cell (assoc (car rec) counts))
       (setq counts (subst (cons (car rec) (1+ (cdr cell))) cell counts))
       (setq counts (cons (cons (car rec) 1) counts))
     )
@@ -451,22 +451,22 @@
 ;;;   Returns   : T on success, nil if the file cannot be written
 ;;;               (e.g. already open in Excel)
 ;;; --------------------------------------------------------------------------
-(defun cmdx:write-csv (csv-path records counts / duplicate) 
+(defun cmdx:write-csv (csv-path records counts / duplicate)
   (setq *cmdx:fh* (open csv-path "w"))
-  (if *cmdx:fh* 
-    (progn 
+  (if *cmdx:fh*
+    (progn
       ;; --- Header ----------------------------------------------------------
-      (write-line 
+      (write-line
         (cmdx:csv-line '("Command" "File" "Module" "Group" "Line" "Duplicate" "Full path"))
         *cmdx:fh*
       )
 
       ;; --- One line per command --------------------------------------------
-      (foreach rec records 
+      (foreach rec records
         (setq duplicate (if (> (cdr (assoc (car rec) counts)) 1) "Yes" ""))
-        (write-line 
-          (cmdx:csv-line 
-            (list (nth 0 rec) 
+        (write-line
+          (cmdx:csv-line
+            (list (nth 0 rec)
                   (nth 1 rec)
                   (nth 2 rec)
                   (nth 3 rec)
@@ -496,15 +496,14 @@
 ;;;   3. Writes <Root>\CommandIndex.csv and prints a summary
 ;;; --------------------------------------------------------------------------
 
-;; Command Index
-;; Scans a root Lisp folder for C: commands and writes them to CommandIndex.csv with a summary.
+;;; Command Index
+;;; Scans a root Lisp folder for C: commands and writes them to CommandIndex.csv with a summary.
+(defun C:CMDINDEX (/ *error* root records counts csv-path dup-names)
 
-(defun C:CMDINDEX (/ *error* root records counts csv-path dup-names) 
-
-  ;; --- Local error handler : always release the open file ---------------
-  (defun *error* (msg) 
+  ;;; Local error handler : always release the open file
+  (defun *error* (msg)
     (cmdx:close-handle)
-    (if (and msg (not (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*QUIT*"))) 
+    (if (and msg (not (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*QUIT*")))
       (princ (strcat "\nCMDINDEX error: " msg))
     )
     (princ)
@@ -513,7 +512,7 @@
   ;; --- Step 1 : select the root folder -----------------------------------
   (setq root (cmdx:browse-folder "Select the root LISP folder"))
 
-  (cond 
+  (cond
     ((null root)
      (princ "\nCMDINDEX: no valid folder selected.")
     )
@@ -523,36 +522,36 @@
      (princ (strcat "\nScanning " root " ..."))
      (setq records (cmdx:sort-records (cmdx:scan-tree root)))
 
-     (if (null records) 
-       (princ 
-         (strcat "\nCMDINDEX: no command found in " 
+     (if (null records)
+       (princ
+         (strcat "\nCMDINDEX: no command found in "
                  (itoa *cmdx:file-count*)
                  " file(s)."
          )
        )
-       (progn 
+       (progn
          ;; --- Step 3 : detect duplicates and write the CSV --------------
          (setq counts   (cmdx:count-commands records)
                csv-path (cmdx:path-join root *cmdx:output-name*)
          )
-         (foreach c counts 
+         (foreach c counts
            (if (> (cdr c) 1) (setq dup-names (cons (car c) dup-names)))
          )
 
-         (if (cmdx:write-csv csv-path records counts) 
-           (progn 
+         (if (cmdx:write-csv csv-path records counts)
+           (progn
              ;; --- Step 4 : summary --------------------------------------
-             (princ 
-               (strcat "\nCMDINDEX: " 
+             (princ
+               (strcat "\nCMDINDEX: "
                        (itoa (length records))
                        " command(s) found in "
                        (itoa *cmdx:file-count*)
                        " file(s)."
                )
              )
-             (if dup-names 
-               (princ 
-                 (strcat "\n  Warning: " 
+             (if dup-names
+               (princ
+                 (strcat "\n  Warning: "
                          (itoa (length dup-names))
                          " command(s) defined more than once (see \"Duplicate\" column)."
                  )
@@ -560,8 +559,8 @@
              )
              (princ (strcat "\n  Index written to: " csv-path))
            )
-           (princ 
-             (strcat "\nCMDINDEX: cannot write " 
+           (princ
+             (strcat "\nCMDINDEX: cannot write "
                      csv-path
                      " (file open in another program?)"
              )

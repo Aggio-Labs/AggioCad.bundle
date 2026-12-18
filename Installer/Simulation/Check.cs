@@ -22,20 +22,24 @@
 
 using System;
 using System.Collections.Generic;
+using AggioCad.Simulation.Core;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
-using AggioCad.Simulation.Core;
-using Shape = AggioCad.Simulation.Core.Shape;
 using Region = AggioCad.Simulation.Core.Region;
+using Shape = AggioCad.Simulation.Core.Shape;
 
 namespace AggioCad.Simulation
 {
-    class Check
+    internal class Check
     {
         public Shape Zone;
         public Detail Detail;
-        public int Regions, NoMaterial, Unknown, NoData, BadClimates;
+        public int Regions;
+        public int NoMaterial;
+        public int Unknown;
+        public int NoData;
+        public int BadClimates;
         public List<Shape> Bad = new List<Shape>();
         public SortedSet<string> Materials = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
         public SortedSet<string> Climates = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -45,9 +49,11 @@ namespace AggioCad.Simulation
 
         public bool Problems => NoMaterial + Unknown + NoData + BadClimates + Detail.Holes.Count > 0 || ClimateCells == 0;
 
-        // The zone zoneId read with cells of the size h (drawing units): known the ids of every
-        // material, data those that have thermal data, climates the ids of every climate. Null
-        // (and the error) when it cannot be read:
+        /// <summary>
+        /// The zone zoneId read with cells of the size h (drawing units): known the ids of every
+        /// material, data those that have thermal data, climates the ids of every climate. Null
+        /// (and the error) when it cannot be read:
+        /// </summary>
         public static Check Of(Transaction tr, ObjectId zoneId, double h, HashSet<string> known, HashSet<string> data,
                                HashSet<string> climates, out string error)
         {
@@ -73,7 +79,10 @@ namespace AggioCad.Simulation
                 if (reg.IsClimate)
                 {
                     if (!climates.Contains(reg.Climate)) { ck.BadClimates++; isBad = true; }
-                    else ck.Climates.Add(reg.Climate);
+                    else
+                    {
+                        ck.Climates.Add(reg.Climate);
+                    }
                 }
                 else
                 {
@@ -86,26 +95,35 @@ namespace AggioCad.Simulation
                         else if (!data.Contains(reg.Material)) { ck.NoData++; isBad = true; }
                     }
                 }
+
                 if (isBad) ck.Bad.Add(reg.Shape);
             }
+
             return ck;
         }
 
-        // The grid and the problems over the drawing:
+        /// <summary>
+        /// The grid and the problems over the drawing:
+        /// </summary>
         public void Show(Document doc)
         {
             var zb = Zone.Bounds;
             Grid = Simulation.Show.Detail(doc, Detail, Zone, Bad, Math.Max(zb.Width, zb.Height) / 400);
         }
 
-        // (cells nx ny regions nomaterial unknown nodata holes overlaps badclimates climatecells
-        // grid (material ...) (climate ...)), as a list:
+        /// <summary>
+        /// (cells nx ny regions nomaterial unknown nodata holes overlaps badclimates climatecells
+        /// grid (material ...) (climate ...)), as a list:
+        /// </summary>
         public void Write(ResultBuffer res)
         {
             var d = Detail;
             res.Add(new TypedValue((int)LispDataType.ListBegin));
-            foreach (var n in new long[] { d.Kind.Length - d.Count(CellKind.Outside), d.Grid.Nx, d.Grid.Ny, Regions, NoMaterial, Unknown, NoData,
-                                           d.Holes.Count, d.Overlaps, BadClimates, ClimateCells, Grid ? 1 : 0 })
+            foreach (var n in new long[]
+            {
+                d.Kind.Length - d.Count(CellKind.Outside), d.Grid.Nx, d.Grid.Ny, Regions, NoMaterial, Unknown, NoData,
+                                           d.Holes.Count, d.Overlaps, BadClimates, ClimateCells, Grid ? 1 : 0
+            })
                 res.Add(new TypedValue((int)LispDataType.Int32, (int)Math.Min(n, int.MaxValue)));
             foreach (var set in new[] { Materials, Climates })
             {
@@ -113,6 +131,7 @@ namespace AggioCad.Simulation
                 foreach (var m in set) res.Add(new TypedValue((int)LispDataType.Text, m));
                 res.Add(new TypedValue((int)LispDataType.ListEnd));
             }
+
             res.Add(new TypedValue((int)LispDataType.ListEnd));
         }
     }

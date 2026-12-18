@@ -36,8 +36,9 @@ namespace AggioCad.Lineweights
 {
     public static class Explain
     {
-        const int MaxRows = 40, MaxDepth = 8;
-        static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+        private const int MaxRows = 40;
+        private const int MaxDepth = 8;
+        private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
         public static string Of(string handle)
         {
@@ -74,17 +75,19 @@ namespace AggioCad.Lineweights
                 Walk(tr, e, s, view, null, 1, "", 0, rows, order);
                 tr.Commit();
             }
+
             int shown = 0;
             foreach (var r in order)
             {
                 if (shown++ == MaxRows) { sb.AppendLine("... " + (order.Count - MaxRows) + " more kinds of curves."); break; }
                 sb.AppendLine((rows[r] > 1 ? rows[r] + " x " : "") + r);
             }
+
             if (order.Count == 0) sb.AppendLine("No curve in it: Scaled lineweights draws lines, arcs, circles, polylines, ellipses and splines; the rest is shown by AutoCAD.");
             return sb.ToString();
         }
 
-        static void Walk(Transaction tr, Entity e, State s, State.View view, Wide.Props? outer, double scale, string path, int depth,
+        private static void Walk(Transaction tr, Entity e, State s, State.View view, Wide.Props? outer, double scale, string path, int depth,
             Dictionary<string, int> rows, List<string> order)
         {
             if (depth > MaxDepth) return;
@@ -104,6 +107,7 @@ namespace AggioCad.Lineweights
                         if (tr.GetObject(cid, OpenMode.ForRead) is Entity child) Walk(tr, child, s, view, p, k, sub, depth + 1, rows, order);
                     return;
                 }
+
                 case Dimension dim:
                 {
                     if (dim.DimBlockId.IsNull) return;
@@ -113,6 +117,7 @@ namespace AggioCad.Lineweights
                         if (tr.GetObject(cid, OpenMode.ForRead) is Entity child) Walk(tr, child, s, view, p, scale, path + "dimension > ", depth + 1, rows, order);
                     return;
                 }
+
                 case MLeader ml:
                 {
                     if (ml.ContentType != ContentType.BlockContent || ml.BlockContentId.IsNull) return;
@@ -126,6 +131,7 @@ namespace AggioCad.Lineweights
                         if (tr.GetObject(cid, OpenMode.ForRead) is Entity child) Walk(tr, child, s, view, p, k, sub, depth + 1, rows, order);
                     return;
                 }
+
                 case Curve c:
                     Add(path + Row(tr, c, s, view, outer, scale), rows, order);
                     return;
@@ -133,16 +139,17 @@ namespace AggioCad.Lineweights
                     Add(path + Row(tr, h, s, view, outer, scale), rows, order);
                     return;
             }
+
             if (depth == 0) Add(e.GetRXClass().DxfName + ": not a curve, shown by AutoCAD.", rows, order);
         }
 
-        static string Row(Transaction tr, Entity c, State s, State.View view, Wide.Props? outer, double scale)
+        private static string Row(Transaction tr, Entity c, State s, State.View view, Wide.Props? outer, double scale)
         {
             string type = c.GetRXClass().DxfName;
             if (!(c is Line || c is Arc || c is Circle || c is Polyline || c is Ellipse || c is Spline || c is Hatch))
                 return type + " on layer " + c.Layer + ": shown by AutoCAD (Scaled lineweights does not draw this kind of curve).";
             if (c is Hatch h && (h.IsSolidFill || h.IsGradient || h.PatternName == "SOLID"
-                                 || h.BackgroundColor != null && h.BackgroundColor.ColorMethod != Autodesk.AutoCAD.Colors.ColorMethod.None))
+                                 || (h.BackgroundColor != null && h.BackgroundColor.ColorMethod != Autodesk.AutoCAD.Colors.ColorMethod.None)))
                 return type + " " + h.PatternName + " on layer " + c.Layer + ": a fill, shown by AutoCAD.";
             if (!Wide.Resolve(c, s, outer, out var p))
                 return type + " on layer " + c.Layer + ": shown by AutoCAD (its block reference is unknown).";
@@ -180,30 +187,37 @@ namespace AggioCad.Lineweights
                     : Settings.PlotStyle && view.Table != null ? "; no style of the table for it, its own lineweight: " + N(mm) + " mm"
                     : "; " + N(mm) + " mm");
             }
+
             double w = Widths.Of(mm, view.Scale, s.Metric);
             if (w <= 0) return sb.Append(", 0 mm: shown by AutoCAD as the thinnest line.").ToString();
             if (c is Curve cv)
+            {
                 using (var pl = Wide.Shape(cv, w))
                     if (pl == null) return sb.Append("; shown by AutoCAD (" + (c is Polyline ? "a polyline with a width of its own" : "not flat in its plane") + ").").ToString();
+            }
+
             sb.Append(" x scale " + N(view.Scale) + " = " + N(w) + " drawing units wide" + (c is Hatch ? " (each line of the pattern)" : ""));
             if (Math.Abs(scale - 1) > 1e-9) sb.Append(", " + N(w / scale) + " in the units of its block (scale " + N(scale) + ")");
             return sb.Append(".").ToString();
         }
 
-        static string Lw(int lw, State s) =>
+        private static string Lw(int lw, State s) =>
             Widths.Millimetres(lw) is double mm ? N(mm) + " mm" : "Default (" + N(Widths.Millimetres(s.LwDefault) ?? 0.25) + " mm)";
 
-        static string Name(Transaction tr, ObjectId layer)
+        private static string Name(Transaction tr, ObjectId layer)
         {
             try { return ((LayerTableRecord)tr.GetObject(layer, OpenMode.ForRead)).Name; }
             catch { return "?"; }
         }
 
-        static string N(double v) => v.ToString(Math.Abs(v) >= 100 ? "0.#" : "0.####", Inv);
+        private static string N(double v) => v.ToString(Math.Abs(v) >= 100 ? "0.#" : "0.####", Inv);
 
-        static void Add(string row, Dictionary<string, int> rows, List<string> order)
+        private static void Add(string row, Dictionary<string, int> rows, List<string> order)
         {
-            if (rows.ContainsKey(row)) rows[row]++;
+            if (rows.ContainsKey(row))
+            {
+                rows[row]++;
+            }
             else { rows[row] = 1; order.Add(row); }
         }
     }
