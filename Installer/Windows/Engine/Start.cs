@@ -59,9 +59,9 @@
 // for each drawing opened last, as wide as the row they fill (TileWidth at least), the fields
 // of a row:
 //   path, name, folder (not shown: the path is only in the tip of the tile), when (the text of
-//   its date), thumbnail (a .png file, "" none: a sheet is drawn in its place), missing ("1":
-//   the file is not found, its tile greyed out), group, colour (its sheet set or project and
-//   its dot, as for the pins; found by the search too)
+//   its date), thumbnail (a .png file, "" none: a sheet is drawn in its place), (unused: a
+//   drawing whose file is not found is left out by the plugin), group, colour (its sheet set
+//   or project and its dot, as for the pins; found by the search too)
 // The tiles shown are filtered as the box Search is typed (every word in the name or the
 // folder, accents and case ignored), Count says how many are shown (its Tag:
 // "drawing,drawings"), Max shows only the first ones, Rows only the first rows. A tile clicked
@@ -260,7 +260,7 @@ namespace AggioCad.Windows
                 foreach (var r in rows)
                 {
                     var it = new Item { Path = StartUi.F(r, 0), Hay = View.Fold(StartUi.F(r, 1) + "\n" + StartUi.F(r, 2) + "\n" + StartUi.F(r, 6)) };
-                    it.Tile = Tile(it, StartUi.F(r, 1), StartUi.F(r, 2), StartUi.F(r, 3), StartUi.F(r, 4), StartUi.F(r, 5) == "1", StartUi.F(r, 6), StartUi.F(r, 7));
+                    it.Tile = Tile(it, StartUi.F(r, 1), StartUi.F(r, 2), StartUi.F(r, 3), StartUi.F(r, 4), StartUi.F(r, 6), StartUi.F(r, 7));
                     _items.Add(it);
                     _panel.Children.Add(it.Tile);
                 }
@@ -322,7 +322,11 @@ namespace AggioCad.Windows
             }
         }
 
-        private Button Tile(Item it, string name, string folder, string when, string thumb, bool missing, string group, string colour)
+        /// <summary>
+        /// The tile of a drawing (a drawing whose file is gone is never given: the plugin
+        /// leaves it out of the list):
+        /// </summary>
+        private Button Tile(Item it, string name, string folder, string when, string thumb, string group, string colour)
         {
             double w = TileWidth;
             var pic = new Border { Height = Math.Round((w - 16) / StartUi.PreviewAspect), CornerRadius = new CornerRadius(4), ClipToBounds = true };
@@ -333,13 +337,13 @@ namespace AggioCad.Windows
                 : StartUi.Glyph(Dst(it.Path) ? "Sheet set" : "Drawing", 0.8);
             var title = StartUi.Title(name, null, 0, true);
             title.Margin = new Thickness(0, 6, 0, 0);
-            var date = StartUi.Text(missing ? "Not found" : when, missing ? "Dyl.ErrorText" : "Dyl.Muted", 11.5);
+            var date = StartUi.Text(when, "Dyl.Muted", 11.5);
             var stack = new StackPanel();
             stack.Children.Add(pic);
             stack.Children.Add(title);
             if (StartUi.Group(group, colour) is FrameworkElement g) stack.Children.Add(g);
             stack.Children.Add(date);
-            var b = new Button { Content = stack, Width = w, ToolTip = it.Path, Opacity = missing ? 0.55 : 1 };
+            var b = new Button { Content = stack, Width = w, ToolTip = it.Path };
             b.SetResourceReference(StyleProperty, "Dyl.Tile");
             StartUi.ClickOrOpen(b, () => _graph?.ToggleScope(it.Path, name, Dst(it.Path)), () => Opened?.Invoke(it.Path, false));
             var menu = new ContextMenu();
@@ -349,8 +353,8 @@ namespace AggioCad.Windows
             b.ContextMenuOpening += (s, e) =>
             {
                 menu.Items.Clear();
-                menu.Items.Add(StartUi.MenuOf("Open", () => Opened?.Invoke(it.Path, false), !missing));
-                menu.Items.Add(StartUi.MenuOf("Open read-only", () => Opened?.Invoke(it.Path, true), !missing));
+                menu.Items.Add(StartUi.MenuOf("Open", () => Opened?.Invoke(it.Path, false)));
+                menu.Items.Add(StartUi.MenuOf("Open read-only", () => Opened?.Invoke(it.Path, true)));
                 menu.Items.Add(StartUi.MenuOf("Show in folder", () => Folder?.Invoke(it.Path)));
                 var pins = PinChoices?.Invoke(it.Path) ?? new List<(string, string, bool)> { ("Pin", it.Path, false) };
                 if (pins.Count > 0) menu.Items.Add(new Separator());
@@ -360,7 +364,7 @@ namespace AggioCad.Windows
                     menu.Items.Add(StartUi.MenuOf(on ? "Un" + char.ToLowerInvariant(label[0]) + label.Substring(1) : label, () => Pin?.Invoke(path, !on)));
                 }
 
-                StartUi.PreviewItems(menu, it.Path, !missing && !Dst(it.Path), HasPreview, Preview);
+                StartUi.PreviewItems(menu, it.Path, !Dst(it.Path), HasPreview, Preview);
             };
             return b;
         }

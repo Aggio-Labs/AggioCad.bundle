@@ -87,6 +87,11 @@ toutes.
 Dans chaque fenêtre, Open Docs est maintenant un petit lien en bas à gauche,
 loin des boutons qui ferment la fenêtre.
 
+### Modification : Les dessins récents sans fichier sont retirés
+
+La page Start ne montre plus un dessin récent déplacé, renommé ou supprimé ; il
+revient si son fichier revient.
+
 ### Correction : Les nouveaux alias n'arrivaient pas dans les vôtres
 
 Dès que vous aviez changé un alias, les nouveaux alias d'AggioCad, comme TLP,
