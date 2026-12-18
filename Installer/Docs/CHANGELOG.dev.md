@@ -20,6 +20,17 @@ commits.
 
 ## Next
 
+### #127 Add the console test bench (accoreconsole)
+
+- New `Installer/Console`: `Run.ps1` runs AggioCad in the AutoCAD Core Console
+  (`accoreconsole.exe`), isolated profile, timeout, summary and exit code
+- `Bench.lsp`: `Bench:Test`, `Bench:Equal`, `Bench:True`, `Bench:Skip`; core
+  loaded by `NETLOAD`; ActiveX errors skipped; `results.txt` in `%TEMP%`
+- Tests: startup, each Lisp file loaded alone, CSV functions, core against
+  Lisp for every CSV file of the bundle, data of a drawing
+- `AggioCad.mnl`: the startup goes on without ActiveX (`*acad:obj` nil)
+- Conventions: *Tests*; `AGENTS.md`; `Lisp.py` reads `Installer/Console`
+
 ### #125 Choose the display of layer 0 and of the non-plotting layers
 
 - Display colors: `Rule` (Core `Modes.cs`: the colour of the mode, own, or a
