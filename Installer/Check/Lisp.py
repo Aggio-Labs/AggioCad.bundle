@@ -11,8 +11,9 @@ local to its loop, and may be set inside it): the next command finds it set, and
 that use the same name change each other's values. The convention of Aggio Labs
 (conventions/AutoLisp.md of Aggio-Labs/.github) asks every function to declare what it sets,
 but for the globals, written between stars with their prefix (*agl:startms*). This script finds
-the others, the leaks, in the AutoLISP of the host (Contents\Resources) and of the Dynalisp
-module; the code of Lee Mac and gileCAD is kept as it comes and is not read.
+the others, the leaks, in the AutoLISP of the host (Contents\Resources), of the Dynalisp
+module and of the console test bench (Installer\Console); the code of Lee Mac and gileCAD is
+kept as it comes and is not read.
 
 A function defined inside another one (a defun or a lambda) sees the locals of the functions
 around it: setting one of them is not a leak. A function defined apart that sets a local of
@@ -38,7 +39,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 BASELINE = os.path.join(HERE, 'Lisp.txt')
 # The folders read, relative to the repository:
-FOLDERS = [os.path.join('Contents', 'Resources'), os.path.join('Contents', 'Modules', 'Dynalisp')]
+FOLDERS = [
+    os.path.join('Contents', 'Resources'),
+    os.path.join('Contents', 'Modules', 'Dynalisp'),
+    os.path.join('Installer', 'Console'),
+]
 # The first lines of Lisp.txt:
 HEADER = (
     '# The variables a function sets on purpose for another one (a local of its caller, or a\n'

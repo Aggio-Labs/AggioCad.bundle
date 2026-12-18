@@ -1,0 +1,305 @@
+;; Bench.lsp - the test bench of AggioCad, run in the AutoCAD Core Console (accoreconsole.exe)
+;; Copyright (C) 2026  Samuel Martineau
+;;
+;; This program is free software: you can redistribute it and/or modify
+;; it under the terms of the GNU General Public License as published by
+;; the Free Software Foundation, either version 3 of the License, or
+;; (at your option) any later version.
+;;
+;; This program is distributed in the hope that it will be useful,
+;; but WITHOUT ANY WARRANTY; without even the implied warranty of
+;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+;; GNU General Public License for more details.
+;;
+;; You should have received a copy of the GNU General Public License
+;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
+;;
+;;-------------------------=={ End of Licence }==------------------------;;
+
+;;  Loaded by the script that Installer\Console\Run.ps1 writes and gives to the AutoCAD Core
+;;  Console, AutoCAD without its window: the script sets the globals below, loads this file,
+;;  then calls Bench:Main. Never loaded by AggioCad itself, nor installed.
+;;
+;;  The tests are in Installer\Console\Tests, a Lisp file per topic, loaded in the order of
+;;  their names (10-Startup.lsp first: the startup of AggioCad, then the files loaded one by
+;;  one, then the topics). A test file only adds its tests, with Bench:Test:
+;;
+;;    (Bench:Test "Csv" "Split on the separator"
+;;                '(lambda () (Bench:Equal (Agl:LM:str->lst "a;b" ";") '("a" "b") "cells"))
+;;    )
+;;
+;;  A test checks with Bench:Equal and Bench:True (a check that fails is noted and the test
+;;  goes on), stops with Bench:Fail, or with Bench:Skip when it cannot run here. An error is
+;;  noted as such; an error of an ActiveX function (vla-, vlax-), which the Core Console does
+;;  not have, makes the test skipped instead, while ActiveX is missing.
+;;
+;;  The results are written to *bench:out*, a line per test as it ends (UTF-8, tabs):
+;;    PASS|FAIL|ERROR|SKIP <tab> group <tab> name <tab> milliseconds <tab> message
+;;  a RUN line before each test (the last one names the test that was running when the
+;;  console stopped), INFO lines (the version of AutoCAD...), and END once every test ran.
+;;  Run.ps1 reads them back and prints the summary.
+;;
+;;  Set by the script before this file loads:
+;;    *bench:root*   the folder of the bundle (AggioCad.bundle), its separators backslashes
+;;    *bench:work*   the folder of this run, for the files a test writes
+;;    *bench:out*    the file of the results
+;;    *bench:filter* the tests to run, a wcmatch pattern of "<group>: <name>" ("*", "Csv*")
+;;    *bench:core*   T to load AggioCad.Core.dll (NETLOAD) before the tests, nil not to
+
+(vl-load-com)
+
+;;  The tests added by the test files, ((group name function) ...), the last added first:
+(setq *bench:tests* nil)
+
+;;---------------------------=={ Results }==----------------------------;;
+
+;;; The text str on one line: its tabs and line breaks made spaces, cut to 400 characters,
+;;; so that a message keeps its result line readable.
+;;; str - a string, or any value (printed as AutoLISP prints it)
+;;; Returns the string.
+(defun Bench:Flat (str)
+  (if (/= 'STR (type str))
+    (setq str (vl-prin1-to-string str))
+  )
+  (setq str (vl-string-translate "\t\r\n" "   " str))
+  (if (> (strlen str) 400)
+    (strcat (substr str 1 397) "...")
+    str
+  )
+)
+
+;;; Add a line to the file of the results (*bench:out*), in UTF-8.
+;;; cells - the cells of the line, strings or numbers, joined with tabs
+;;; Returns nil. Effect: the file *bench:out*.
+(defun Bench:Write (cells / des)
+  (if (setq des (open *bench:out* "a" "utf8"))
+    (progn
+      (write-line (substr (apply 'strcat (mapcar '(lambda (c) (strcat "\t" (Bench:Flat c))) cells)) 2)
+                  des
+      )
+      (close des)
+    )
+  )
+  nil
+)
+
+;;; Note a fact on this run (the version of AutoCAD, a warning of the startup...) in the
+;;; results, as an INFO line, shown by Run.ps1 and never counted as a test.
+;;; name - what it is
+;;; msg  - its value
+;;; Returns nil. Effect: the file *bench:out*.
+(defun Bench:Info (name msg)
+  (Bench:Write (list "INFO" "Bench" name 0 msg))
+)
+
+;;---------------------------=={ Checks }==-----------------------------;;
+
+;;; Add a test, run later by Bench:Main in the order the tests were added.
+;;; group - the topic, its name in the results ("Csv")
+;;; name  - what it checks, unique in its group
+;;; fn    - a function of no argument, quoted ('(lambda () ...)), that runs the checks
+;;; Returns the name. Effect: *bench:tests*.
+(defun Bench:Test (group name fn)
+  (setq *bench:tests* (cons (list group name fn) *bench:tests*))
+  name
+)
+
+;;; Check that got is what was expected (equal, with a tolerance of 1e-9 on the numbers).
+;;; A check that fails is noted in the result of the test, which goes on.
+;;; got  - the value the code gave
+;;; want - the value expected
+;;; what - what is checked, in the message when it fails
+;;; Returns T when it is. Effect: *bench:fails*, the failures of the running test.
+(defun Bench:Equal (got want what)
+  (if (equal got want 1e-9)
+    T
+    (progn
+      (setq *bench:fails* (cons (strcat what ": got " (vl-prin1-to-string got) ", expected "
+                                        (vl-prin1-to-string want)
+                                )
+                                *bench:fails*
+                          )
+      )
+      nil
+    )
+  )
+)
+
+;;; Check that val is not nil; a check that fails is noted, as with Bench:Equal.
+;;; val  - the value checked
+;;; what - what is checked, in the message when it fails
+;;; Returns T when it is not nil. Effect: *bench:fails*.
+(defun Bench:True (val what)
+  (if val
+    T
+    (progn (setq *bench:fails* (cons (strcat what ": nil") *bench:fails*)) nil)
+  )
+)
+
+;;; Stop the running test as failed.
+;;; why - what went wrong
+;;; Never returns (exit). Effect: *bench:fails*.
+(defun Bench:Fail (why)
+  (setq *bench:fails* (cons why *bench:fails*))
+  (exit)
+)
+
+;;; Stop the running test as skipped: what it checks cannot run in the Core Console, or the
+;;; bench was asked not to (-NoCore).
+;;; why - why it cannot run
+;;; Never returns (exit). Effect: *bench:skip*.
+(defun Bench:Skip (why)
+  (setq *bench:skip* why)
+  (exit)
+)
+
+;;; The full path of a file of the bundle.
+;;; rel - its path in the bundle, with backslashes ("Contents\\Resources\\AggioCad.mnl")
+;;; Returns the path.
+(defun Bench:Path (rel)
+  (strcat *bench:root* "\\" rel)
+)
+
+;;; The Lisp files of a folder and of its sub-folders, the files of a folder first, each list
+;;; in the order of the names (the order AggioCad loads them, see Agl:LoadDirs).
+;;; dir - the full path of the folder
+;;; Returns the full paths, nil when the folder does not exist.
+(defun Bench:LspFiles (dir)
+  (append
+    (mapcar '(lambda (f) (strcat dir "\\" f)) (acad_strlsort (cond ((vl-directory-files dir "*.lsp" 1)) ('()))))
+    (apply 'append
+           (mapcar '(lambda (d) (Bench:LspFiles (strcat dir "\\" d)))
+                   (acad_strlsort (vl-remove-if '(lambda (d) (wcmatch d ".,..")) (cond ((vl-directory-files dir nil -1)) ('()))))
+           )
+    )
+  )
+)
+
+;;--------------------------=={ The run }==-----------------------------;;
+
+;;; T when ActiveX works here: the Core Console has no ActiveX, so the vla- and vlax-
+;;; functions fail, which AutoCAD itself never does.
+;;; Returns T or nil.
+(defun Bench:ComOn-p ()
+  (not (vl-catch-all-error-p (vl-catch-all-apply 'vlax-get-acad-object nil)))
+)
+
+;;; T when the error message msg comes from ActiveX missing (a vla- or vlax- function not
+;;; defined, or given the nil an ActiveX object is here).
+;;; msg - the message of the error
+;;; Returns T or nil.
+(defun Bench:ComError-p (msg)
+  (wcmatch (strcase msg) "*VLA-*,*VLAX-*,*VLR-*,*ACTIVEX*,*AUTOMATION ERROR*")
+)
+
+;;; Run one test and write its result line.
+;;; tst - the test, (group name function)
+;;; Returns its status, "PASS", "FAIL", "ERROR" or "SKIP". Effects: those of the test, the
+;;; file *bench:out*, *bench:fails* and *bench:skip*.
+(defun Bench:RunOne (tst / t0 res ms status msg)
+  (setq *bench:fails* nil
+        *bench:skip*  nil
+  )
+  (Bench:Write (list "RUN" (car tst) (cadr tst) 0 ""))
+  (setq t0  (getvar "MILLISECS")
+        res (vl-catch-all-apply (caddr tst) nil)
+        ms  (- (getvar "MILLISECS") t0)
+  )
+  (cond
+    (*bench:skip* (setq status "SKIP" msg *bench:skip*))
+    (*bench:fails*
+     (setq status "FAIL"
+           msg    (substr (apply 'strcat (mapcar '(lambda (f) (strcat "; " f)) (reverse *bench:fails*))) 3)
+     )
+    )
+    ((not (vl-catch-all-error-p res)) (setq status "PASS" msg ""))
+    ((and (not *bench:com*) (Bench:ComError-p (setq msg (vl-catch-all-error-message res))))
+     (setq status "SKIP" msg (strcat "needs ActiveX, missing in the Core Console (" msg ")"))
+    )
+    ((setq status "ERROR" msg (vl-catch-all-error-message res)))
+  )
+  (Bench:Write (list status (car tst) (cadr tst) ms msg))
+  status
+)
+
+;;; Load the AggioCad.Core.dll of this AutoCAD (Net10 for AutoCAD 2027 and later), as the
+;;; autoloader does at startup.
+;;; Returns nil when it is loaded, else what went wrong. Effect: AutoCAD (NETLOAD).
+(defun Bench:CoreLoad (/ dll res)
+  (setq dll (Bench:Path (if (>= (atof (getvar "ACADVER")) 26.0)
+                          "Contents\\Resources\\Net10\\AggioCad.Core.dll"
+                          "Contents\\Resources\\AggioCad.Core.dll"
+                        )
+            )
+  )
+  (cond
+    (Agl:Data nil)
+    ((not (findfile dll)) (strcat dll " not found"))
+    ((vl-catch-all-error-p (setq res (vl-catch-all-apply 'command (list "_.NETLOAD" dll))))
+     (vl-catch-all-error-message res)
+    )
+    ((not Agl:Data) (strcat "NETLOAD " dll " did not define Agl:Data"))
+  )
+)
+
+;;; Get AutoCAD ready for the tests: the Resources folder of the bundle on the support path
+;;; (AggioCad.mnl finds itself from AGLB.txt there), AggioCad.Core.dll loaded when
+;;; *bench:core* says so, and INFO lines on what the tests run in.
+;;; Returns nil. Effects: the support path of the isolated profile, AutoCAD (NETLOAD),
+;;; *bench:com*, the file *bench:out*.
+(defun Bench:Setup (/ res acad)
+  (setq *bench:com* (Bench:ComOn-p)
+        res         (Bench:Path "Contents\\Resources")
+        acad        (cond ((getenv "ACAD")) (""))
+  )
+  (if (not (vl-string-search (strcase res) (strcase acad)))
+    (setenv "ACAD" (strcat acad (if (= "" acad) "" ";") res))
+  )
+  (Bench:Info "AutoCAD" (strcat (getvar "ACADVER") " " (getvar "PRODUCT") " (" (getvar "PROGRAM") ")"))
+  (Bench:Info "Bundle" *bench:root*)
+  (Bench:Info "ActiveX" (if *bench:com* "available" "missing: the tests that need it are skipped"))
+  (Bench:Info "AGLB.txt" (cond ((findfile "AGLB.txt")) ("not on the support path")))
+  (Bench:Info "Core before NETLOAD" (if Agl:Data "loaded (by the autoloader)" "not loaded"))
+  (if *bench:core*
+    (Bench:Info "AggioCad.Core.dll" (cond ((Bench:CoreLoad)) ("loaded")))
+    (Bench:Info "AggioCad.Core.dll" "not loaded (-NoCore)")
+  )
+  nil
+)
+
+;;; Load the test files of Installer\Console\Tests, in the order of their names; a file that
+;;; does not load is an ERROR line of the group Tests.
+;;; Returns nil. Effects: *bench:tests*, the file *bench:out*.
+(defun Bench:LoadTests (/ dir res)
+  (setq dir (Bench:Path "Installer\\Console\\Tests"))
+  (foreach f (acad_strlsort (cond ((vl-directory-files dir "*.lsp" 1)) ('())))
+    (if (vl-catch-all-error-p (setq res (vl-catch-all-apply 'load (list (strcat dir "\\" f)))))
+      (Bench:Write (list "ERROR" "Tests" f 0 (vl-catch-all-error-message res)))
+    )
+  )
+)
+
+;;; Run the bench: get AutoCAD ready, load the test files, run each test whose
+;;; "<group>: <name>" matches *bench:filter*, then write END. Called by the script of Run.ps1.
+;;; Returns nothing (princ). Effects: those of the tests, the file *bench:out*.
+(defun Bench:Main (/ res pat)
+  (setq res (vl-catch-all-apply
+              '(lambda ()
+                 (Bench:Setup)
+                 (Bench:LoadTests)
+                 (setq pat (strcase (cond (*bench:filter*) ("*"))))
+                 (foreach tst (reverse *bench:tests*)
+                   (if (wcmatch (strcase (strcat (car tst) ": " (cadr tst))) pat)
+                     (Bench:RunOne tst)
+                   )
+                 )
+               )
+              nil
+            )
+  )
+  (if (vl-catch-all-error-p res)
+    (Bench:Write (list "ERROR" "Bench" "Main" 0 (vl-catch-all-error-message res)))
+  )
+  (Bench:Write (list "END" "Bench" "" 0 ""))
+  (princ)
+)
