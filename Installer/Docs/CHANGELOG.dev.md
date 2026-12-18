@@ -25,7 +25,8 @@ commits.
 - New `Installer/Console`: `Run.ps1` runs AggioCad in the AutoCAD Core Console
   (`accoreconsole.exe`), isolated profile, timeout, summary and exit code
 - `Bench.lsp`: `Bench:Test`, `Bench:Equal`, `Bench:True`, `Bench:Skip`; core
-  loaded by `NETLOAD`; ActiveX errors skipped; `results.txt` in `%TEMP%`
+  loaded by `NETLOAD`; ActiveX errors skipped where it is missing;
+  `results.txt` in `%TEMP%`
 - Tests: startup, each Lisp file loaded alone, CSV functions, core against
   Lisp for every CSV file of the bundle, data of a drawing
 - `AggioCad.mnl`: the startup goes on without ActiveX (`*acad:obj` nil)

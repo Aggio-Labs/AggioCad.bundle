@@ -30,8 +30,9 @@
 ;;
 ;;  A test checks with Bench:Equal and Bench:True (a check that fails is noted and the test
 ;;  goes on), stops with Bench:Fail, or with Bench:Skip when it cannot run here. An error is
-;;  noted as such; an error of an ActiveX function (vla-, vlax-), which the Core Console does
-;;  not have, makes the test skipped instead, while ActiveX is missing.
+;;  noted as such; an error of an ActiveX function (vla-, vlax-) makes the test skipped
+;;  instead when ActiveX is missing (the Core Console of some versions has none; that of
+;;  AutoCAD 2027 has it).
 ;;
 ;;  The results are written to *bench:out*, a line per test as it ends (UTF-8, tabs):
 ;;    PASS|FAIL|ERROR|SKIP <tab> group <tab> name <tab> milliseconds <tab> message
@@ -177,7 +178,7 @@
 
 ;;--------------------------=={ The run }==-----------------------------;;
 
-;;; T when ActiveX works here: the Core Console has no ActiveX, so the vla- and vlax-
+;;; T when ActiveX works here: in a Core Console without ActiveX, the vla- and vlax-
 ;;; functions fail, which AutoCAD itself never does.
 ;;; Returns T or nil.
 (defun Bench:ComOn-p ()
@@ -214,7 +215,7 @@
     )
     ((not (vl-catch-all-error-p res)) (setq status "PASS" msg ""))
     ((and (not *bench:com*) (Bench:ComError-p (setq msg (vl-catch-all-error-message res))))
-     (setq status "SKIP" msg (strcat "needs ActiveX, missing in the Core Console (" msg ")"))
+     (setq status "SKIP" msg (strcat "needs ActiveX, missing in this Core Console (" msg ")"))
     )
     ((setq status "ERROR" msg (vl-catch-all-error-message res)))
   )
@@ -235,7 +236,10 @@
   (cond
     (Agl:Data nil)
     ((not (findfile dll)) (strcat dll " not found"))
-    ((vl-catch-all-error-p (setq res (vl-catch-all-apply 'command (list "_.NETLOAD" dll))))
+    ;;  command-s in a lambda: command itself cannot be applied (bad order function):
+    ((vl-catch-all-error-p
+       (setq res (vl-catch-all-apply '(lambda () (command-s "_.NETLOAD" dll)) nil))
+     )
      (vl-catch-all-error-message res)
     )
     ((not Agl:Data) (strcat "NETLOAD " dll " did not define Agl:Data"))
@@ -260,9 +264,12 @@
   (Bench:Info "ActiveX" (if *bench:com* "available" "missing: the tests that need it are skipped"))
   (Bench:Info "AGLB.txt" (cond ((findfile "AGLB.txt")) ("not on the support path")))
   (Bench:Info "Core before NETLOAD" (if Agl:Data "loaded (by the autoloader)" "not loaded"))
-  (if *bench:core*
-    (Bench:Info "AggioCad.Core.dll" (cond ((Bench:CoreLoad)) ("loaded")))
-    (Bench:Info "AggioCad.Core.dll" "not loaded (-NoCore)")
+  (cond
+    ((not *bench:core*) (Bench:Info "AggioCad.Core.dll" "not loaded (-NoCore)"))
+    ((vl-catch-all-error-p (setq res (vl-catch-all-apply 'Bench:CoreLoad nil)))
+     (Bench:Write (list "ERROR" "Bench" "Core" 0 (vl-catch-all-error-message res)))
+    )
+    ((Bench:Info "AggioCad.Core.dll" (cond (res) ("loaded"))))
   )
   nil
 )
@@ -283,9 +290,13 @@
 ;;; "<group>: <name>" matches *bench:filter*, then write END. Called by the script of Run.ps1.
 ;;; Returns nothing (princ). Effects: those of the tests, the file *bench:out*.
 (defun Bench:Main (/ res pat)
+  ;;  A setup that stops is noted, and the tests still run (those that need what it did not
+  ;;  do fail or skip themselves):
+  (if (vl-catch-all-error-p (setq res (vl-catch-all-apply 'Bench:Setup nil)))
+    (Bench:Write (list "ERROR" "Bench" "Setup" 0 (vl-catch-all-error-message res)))
+  )
   (setq res (vl-catch-all-apply
               '(lambda ()
-                 (Bench:Setup)
                  (Bench:LoadTests)
                  (setq pat (strcase (cond (*bench:filter*) ("*"))))
                  (foreach tst (reverse *bench:tests*)

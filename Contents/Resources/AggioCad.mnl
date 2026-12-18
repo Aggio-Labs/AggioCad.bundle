@@ -81,8 +81,8 @@
         *agl:prepcmds*   (apply 'append *agl:prepgroups*)
   )
 
-  ;;  Default Autocad ActiveX variables. The AutoCAD Core Console (accoreconsole.exe, which
-  ;;  runs the test bench of Installer\Console) has no ActiveX: they stay nil there, so that
+  ;;  Default Autocad ActiveX variables. Where ActiveX is missing (the AutoCAD Core Console of
+  ;;  some versions, which runs the test bench of Installer\Console), they stay nil, so that
   ;;  the rest of the startup still runs, each step that needs them stopped by its own error:
   (if (vl-catch-all-error-p (setq *acad:obj (vl-catch-all-apply 'vlax-get-acad-object nil)))
     (setq *acad:obj nil *acad:pref nil *acad:fileprefs nil *acad:activedoc nil)
