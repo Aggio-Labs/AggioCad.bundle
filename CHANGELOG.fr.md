@@ -87,6 +87,11 @@ toutes.
 Dans chaque fenêtre, Open Docs est maintenant un petit lien en bas à gauche,
 loin des boutons qui ferment la fenêtre.
 
+### Correction : Quick Draw s'arrêtait sur un préréglage à bande personnalisée
+
+Rigid Insulation, et tout préréglage dont les extrémités ou les coins sont les
+siens, s'arrêtait sur une erreur avant le premier point.
+
 ### Correction : System Variables s'ouvre sur un profil vide
 
 Agl-SysVars s'arrêtait sur une erreur quand son profil n'avait encore aucune

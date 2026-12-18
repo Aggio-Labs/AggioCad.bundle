@@ -34,6 +34,9 @@ commits.
   (`Apps/Draw/Agl-ToolPalette.lsp`); a click sends `(Agl:ToolRun id size)`
 - Core: `Agl:CatalogTools`, `Agl:CatalogRun` (`Catalog.Overrides`,
   `Catalog.PresetOf`), `Agl:CatalogProblems`
+- Quick Draw: `Agl:QuickDrawBandOpts` gave `T` for the end angle, miter limit,
+  lap and joints of a preset with Custom band settings (`(and on value)`), so
+  Linear and Offset stopped with *bad argument type: numberp: T*
 
 ### #125 Choose the display of layer 0 and of the non-plotting layers
 

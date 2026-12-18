@@ -553,11 +553,11 @@
   (if (= "Ask" c) (setq c (Agl:QuickDrawAskKey "Corners" (cdr *mt:corners*) "DynalispQuickDrawCorners" "Mitered")))
   (list e
         (if eo (distof (cond ((nth 52 mat)) ("")) 2))
-        (* pi (/ (cond ((and eo (distof (cond ((nth 53 mat)) ("")) 2))) (45.0)) 180.0))
+        (* pi (/ (cond ((if eo (distof (cond ((nth 53 mat)) ("")) 2))) (45.0)) 180.0))
         c
-        (cond ((and co (distof (cond ((nth 55 mat)) ("")) 2))) (4.0))
-        (cond ((and co (nth 56 mat))) ("First"))
-        (cond ((and co (nth 57 mat))) ("Interrupted"))
+        (cond ((if co (distof (cond ((nth 55 mat)) ("")) 2))) (4.0))
+        (cond ((if co (nth 56 mat))) ("First"))
+        (cond ((if co (nth 57 mat))) ("Interrupted"))
         (cond ((nth 58 mat)) ("Line"))
   )
 )
