@@ -45,6 +45,11 @@ commits.
   `Dyl-LayerImportFromCsv` finds its presets in the `Res` folder of the module
 - Conventions: *Tests*; `AGENTS.md`; `Lisp.py` reads `Installer/Console`
 
+### #128 Import the rulesets with no bypass
+
+- Conventions, *Rules of GitHub*: no bypass of `main.json`, since no workflow
+  pushes to `main` here
+
 ### #121 Check the code on each push with the shared workflows
 
 - `.github/workflows/checks.yml`: the shared checks of Aggio Labs (files,
