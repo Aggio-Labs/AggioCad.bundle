@@ -252,6 +252,7 @@ namespace AggioCad.DisplayColors
                 {
                     _overrule ??= new Paints();
                     Overrule.AddOverrule(RXObject.GetClass(typeof(Entity)), _overrule, false);
+                    _overrule.SetCustomFilter();
                     _parts ??= new Parts();
                     foreach (var t in PartTypes) Overrule.AddOverrule(RXObject.GetClass(t), _parts, false);
                     _context ??= new Context();

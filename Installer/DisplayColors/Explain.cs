@@ -53,6 +53,7 @@ namespace AggioCad.DisplayColors
                         if (s == null) return "its own, the drawing is not read yet" + by;
                         if (!Paints.Resolve(e, s, outer, out var f)) return "its own, its block is not known" + by;
                         if (i < path.Length - 1) { outer = f; continue; }
+                        if (e is Viewport) return "its own, a viewport keeps the colour AutoCAD gives it" + by;
                         var table = s.TableOf(e.BlockId);
                         if (mode == Mode.PlotStyle && table == null) return "its own, no plot style table for this tab (Not set)" + by;
                         string rule = f.Zero && Settings.Layer0.Kind != RuleKind.Mode ? "layer 0"
