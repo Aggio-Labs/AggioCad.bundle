@@ -20,6 +20,8 @@ AggioCad/Core/Agl-WhatsNew.fr.htm
 AggioCad/Core/Agl-WhatsNew.htm
 AggioCad/Draw/Agl-AssemblyPresets.fr.htm
 AggioCad/Draw/Agl-AssemblyPresets.htm
+AggioCad/Draw/Agl-Components.fr.htm
+AggioCad/Draw/Agl-Components.htm
 AggioCad/Draw/Agl-Gallery.fr.htm
 AggioCad/Draw/Agl-Gallery.htm
 AggioCad/Draw/Agl-HatchPresets.fr.htm

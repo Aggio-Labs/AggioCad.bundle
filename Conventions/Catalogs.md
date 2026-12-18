@@ -60,6 +60,30 @@ of this topic is agreed, add it here, with the reason for it.
   draws the tool clicked (`Agl:ToolRun`), the size of a component put over its
   preset as it is read (`Catalog.Overrides`, through `Agl:CatalogRun`), never
   written to the presets file.
+- A **component drawn keeps its id and its size**: every object it makes (its
+  linework too) carries `Component`, `Size` and the `Piece` it is part of in
+  its AggioCad data; a piece of Quick Shape also carries its insertion point
+  and angle as a world point and direction (extended data `AGGIOCAD_PIECE`,
+  moved and turned with the object), never as text. The Properties palette
+  shows them (`Installer\Properties\Component.cs`) and draws a piece again at
+  the size picked there (`Agl:ComponentSize`), where the piece is now.
+- The **Components tab** of the Manager (`Agl-Components`,
+  `Installer\Core\Data\ComponentTab.cs`) edits the components as the
+  presets of a preset window: the components of every layer, the defaults
+  (Reset) those of the layers under the user's, what is saved written to the
+  user's layer only (a component of a lower layer deleted is hidden there,
+  never taken out of its own layer). Its sizes are one cell of the window, a
+  size on each line (its name, the value of the column its sizes change, the
+  other columns as `Column=value;...`), edited as a list of rows; a new
+  component gets its id (`cp-` and its name in PascalCase) when it is saved.
+- A component says **how its pieces are placed** (`Layout`,
+  `Catalog.Layouts`): one at a time (empty), a `Row` along a line (a piece
+  every `Spacing`, else every length of a piece plus its `Joint`: columns of its
+  sizes, never of the preset, a number with its unit or in drawing units), at
+  the `Ends` of a line (Quick Shape both), or a `Surface` (Quick Draw, drawn
+  with Pick in its Surface view, put over its preset by `Catalog.Overrides`).
+  The pieces of a line are shown while its second point moves, never drawn
+  before it is clicked.
 - The content of AutoCAD Architecture (its palettes, its detail component
   database, its blocks) is **imported on the user's computer**, into the user's
   layer or an office catalog, never committed to AggioCad: it is under the
@@ -76,4 +100,6 @@ an older reader. A component that is a preset keeps the materials, hatches,
 assemblies and simulation of the presets, and two studs that differ only by
 their size are one component. Layers keep the defaults in git, the office's
 standards in one shared place and the user's changes apart, as the User Files
-do.*
+do. A point written as text stays behind when the piece is moved or copied;
+AutoCAD moves a world point and turns a world direction of the extended data
+with their object, so a piece is always drawn again where it is.*

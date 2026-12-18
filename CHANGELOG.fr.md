@@ -64,7 +64,26 @@ panneaux d'isolant et matériaux de Quick Draw. Chaque tuile montre ce qu'elle
 dessine et le dessine d'un clic ; cliquez avec le bouton droit sur un montant
 ou un panneau pour choisir une autre taille. Cherchez un outil par son nom, ou
 choisissez une palette avec les pastilles. Cliquez sur Palette d'outils dans le
-groupe Dessin, ou tapez TLP.
+groupe Dessin, ou tapez TLP. Un montant, une brique ou un tube déjà dessiné garde
+sa taille : choisissez-en une autre dans la palette Propriétés et il est
+redessiné sur place.
+
+### Nouveau : Des montants en rangée, à chaque bout, et des zones remplies
+
+La palette d'outils place maintenant toute une rangée de montants à leur
+espacement : cliquez le début du mur et bougez, les montants s'affichent au fur
+et à mesure, puis cliquez la fin ou tapez une longueur. Jamb Studs met un
+montant de chaque côté d'une ouverture, et Gravel Fill remplit les zones
+cliquées. Une pièce à vous se place de la même façon, dans Components.
+
+### Nouveau : Vos propres composants et leurs tailles
+
+Les pièces de la palette d'outils, avec leurs tailles, sont maintenant à vous :
+un montant de bois en 2x4, 2x6 et 2x8, un panneau isolant de 25 à 100 mm.
+Donnez à une pièce un autre préréglage ou matériau, ajoutez une taille ou créez
+votre propre pièce, et la palette d'outils la dessine. Vos changements sont
+gardés à part : une mise à jour ne les écrase jamais. Tapez Agl-Components, ou
+choisissez l'onglet Components du Manager.
 
 ### Modification : Les paramètres en pages, avec une barre latérale et une recherche
 

@@ -284,6 +284,96 @@ namespace AggioCad.Core.Tests
             Assert.Equal(new[] { "2x4", "2x6" }, Read(t).ComponentOf("cp-Stud").Sizes.Select(s => s.Name));
         }
 
+        // How the pieces of a component are placed: a Row spaced by the columns of its sizes, a
+        // Surface drawn with Pick in its Surface view, a layout of another method reported:
+        [Fact]
+        public void TheLayoutsOfTheComponents()
+        {
+            using var t = Sample();
+            t.Default(C("Components.csv"), Lines(
+                "Id;Group;Name;Method;Preset;Layout",
+                "cp-Row;Wood;Studs;QuickShape;qs-Stud2x4;row",
+                "cp-Fill;Site;Gravel;QuickDraw;qd-Gravel;Surface",
+                "cp-Bad;Site;Bad;QuickDraw;qd-Gravel;Ends",
+                "cp-Odd;Site;Odd;QuickShape;qs-Stud2x4;Zigzag"));
+            t.Default(C(Path.Combine("Sizes", "cp-Row.csv")), Lines("Name;Shape;Spacing;Joint", "16 in;Shapes|Stud-2x4;16 in;"));
+            t.Default(C(Path.Combine("Sizes", "cp-Fill.csv")), Lines("Name;Width", "Gravel;"));
+            t.Default(C("Tools.csv"), Lines("Id;Name;Kind;Target"));
+            t.Default(C("Palettes.csv"), Lines("Id;Group;Name;Order;Tools"));
+            var cat = Read(t);
+            var row = cat.ComponentOf("cp-Row");
+            Assert.Equal("Row", row.Layout);
+            Assert.Equal(new[] { ("Spacing", "16 in") }, Catalog.LayoutValues(row, row.SizeOf("")));
+            Assert.DoesNotContain(cat.Problems, x => x.Contains("Studs", StringComparison.Ordinal));
+            Assert.Contains(cat.Problems, x => x.Contains("Bad", StringComparison.Ordinal) && x.Contains("QuickShape", StringComparison.Ordinal));
+            Assert.Contains(cat.Problems, x => x.Contains("Zigzag", StringComparison.Ordinal));
+            var fill = cat.ComponentOf("cp-Fill");
+            var header = Presets.QuickDraw.Header;
+            var over = Catalog.Overrides(header, fill, fill.SizeOf(""));
+            Assert.Contains((Catalog.IndexOf(header, "Method"), "Pick"), over);
+            Assert.Contains((Catalog.IndexOf(header, "View"), "Surface"), over);
+            Assert.Empty(Catalog.LayoutValues(fill, fill.SizeOf("")));
+            // In the Components tab: its column, and a Row may space its sizes:
+            var r = ComponentTab.RowOf(row);
+            Assert.Equal("Row", r[ComponentTab.LayoutCol]);
+            using var t2 = Sample();
+            var tab = ComponentTab.Open(t2.Bundle, new Units(), null, null, "", "Name", null);
+            Assert.Null(tab.RowCheck(r));
+            Assert.NotNull(tab.RowCheck(Lisp.Subst(r, ComponentTab.LayoutCol, "")));
+            Assert.NotNull(tab.RowCheck(Lisp.Subst(r, ComponentTab.LayoutCol, "Surface")));
+        }
+
+        // The Components tab: a component as a row of the window and back, its sizes in one cell:
+        [Fact]
+        public void AComponentIsARowOfTheComponentsTab()
+        {
+            using var t = Sample();
+            var board = Read(t).ComponentOf("cp-Board");
+            var r = ComponentTab.RowOf(board);
+            Assert.Equal("QuickDraw:qd-RigidInsulation", r[ComponentTab.PresetCol]);
+            Assert.Equal("mt-Xps", r[ComponentTab.MaterialCol]);
+            Assert.Equal("Width", r[ComponentTab.SizeColCol]);
+            Assert.Equal("25 mm\t25\t\n50 mm\t50\tJustify=Edge", r[ComponentTab.SizesCol]);
+            var sizes = ComponentTab.SizesOf(r);
+            Assert.Equal(new[] { "25 mm", "50 mm" }, sizes.Select(x => x.Name));
+            Assert.Equal("25", sizes[0]["Width"]);
+            Assert.Equal("Edge", sizes[1]["Justify"]);
+            Assert.Equal(("QuickDraw", "qd-RigidInsulation"), ComponentTab.TargetOf(r));
+        }
+
+        // What the Components tab saves goes to the user's layer only: a component changed, one
+        // added (its id made from its name), one of AggioCad deleted (hidden), then put back:
+        [Fact]
+        public void TheComponentsTabWritesTheUserLayer()
+        {
+            using var t = Sample();
+            var tab = ComponentTab.Open(t.Bundle, new Units(), null, null, "", "Name", null);
+            Assert.Equal(2, tab.Lst.Count);
+            Assert.Null(tab.Write());
+            var stud = tab.Lst.First(r => r[0] == "cp-Stud");
+            var mine = (string[])tab.NewRow.Clone();
+            mine[2] = "My block";
+            mine[ComponentTab.SizesCol] = "Small\tShapes|Small\nLarge\tShapes|Large\tScale=2";
+            tab.Lst = new List<string[]> { Lisp.Subst(stud, 2, "Stud of mine"), mine };
+            Assert.True(tab.Write());
+            var cat = Read(t);
+            Assert.Equal("Stud of mine", cat.ComponentOf("cp-Stud").Name);
+            Assert.Equal("User", cat.ComponentOf("cp-Stud").Source);
+            Assert.Equal(new[] { "2x4", "2x6" }, cat.ComponentOf("cp-Stud").Sizes.Select(x => x.Name));
+            Assert.Null(cat.ComponentOf("cp-Board"));
+            var made = cat.ComponentOf("cp-MyBlock");
+            Assert.Equal("QuickShape", made.Method);
+            Assert.Equal("2", made.SizeOf("Large")["Scale"]);
+            // Reset: the rows of AggioCad again, the one added deleted:
+            tab = ComponentTab.Open(t.Bundle, new Units(), null, null, "", "Name", null);
+            tab.Lst = tab.Defs.ToList();
+            Assert.True(tab.Write());
+            cat = Read(t);
+            Assert.Equal("Wood Stud", cat.ComponentOf("cp-Stud").Name);
+            Assert.Equal("AggioCad", cat.ComponentOf("cp-Board").Source);
+            Assert.Null(cat.ComponentOf("cp-MyBlock"));
+        }
+
         // The catalog shipped with AggioCad: no problem, and every preset it names is a default
         // preset of its tool, its sizes giving that tool's columns:
         [Fact]

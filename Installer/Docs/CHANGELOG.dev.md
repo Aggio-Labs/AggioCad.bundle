@@ -26,6 +26,49 @@ commits.
   `Aliases.csv` the startup stopped there; now `member` on the commands
 - Bench test: `Agl:AliasRead` with a user copy of the aliases
 
+### Component layouts: Row, Ends, Surface
+
+- Core: `Layout` of a component (`Catalog.Layouts`, `LayoutOf`,
+  `LayoutValues`; Problems for a layout of another method), `Spacing` and
+  `Joint` size columns of a Row; Surface puts `Method` Pick and `View` Surface
+  over the preset (`Catalog.Overrides`); `Agl:CatalogRun` gives the layout
+  last; the Components tab edits it (column 10, list `clo`); 1 test
+- Lisp (`Agl-ToolPalette.lsp`): `Agl:ComponentLaidRun`, `Agl:ComponentLaid`,
+  the second point read by a `grread` loop that shows the pieces
+  (`Agl:ComponentEnd`, `Agl:ComponentShow`, `Agl:ComponentSnap`,
+  `Agl:ComponentOrtho`), `Agl:ComponentSpots`, `Agl:ComponentLength` (a length
+  with its unit)
+- Catalog of AggioCad: Studs In A Row, Jamb Studs, Gravel Fill
+
+### The Components tab of the Manager
+
+- `Agl-Components` (`Apps/Draw/Agl-Components.lsp`, a row of `*agl:mgrtabs*`):
+  the components of the catalogs edited as presets in
+  `Res/Agl-Components.xaml`, shown by `(Agl:ComponentWindow file ctx)`
+  (`ComponentKind` of `PresetTabs.cs`), previews given by the Lisp at -3
+  (`("specs" (id . spec) ...)`)
+- Core: `ComponentTab` (`RowOf`, `SizesOf`, `RowCheck`, `Write` to the user's
+  layer: `PutRow`, `PutSizes`, `ResetRow`, `HideRow`); `PresetTab.Write`
+  virtual; `TabKind.FileOf` names the file in the message when a save fails;
+  `Agl:CatalogComponents`; 2 tests
+- `Agl:ToolPaletteShown`: the palette is shown again once the components are
+  saved
+- Shots: `Agl-Components.txt`, picture `Agl-Components-window.png`
+
+### Component sizes in the drawing
+
+- A component drawn keeps `Component`, `Size` and `Piece` in the AggioCad data
+  of every object it makes; a piece of Quick Shape also its point and angle in
+  the extended data `AGGIOCAD_PIECE` (1011, 1013), moved with the object
+  (`Agl:QuickShapePiece`, `qs:tags` bound by `Agl:ToolRun`)
+- Properties: rows Component and Size of every entity, Size a list
+  (`IDynamicEnumProperty`, `Installer/Properties/Component.cs`, a reference to
+  `AggioCad.Core.dll`); a size picked sends `(Agl:ComponentSize handles size)`,
+  which draws each piece of Quick Shape again in place; `(Agl:ComponentRows)`
+  and its check in Agl-Diagnostics
+- Core: `Agl:CatalogRun` takes a component id and gives the id of the component
+  last; `Agl:CatalogSizes`
+
 ### #127 Add the console test bench (accoreconsole)
 
 - New `Installer/Console`: `Run.ps1` runs AggioCad in the AutoCAD Core Console

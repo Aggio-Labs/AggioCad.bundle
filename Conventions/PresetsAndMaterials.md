@@ -165,7 +165,9 @@ which can be several layers (two wythes, studs and their sheathing).*
   (`*mt:app*`; `DYNALISP`, its name before AggioCad, `*mt:appwas*`, still read,
   and taken off an object when its data are written again; `*mt:apps*` selects
   both), strings `Key=value` (`Format`, `Material`, then `Tool` and `Preset`,
-  `Assembly` and `Layer` for a layer of an assembly, `Role`), read with
+  `Assembly` and `Layer` for a layer of an assembly, `Role`; `Component`,
+  `Size` and `Piece` for an object drawn by a component of the catalogs, see
+  [Catalogs](Catalogs.md)), read with
   `Remote>>Agl:MaterialTags` / `Remote>>Agl:MaterialOf` and written with
   `Remote>>Agl:MaterialTagPut` (`vla-SetXData`, never `entmod`), the keys of
   another tool kept.

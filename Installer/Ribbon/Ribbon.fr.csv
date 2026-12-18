@@ -12,7 +12,7 @@ AGL-TOOLPALETTE;Palette d'outils;Affiche la palette d'outils à côté du dessin
 PST-MATERIALASSIGN;Attribuer un matériau;Donne un matériau aux hachures et contours fermés sélectionnés, ou le leur retire, pour qu'un détail dessiné sans AggioCad sache de quoi il est fait.
 PST-MATERIALMATCH;Copier le matériau;Donne le matériau d'un objet à d'autres hachures et contours fermés.
 PST-MATERIALSHOW;Afficher le matériau;Affiche le matériau des objets sélectionnés, avec ses données, l'outil et le préréglage qui les ont dessinés.
-AGL-MANAGER;Gestionnaire;Ouvre le gestionnaire : les fenêtres qui configurent les outils de dessin (dessin rapide, assemblages, forme rapide, matériaux, préréglages de hachures), dans les onglets d'une seule fenêtre.
+AGL-MANAGER;Gestionnaire;Ouvre le gestionnaire : les fenêtres qui configurent les outils de dessin (dessin rapide, assemblages, forme rapide, matériaux, préréglages de hachures, composants), dans les onglets d'une seule fenêtre.
 AGL-SHRINKWRAP;Contour extérieur;Dessine des polylignes fermées autour de l'extérieur des objets sélectionnés (remplace AECLINEWORKSHRINKWRAP).
 AGL-LAYERPHASE;Phase des calques;Liste les phases du dessin pour choisir la phase active et les afficher ou les masquer.
 AGL-OBJECTLAYERKEYS;Clés de calque des objets;Ouvre une fenêtre pour attribuer une clé de calque aux nouvelles cotes, lignes de repère, textes et autres objets courants.

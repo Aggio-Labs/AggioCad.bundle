@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Composants</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><a href="Agl-Components.htm" hreflang="en" lang="en" title="English">EN</a><span class="on" title="Français">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>Composants</h1>
+
+<div class="programs">
+<table>
+<tr class="alt">
+<td>Commande</td>
+<td><span class="fixw">Agl-Components</span></td>
+</tr>
+<tr>
+<td>Alias par défaut</td>
+<td>Aucun</td>
+</tr>
+<tr class="alt">
+<td>Fenêtres</td>
+<td><a href="#window-presetgroups">Groupes de préréglages (Preset Groups)</a></td>
+</tr>
+</table>
+</div>
+<h2>Description</h2>
+<p>Les pièces dont vos détails sont faits, avec leurs tailles : un montant de bois en 2x4, 2x6 et 2x8, un panneau isolant de 25 à 100 mm. Modifiez-les, ajoutez les vôtres et dessinez-les depuis la <a href="Agl-ToolPalette.fr.htm">palette d'outils</a>. Ils remplacent le gestionnaire de composants de détail d'AutoCAD Architecture.</p>
+<!-- picture: images/Agl-Components-window.png -->
+<h2>Utilisation</h2>
+<div class="spacedbullets">
+<ol>
+<li>Tapez <span class="fixw">Agl-Components</span>, ou choisissez l'onglet <em>Components</em> du <a href="Agl-Manager.fr.htm">Manager</a>.</li>
+<li>Choisissez un composant dans la liste, ou cliquez sur <strong>New</strong> ou <strong>Copy</strong>.</li>
+<li>Choisissez le préréglage qu'il dessine et son matériau, puis ajoutez ses tailles.</li>
+<li>Cliquez sur <strong>Save</strong>, ou sur <strong>Draw</strong> pour le placer à sa première taille.</li>
+</ol>
+</div>
+<h2 id="workswith">Fonctionne avec</h2>
+<div class="spacedbullets">
+<ul>
+<li><a href="Agl-ToolPalette.fr.htm">Palette d'outils</a> &ndash; dessine les composants, à la taille choisie</li>
+<li><a href="Agl-QuickShape.fr.htm">Forme rapide</a> et <a href="Agl-QuickDraw.fr.htm">Dessin rapide</a> &ndash; les préréglages que dessinent les composants</li>
+<li><a href="Agl-Materials.fr.htm">Matériaux</a> &ndash; ce dont chaque composant est fait</li>
+<li><a href="Agl-Manager.fr.htm">Manager</a> &ndash; le montre dans un onglet</li>
+</ul>
+</div>
+<h2 id="window">Fenêtre Components</h2>
+<div class="spacedbullets">
+<ul>
+<li><strong>Preset</strong> &ndash; la forme de Quick Shape ou le préréglage de Quick Draw qu'il dessine.</li>
+<li><strong>Material</strong> &ndash; ce dont il est fait ; <em>Material of the preset</em> garde celui du préréglage.</li>
+<li><strong>Size changes</strong> &ndash; ce que changent ses tailles : la forme (<em>Shape</em>) d'un montant, la largeur (<em>Width</em>) d'un panneau.</li>
+<li><strong>Placed</strong> &ndash; un à la fois, en rangée le long d'une ligne, un à chaque bout d'une ligne, ou dans les zones choisies (un préréglage de Quick Draw).</li>
+<li><strong>MasterFormat</strong>, <strong>Keywords</strong> et <strong>Description</strong> &ndash; aident à le trouver dans la recherche de la palette d'outils.</li>
+<li><strong>Sizes</strong> &ndash; un nom et une valeur chacune ; <em>Other columns</em> change plus d'une chose à la fois (<em>Scale=2</em>). Une rangée est espacée par <em>Spacing</em> (<em>16 in</em>, <em>400 mm</em>), sinon par la longueur d'une pièce plus son joint (<em>Joint</em>).</li>
+<li><strong>Reset Selected</strong> et <strong>Reset All</strong> redonnent les composants d'AggioCad.</li>
+</ul>
+</div>
+<!-- dyl:windows -->
+<h2 id="windows">Ses fenêtres</h2>
+<h3 id="window-presetgroups">Groupes de préréglages (Preset Groups)</h3>
+<p>Classez vos préréglages et matériaux en groupes : <em>Wall</em>, <em>Section</em>, <em>Phase</em> pour les préréglages, <em>Masonry</em>, <em>Wood</em>, <em>Insulation</em> pour les matériaux.</p>
+<!-- picture: images/Agl-PresetGroups-window.png -->
+<!-- picture: images/Agl-PresetGroups-materials.png -->
+<p class="more"><a href="Agl-PresetGroups.fr.htm">Groupes de préréglages (Preset Groups) &rarr;</a></p>
+<!-- /dyl:windows -->
+<h2>Bon à savoir</h2>
+<div class="spacedbullets">
+<ul>
+<li>Vos changements sont gardés à part des composants d'AggioCad : une mise à jour ne les écrase jamais.</li>
+<li>Un composant d'AggioCad supprimé de la liste revient avec <strong>Reset Selected</strong>.</li>
+<li>Une palette d'outils ouverte montre vos changements dès que vous enregistrez.</li>
+</ul>
+</div>
+<p><a href="Agl-ToolPalette.fr.htm">&larr; Palette d'outils</a> &nbsp; <a href="../index.fr.htm">&larr; Index des docs d'AggioCad</a></p>
+    </div>
+
+    <div id="footer">
+        <p>Auteur : Samuel Martineau, Copyright &copy; 2026 &ndash; publié sous la licence publique générale GNU v3</p>
+    </div>
+</body>
+
+</html>

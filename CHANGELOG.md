@@ -79,7 +79,25 @@ with: wood studs, steel tubes, bricks, blocks, insulation boards and the
 materials of Quick Draw. Each tile shows what it draws and draws it with one
 click; right-click a stud or a board to pick another size. Search a tool by its
 name, or pick a palette with the pills. Click Tool Palette in the Draw panel, or
-type TLP.
+type TLP. A stud, a brick or a tube already drawn keeps its size: pick another
+one in the Properties palette and it is drawn again in place.
+
+### New: Studs in a row, at each end, and zones filled
+
+The tool palette now places a whole row of studs at their spacing: click the
+start of the wall and move, the studs show as you go, then click the end or type
+a length. Jamb Studs puts a stud at each side of an opening, and Gravel Fill
+fills the zones you click. A part of your own can be placed the same ways, in
+Components.
+
+### New: Your own components and their sizes
+
+The parts of the tool palette, with their sizes, are now yours to change: a
+wood stud in 2x4, 2x6 and 2x8, an insulation board from 25 to 100 mm. Give a
+part another preset or material, add a size, or make a part of your own, and
+the tool palette draws it. Your changes are kept apart, so an update never
+overwrites them. Type Agl-Components, or pick the Components tab of the
+Manager.
 
 ### Change: Settings in pages, with a side bar and a search
 

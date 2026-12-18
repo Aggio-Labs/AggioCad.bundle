@@ -1,0 +1,37 @@
+# Sample values of the Components window (Agl:ComponentsDialog in Apps\Draw\Agl-Components.lsp,
+# ComponentTab of AggioCad.Core.dll): the components of Res\Catalogs\AggioCad, their sizes in
+# the column 8 (a size on each line, \n, its cells divided by \T), their previews simplified.
+# key=value, key/list=item|item, key/vals=value|value, +key=field\tfield a row of the table key;
+# \t is a tab, \T a tab inside a field, \n a new line in a field, {samples} this folder.
+grp/list=Concrete|Masonry|Metal|Wood|Board|Insulation|Finish|Roofing|Site|Air|Phase|Generic
+srt/list=Name|Group
+srt=0
+flt=
+cpr/list=Quick Shape: Stud 2x4|Quick Shape: Stud 2x6|Quick Shape: Stud 2x8|Quick Shape: Brick Modular|Quick Shape: CMU 8 in|Quick Shape: HSS 4x4x1/4|Quick Draw: Rigid Insulation 50 mm
+cpr/vals=QuickShape:qs-Stud2x4|QuickShape:qs-Stud2x6|QuickShape:qs-Stud2x8|QuickShape:qs-BrickModular|QuickShape:qs-CMU8|QuickShape:qs-HSS4x4|QuickDraw:qd-RigidInsulation
+cmt/list=Material of the preset|Masonry: Brick|Masonry: CMU|Metal: Steel|Wood: Wood Frame|Insulation: Rigid Insulation
+cmt/vals=|mt-Brick|mt-CMU|mt-Steel|mt-WoodFrame|mt-RigidInsulation
+szc/list=Shape|Scale|Width|Material|Spacing|Joint
+clo/list=One at a time|Row along a line|One at each end|Zones picked
+clo/vals=|Row|Ends|Surface
+pst/ncols=11
+pst/tiles=nam:2,grp:1,cpr:3,cmt:4,cmf:5,ckw:6,cds:7,szc:9,clo:10,csr:12
+pst/title=Components
+pst/noun=components
+pst/spec=11
+pst/specby=
+pst.idx=4
+pst.sel=4
+pst.shw=
++pst/rows=cp-BrickModular\tMasonry\tModular Brick\tQuickShape:qs-BrickModular\t\t04 21 13\tbrick,veneer,masonry\tModular brick in section.\tModular\TShapes|Brick-Modular\T\tShape\t\tO*P?1?ANSI31?{samples}\Sample.pat?1?0?1\tAggioCad
++pst/rows=cp-ConcreteBlock\tMasonry\tConcrete Block\tQuickShape:qs-CMU8\t\t04 22 00\tcmu,block,masonry\tConcrete masonry unit in section.\t8 in\TShapes|CMU-8\T\tShape\t\tO*P?1?ANSI37?{samples}\Sample.pat?1?0?1\tAggioCad
++pst/rows=cp-HSS\tMetal\tHollow Structural Section\tQuickShape:qs-HSS4x4\t\t05 12 00\thss,tube,steel\tSquare steel tube in section.\t4x4x1/4\TShapes|HSS-4x4-0.25\T\tShape\t\tO*P?1?ANSI32?{samples}\Sample.pat?0.5?0?1\tAggioCad
++pst/rows=cp-RigidInsulation\tInsulation\tRigid Insulation\tQuickDraw:qd-RigidInsulation\t\t07 21 13\tboard,xps,eps,polyiso,insulation\tBoard insulation drawn along a line.\t25 mm\T25\T\n50 mm\T50\T\n75 mm\T75\T\n100 mm\T100\T\tWidth\t\tO*P?1?THERMAL_INSULATION?{samples}\Sample.pat?0.5?90?1\tAggioCad
++pst/rows=cp-WoodStud\tWood\tWood Stud\tQuickShape:qs-Stud2x4\t\t06 11 00\tstud,framing,lumber,2x4,2x6,2x8\tDimension lumber stud in section.\t2x4\TShapes|Stud-2x4\T\n2x6\TShapes|Stud-2x6\T\n2x8\TShapes|Stud-2x8\T\tShape\t\tO*P?1?WOOD_1?{samples}\Sample.pat?0.75?0?1\tAggioCad
++pst/defs=cp-BrickModular\tMasonry\tModular Brick\tQuickShape:qs-BrickModular\t\t04 21 13\tbrick,veneer,masonry\tModular brick in section.\tModular\TShapes|Brick-Modular\T\tShape\t\tO*P?1?ANSI31?{samples}\Sample.pat?1?0?1\tAggioCad
++pst/defs=cp-ConcreteBlock\tMasonry\tConcrete Block\tQuickShape:qs-CMU8\t\t04 22 00\tcmu,block,masonry\tConcrete masonry unit in section.\t8 in\TShapes|CMU-8\T\tShape\t\tO*P?1?ANSI37?{samples}\Sample.pat?1?0?1\tAggioCad
++pst/defs=cp-HSS\tMetal\tHollow Structural Section\tQuickShape:qs-HSS4x4\t\t05 12 00\thss,tube,steel\tSquare steel tube in section.\t4x4x1/4\TShapes|HSS-4x4-0.25\T\tShape\t\tO*P?1?ANSI32?{samples}\Sample.pat?0.5?0?1\tAggioCad
++pst/defs=cp-RigidInsulation\tInsulation\tRigid Insulation\tQuickDraw:qd-RigidInsulation\t\t07 21 13\tboard,xps,eps,polyiso,insulation\tBoard insulation drawn along a line.\t25 mm\T25\T\n50 mm\T50\T\n75 mm\T75\T\n100 mm\T100\T\tWidth\t\tO*P?1?THERMAL_INSULATION?{samples}\Sample.pat?0.5?90?1\tAggioCad
++pst/defs=cp-WoodStud\tWood\tWood Stud\tQuickShape:qs-Stud2x4\t\t06 11 00\tstud,framing,lumber,2x4,2x6,2x8\tDimension lumber stud in section.\t2x4\TShapes|Stud-2x4\T\n2x6\TShapes|Stud-2x6\T\n2x8\TShapes|Stud-2x8\T\tShape\t\tO*P?1?WOOD_1?{samples}\Sample.pat?0.75?0?1\tAggioCad
++pst/new=\t\tNew component\tQuickShape:qs-Stud2x4\t\t\t\t\t\tShape\t\t\t
++szl/new=New size\t\t

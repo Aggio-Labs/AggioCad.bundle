@@ -21,7 +21,7 @@
 //   Catalog.csv       its name, publisher, version, language (one row)
 //   Palettes.csv      Id;Group;Name;Order;Tools          the tools of a palette, ids joined by |
 //   Tools.csv         Id;Name;Kind;Target;Size;Layer;Scale;Description
-//   Components.csv    Id;Group;Name;Method;Preset;Material;MasterFormat;Keywords;Description
+//   Components.csv    Id;Group;Name;Method;Preset;Material;MasterFormat;Keywords;Description;Layout
 //   Sizes\<id>.csv    Name;<column>...                   the sizes of component <id>
 // Its cells are read by the name of their column (any case, any order), never by their place: a
 // column added later is read by the code that knows it and kept by the code that does not, and
@@ -29,7 +29,11 @@
 //
 // A component is a preset of a drawing tool (Quick Shape, Quick Draw) with a table of sizes: a
 // size is the columns of the preset it changes (the Shape of a stud 2x6, the Width of a board),
-// put over the row of the preset when it is drawn (Catalog.Apply).
+// put over the row of the preset when it is drawn (Catalog.Apply). Its Layout says how its pieces
+// are placed (Catalog.Layouts): one at a time (""), a row of them along a line (Row: Spacing, the
+// distance from one to the next, else their length and Joint, the gap between them, columns of
+// its sizes), one at each end of a line (Ends), or a zone picked and filled (Surface, a preset of
+// Quick Draw drawn with Pick, in its Surface view).
 //
 // The catalogs read are layered, the later ones over the earlier ones (Catalog.Read): the catalog
 // of AggioCad (Res\Catalogs\AggioCad, read only), the catalogs of the office (a network folder or
@@ -127,7 +131,7 @@ namespace AggioCad.Core.Data
 
     public sealed class Component : CatalogItem
     {
-        public string Method = "", Preset = "", Material = "", MasterFormat = "", Keywords = "", Description = "";
+        public string Method = "", Preset = "", Material = "", MasterFormat = "", Keywords = "", Description = "", Layout = "";
         public List<ComponentSize> Sizes = new List<ComponentSize>();
         public string SizesSource = "";
 
@@ -140,6 +144,7 @@ namespace AggioCad.Core.Data
             MasterFormat = this["MasterFormat"];
             Keywords = this["Keywords"];
             Description = this["Description"];
+            Layout = Catalog.LayoutOf(this["Layout"]);
         }
 
         // The size named name (any case), the first one when name is empty, null when it has none:
@@ -162,7 +167,23 @@ namespace AggioCad.Core.Data
         public static readonly string[] PaletteHeader = { "Id", "Group", "Name", "Order", "Tools", "Hidden" };
         public static readonly string[] ToolHeader = { "Id", "Name", "Kind", "Target", "Size", "Layer", "Scale", "Description", "Hidden" };
         public static readonly string[] ComponentHeader =
-            { "Id", "Group", "Name", "Method", "Preset", "Material", "MasterFormat", "Keywords", "Description", "Hidden" };
+            { "Id", "Group", "Name", "Method", "Preset", "Material", "MasterFormat", "Keywords", "Description", "Layout", "Hidden" };
+
+        // How the pieces of a component are placed (its Layout), and the method each one needs:
+        //   ""        one piece at a time, as its method draws it
+        //   Row       pieces of Quick Shape in a row along a line: one each Spacing, else each
+        //             length of the piece plus its Joint (columns of its sizes, not of the preset)
+        //   Ends      a piece of Quick Shape at each end of a line, the second one turned back
+        //   Surface   a preset of Quick Draw drawn with Pick (a point in each zone), in its
+        //             Surface view
+        public static readonly (string Layout, string Method)[] Layouts =
+        {
+            ("", null), ("Row", "QuickShape"), ("Ends", "QuickShape"), ("Surface", "QuickDraw"),
+        };
+
+        // The columns of a size that are not columns of the preset: how the pieces of a Row are
+        // spaced:
+        public static readonly string[] LayoutColumns = { "Spacing", "Joint" };
 
         // The kinds of tools, what their Target names:
         //   component  a component id (cp-), its Size the size drawn ("" for the first one)
@@ -333,9 +354,14 @@ namespace AggioCad.Core.Data
                     continue;
                 }
                 if (c.Preset.Length == 0) Problems.Add($"Component {c.Name}: it has no preset.");
+                var lay = Layouts.FirstOrDefault(x => Is(x.Layout, c.Layout));
+                if (lay.Layout == null)
+                    Problems.Add($"Component {c.Name}: the layout {c.Layout} is not one of Row, Ends, Surface.");
+                else if (lay.Method != null && !Is(lay.Method, c.Method))
+                    Problems.Add($"Component {c.Name}: the layout {c.Layout} draws a preset of {lay.Method}, not of {c.Method}.");
                 foreach (var s in c.Sizes)
                     foreach (var (col, _) in s.Values)
-                        if (IndexOf(spec.Header, col) < 0 || IndexOf(Fixed, col) >= 0)
+                        if ((IndexOf(spec.Header, col) < 0 || IndexOf(Fixed, col) >= 0) && !(Is(c.Layout, "Row") && IndexOf(LayoutColumns, col) >= 0))
                             Problems.Add($"Component {c.Name}: its size {s.Name} changes {col}, not a column of a {spec.Title} preset it can change.");
             }
         }
@@ -344,6 +370,26 @@ namespace AggioCad.Core.Data
         static readonly string[] Fixed = { "Id", "Group", "Name" };
 
         static bool Is(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
+        // A layout as it is spelled in Layouts (any case; "" for none, kept as written when it is
+        // not one, so Problems says it):
+        public static string LayoutOf(string layout)
+        {
+            layout = (layout ?? "").Trim();
+            foreach (var l in Layouts) if (Is(l.Layout, layout)) return l.Layout;
+            return layout;
+        }
+
+        // The values of the layout of a component at a size, (column value) each: Spacing and
+        // Joint of a Row; none for another layout:
+        public static List<(string Column, string Value)> LayoutValues(Component c, ComponentSize size)
+        {
+            var res = new List<(string, string)>();
+            if (c == null || !Is(c.Layout, "Row") || size == null) return res;
+            foreach (var col in LayoutColumns)
+                if (size[col] is string v && v.Trim().Length > 0) res.Add((col, v.Trim()));
+            return res;
+        }
 
         // The spec of the presets of a method ("QuickShape"), null when it is not one:
         public static PresetSpec SpecOf(string method)
@@ -399,6 +445,11 @@ namespace AggioCad.Core.Data
                 res.Add((i, val ?? ""));
             }
             if (c != null && c.Material.Length > 0) Put("Material", c.Material);
+            if (c != null && Is(c.Layout, "Surface"))
+            {
+                Put("Method", "Pick");
+                Put("View", "Surface");
+            }
             if (size != null) foreach (var (col, val) in size.Values) Put(col, val);
             return res;
         }

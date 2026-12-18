@@ -435,6 +435,11 @@
 
 ;;-------------------------=={ Draw }==------------------------;;
 
+;;  The application of the data that place a piece of a component (Agl:QuickShapePiece): a
+;;  world point (1011) and a world direction (1013), which AutoCAD moves and turns with the
+;;  object, never written in the AggioCad data (strings only):
+(setq *qs:pieceapp* "AGGIOCAD_PIECE")
+
 ;;;  T when the entity e is a reference of the temporary block of the shape:
 (defun Agl:QuickShapeRef-p (e)
   (and e
@@ -443,10 +448,52 @@
   )
 )
 
+;;;  Explode the reference ref of the shape and hatch its objects with the material mat (see
+;;;  Remote>>Agl:MaterialHatch: the closed curves are hatched, the other objects are linework),
+;;;  the reference erased. A component of the catalogs (qs:tags, its Component and Size, given
+;;;  by Agl:ToolRun or Agl:ComponentSize): every object made carries them in its AggioCad data,
+;;;  with the piece they make (Piece, the handle of the reference: never given again in the
+;;;  drawing), and the point and the angle of the piece in the data of *qs:pieceapp* (a world
+;;;  point and a world direction, moved and turned with the object), so the piece can be drawn
+;;;  again at another size where it is now (Agl:ComponentSize). Returns the objects made:
+(defun Agl:QuickShapePiece (ref mat / obj at dir mark made)
+  (setq obj  (vlax-ename->vla-object ref)
+        at   (vlax-get obj 'InsertionPoint)
+        dir  (polar '(0.0 0.0 0.0) (vla-get-Rotation obj) 1.0)
+        mark ref
+  )
+  (Remote>>Agl:MaterialHatch mat (mapcar 'vlax-vla-object->ename (vlax-invoke obj 'Explode)))
+  (while (setq mark (entnext mark))
+    (if (not (member (cdr (assoc 0 (entget mark))) '("ATTRIB" "VERTEX" "SEQEND")))
+      (setq made (cons mark made))
+    )
+  )
+  (if qs:tags
+    (progn
+      (if (not (tblsearch "APPID" *qs:pieceapp*)) (regapp *qs:pieceapp*))
+      (foreach e made
+        (Remote>>Agl:MaterialTagPut e (append qs:tags (list (cons "Piece" (cdr (assoc 5 (entget ref)))))))
+        (vl-catch-all-apply
+          'vla-SetXData
+          (list (vlax-ename->vla-object e)
+                (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbInteger '(0 . 2)) '(1001 1011 1013)))
+                (vlax-make-variant
+                  (vlax-safearray-fill (vlax-make-safearray vlax-vbVariant '(0 . 2))
+                                       (list *qs:pieceapp* (vlax-3d-point at) (vlax-3d-point (list (car dir) (cadr dir) 0.0)))
+                  )
+                )
+          )
+        )
+      )
+    )
+  )
+  (vla-Delete obj)
+  (reverse made)
+)
+
 ;;;  Insert the shape of the preset rec until Enter / Esc: each one is dragged into place (point,
-;;;  then rotation), exploded, and its objects are hatched with the material mat (see
-;;;  Remote>>Agl:MaterialHatch: the closed curves are hatched, the other objects are linework):
-(defun Agl:QuickShape (rec mat / *error* doc lyr scl prev ref obj n lk:ask lk:asked)
+;;;  then rotation), exploded and hatched with the material mat (Agl:QuickShapePiece):
+(defun Agl:QuickShape (rec mat / *error* doc lyr scl prev ref n lk:ask lk:asked)
 
   ;;;  Escape or an error: the current layer given back, the shape purged, the undo mark closed,
   ;;;  the message said unless the user cancelled.
@@ -486,9 +533,7 @@
           (if (= 1 (logand 1 (getvar "CMDACTIVE"))) (command))
           (and (not (equal prev (setq ref (entlast)))) (Agl:QuickShapeRef-p ref))
         )
-        (setq obj (vlax-ename->vla-object ref))
-        (Remote>>Agl:MaterialHatch mat (mapcar 'vlax-vla-object->ename (vlax-invoke obj 'Explode)))
-        (vla-Delete obj)
+        (Agl:QuickShapePiece ref mat)
         (setq n (1+ n))
       )
       (setvar "CLAYER" lyr)

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Components &ndash; Developer docs</title>
+    <link rel="stylesheet" href="../../docs.css">
+</head>
+
+<body>
+    <div id="header">
+        <p>AggioCad <span>Docs</span></p>
+        <nav class="lang" aria-label="Language"><span class="on" title="English">EN</span><span class="off" title="The developer docs are in English only">FR</span></nav>
+    </div>
+
+    <div id="content">
+        <h1>Components</h1>
+
+<p class="note">The developer docs of Components: its files and how its code works. What it does and how to use it are in its <a href="../../Docs/Draw/Agl-Components.htm">User Guide</a> page.</p>
+<div class="programs">
+<table>
+<tr class="alt"><td>Source Files</td><td><span class="fixw">Resources\Apps\Draw\Agl-Components.lsp</span>; the window <span class="fixw">Resources\Res\Agl-Components.xaml</span>, shown by <span class="fixw">Installer\Windows\PresetTabs.cs</span> (<span class="fixw">Agl:ComponentWindow</span>, the <a href="../Plugins/Windows.htm">Windows</a> plugin); its components <span class="fixw">Installer\Core\Data\ComponentTab.cs</span> over the catalogs <span class="fixw">Catalog.cs</span></td></tr>
+<tr><td>Command</td><td><span class="fixw">c:Agl-Components</span>, the tab <span class="fixw">Components</span> of the <a href="Agl-Manager.htm">Manager</a></td></tr>
+<tr class="alt"><td>Conventions</td><td><a href="../../../../Conventions/Catalogs.md">Catalogs</a>, <a href="../../../../Conventions/Windows.md">Windows</a></td></tr>
+</table>
+</div>
+<h2>The Tab</h2>
+<div class="spacedbullets">
+<ol>
+<li><span class="fixw">c:Agl-Components</span> opens the Manager on its tab (<span class="fixw">*agl:mgrtabs*</span>: <span class="fixw">Agl:ComponentsDialog</span>, <span class="fixw">Agl:ComponentsRun</span>), listed while <span class="fixw">Agl-Components.lsp</span> is turned on.</li>
+<li><span class="fixw">Agl:ComponentsDialog</span> calls <span class="fixw">(Agl:ComponentWindow file ctx)</span> as the other preset tabs call theirs (the loop of <span class="fixw">Agl:QuickShapeDialog</span>): the window answers -3 the first time, and the Lisp gives it the previews, <span class="fixw">("specs" (id . spec) ...)</span> made by <span class="fixw">Agl:ComponentsSpecs</span> (each component at its first size, <span class="fixw">Agl:CatalogRun</span> then <span class="fixw">Agl:ToolPaletteSpec</span> of the tool palette); 8 opens the Preset Groups window on the groups of the materials.</li>
+<li><span class="fixw">ComponentTab</span> is a <span class="fixw">PresetTab</span>: its rows are the components of every layer of the catalogs (<span class="fixw">RowOf</span>: the preset as <span class="fixw">Method:Preset</span>, the sizes in one cell, a size on each line, its cells divided by tabs: name, value of the size column, the other columns as <span class="fixw">Col=value;...</span>), then the preview and the catalog it comes from (read only); its defaults (Reset) are the components of the layers under the user's. The window edits the sizes as a list of rows held in the column 8 (<span class="fixw">agl:Win.RowsIn="8"</span>).</li>
+<li><span class="fixw">ComponentTab.Write</span> gives a new component its id (<span class="fixw">cp-</span> and its name in PascalCase), then writes to the user's layer only: a component changed with <span class="fixw">Catalog.PutRow</span> and <span class="fixw">PutSizes</span>, one put back as its default with <span class="fixw">ResetRow</span>, one of a lower layer deleted with <span class="fixw">HideRow</span>, one of the user's own deleted with <span class="fixw">ResetRow</span>. <span class="fixw">RowCheck</span> refuses a component without a preset, a size without a name or named twice, a size that changes a column its preset does not have.</li>
+<li>Its column 10 is the <span class="fixw">Layout</span> (the list <span class="fixw">clo</span>); <span class="fixw">RowCheck</span> refuses a layout of another method (<span class="fixw">Catalog.Layouts</span>) and lets a Row space its sizes (<span class="fixw">Spacing</span>, <span class="fixw">Joint</span>).</li>
+<li>Saved while the tool palette is shown (<span class="fixw">Agl:ToolPaletteShown</span>), the palette is shown again on the catalogs saved. Draw draws the component at its first size with <span class="fixw">Agl:ToolRun</span>, the tool palette turned on and loaded first (<span class="fixw">Agl:ComponentsPalette</span>).</li>
+</ol>
+</div>
+<p><a href="../index.htm">&larr; AggioCad developer docs</a></p>
+
+    </div>
+
+    <div id="footer">
+        <p>Author: Samuel Martineau, Copyright &copy; 2026 &ndash; released under the GNU General Public License v3</p>
+    </div>
+</body>
+
+</html>
