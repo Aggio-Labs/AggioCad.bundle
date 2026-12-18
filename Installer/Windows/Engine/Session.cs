@@ -46,6 +46,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Xaml;
@@ -362,6 +363,23 @@ namespace AggioCad.Windows
             w.ShowInTaskbar = false;
             w.WindowStartupLocation = WindowStartupLocation.CenterOwner;
             if (dark) w.SourceInitialized += (a, b) => DarkTitleBar(w);
+        }
+
+        // The styles and brushes of a theme given to an element that is not a window (the
+        // tool palette, hosted by a palette set of AutoCAD, ToolPalette.cs): replaced when the
+        // theme changes, so it is given again each time it is shown:
+        public static void ApplyTo(Panel e, bool dark)
+        {
+            e.Resources.MergedDictionaries.Clear();
+            e.Resources.MergedDictionaries.Add(Styles());
+            e.Resources.MergedDictionaries.Add(Brushes(dark));
+            e.SetResourceReference(Panel.BackgroundProperty, "Dyl.Back");
+            e.SetResourceReference(TextElement.ForegroundProperty, "Dyl.Text");
+            TextElement.SetFontFamily(e, new FontFamily("Segoe UI"));
+            TextElement.SetFontSize(e, 12.5);
+            TextOptions.SetTextFormattingMode(e, TextFormattingMode.Display);
+            e.UseLayoutRounding = true;
+            e.SnapsToDevicePixels = true;
         }
 
         [DllImport("dwmapi.dll")]

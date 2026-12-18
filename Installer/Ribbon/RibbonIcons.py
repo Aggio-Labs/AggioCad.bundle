@@ -539,6 +539,15 @@ def i_quickdrawgallery(c):
     swatch(c, 'STEEL', 17, 17, 30, 30)
 
 
+def i_toolpalette(c):
+    # a palette docked at the side: its title bar, three material tiles stacked
+    c.rect(6, 1, 26, 31, PAPER, INK)
+    c.rect(6, 1, 26, 6, TEAL_L, INK)
+    swatch(c, 'CONCRETE', 9, 8, 23, 14)
+    swatch(c, 'BRICK', 9, 16, 23, 22)
+    swatch(c, 'RIGIDINSULATION', 9, 24, 23, 29)
+
+
 # ---------------------------------------------------------------- gallery groups
 # The items under the arrow of the Quick Draw button (the groups of the gallery, see the
 # @ items of Ribbon.csv): their key is AGL-GALLERY=<group>.
@@ -1315,6 +1324,7 @@ ICONS = {
     # draw
     'AGL-QUICKDRAW': i_quickdraw,
     'AGL-GALLERY': i_quickdrawgallery,
+    'AGL-TOOLPALETTE': i_toolpalette,
     'AGL-QUICKSHAPE': i_quickshape,
     'AGL-SHRINKWRAP': i_shrinkwrap,
     'AGL-MATERIALS': i_materials,

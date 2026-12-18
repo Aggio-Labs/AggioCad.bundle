@@ -20,7 +20,7 @@ commits.
 
 ## Next
 
-### #126 Add the tool catalogs to the Core
+### #126 Add the tool catalogs and the tool palette
 
 - Core: `Catalog.cs` reads the tool catalogs (palettes, tools, components,
   sizes) from CSV folders by column name, layered AggioCad, office, user
@@ -28,6 +28,12 @@ commits.
   `Catalog.Apply` puts a size over the preset row
 - `Res/Catalogs/AggioCad`: the first catalog, built from the presets shipped;
   `Conventions/Catalogs.md`
+- Tool palette (`Agl-ToolPalette`, alias TLP): a `PaletteSet` of AutoCAD
+  (`Installer/Windows/ToolPalette.cs`, `Theme.ApplyTo`) with search, a pill per
+  palette and a tile per tool, previews made by the Lisp
+  (`Apps/Draw/Agl-ToolPalette.lsp`); a click sends `(Agl:ToolRun id size)`
+- Core: `Agl:CatalogTools`, `Agl:CatalogRun` (`Catalog.Overrides`,
+  `Catalog.PresetOf`), `Agl:CatalogProblems`
 
 ### #125 Choose the display of layer 0 and of the non-plotting layers
 

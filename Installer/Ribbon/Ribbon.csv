@@ -6,6 +6,7 @@ AggioCad;1;AGL-INFO;;Info;Shows the version of AggioCad and what changed, and ch
 AggioCad;1;AGL-DOCS;;Docs;Opens the docs of every module installed.
 AggioCad;>1;AGL-RELOAD;;Reload;Loads every module of AggioCad again.
 Draw;;AGL-GALLERY;;Gallery;Opens the gallery of the Quick Draw and Quick Shape presets, and draws the one clicked.;
+Draw;;AGL-TOOLPALETTE;;Tool Palette;Shows the tool palette beside the drawing: the tools of the catalogs, each drawn by a click.;
 Draw;;AGL-MANAGER;;Manager;
 Draw;1;PST-MATERIALASSIGN;;Assign Material;;1
 Draw;1;PST-MATERIALMATCH;;Match Material;

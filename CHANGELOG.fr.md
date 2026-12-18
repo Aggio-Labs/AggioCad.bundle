@@ -56,6 +56,16 @@ Dark gray et Dark blue, le bleu marine des vieux plans, sont plus doux que le
 noir sous des lignes blanches. Choisissez-en un dans Agl-Settings > Display >
 Model space.
 
+### Nouveau : Une palette d'outils à côté du dessin
+
+Une palette qui reste ancrée à côté du dessin, avec les outils qui servent à
+dessiner les détails : montants de bois, tubes d'acier, briques, blocs,
+panneaux d'isolant et matériaux de Quick Draw. Chaque tuile montre ce qu'elle
+dessine et le dessine d'un clic ; cliquez avec le bouton droit sur un montant
+ou un panneau pour choisir une autre taille. Cherchez un outil par son nom, ou
+choisissez une palette avec les pastilles. Cliquez sur Palette d'outils dans le
+groupe Dessin, ou tapez TLP.
+
 ### Modification : Les paramètres en pages, avec une barre latérale et une recherche
 
 Agl-Settings montre maintenant tous ses réglages, page après page, ou une seule

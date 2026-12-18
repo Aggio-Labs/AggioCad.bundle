@@ -54,6 +54,12 @@ of this topic is agreed, add it here, with the reason for it.
   change, an id twice in one file) is a line of `Catalog.Problems`, never an
   error: the rest of the catalog is read all the same. A test checks the catalog
   of AggioCad has none, and that every preset it names is a default preset.
+- The **tool palette** (`Agl-ToolPalette`) is a palette set of AutoCAD
+  (`Installer\Windows\ToolPalette.cs`), docked or floating, never a window: it
+  reads the catalogs itself, the Lisp gives it only the preview of each tool and
+  draws the tool clicked (`Agl:ToolRun`), the size of a component put over its
+  preset as it is read (`Catalog.Overrides`, through `Agl:CatalogRun`), never
+  written to the presets file.
 - The content of AutoCAD Architecture (its palettes, its detail component
   database, its blocks) is **imported on the user's computer**, into the user's
   layer or an office catalog, never committed to AggioCad: it is under the
