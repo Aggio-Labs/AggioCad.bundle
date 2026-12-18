@@ -5,17 +5,17 @@
 ;; Fix Blocks ByBlock
 ;; Moves the entities of the selected block definitions to layer 0 with ByBlock color, linetype and lineweight.
 
-(defun c:Dyl-SetByBlock (/ SSET intCount ENAM ELST BNAM FLST FIX1) 
-  (defun FIX1 (BNAM / BENAM BONAM) 
-    (if (not (member BNAM FLST)) 
-      (progn 
+(defun c:Dyl-SetByBlock (/ SSET intCount ENAM ELST BNAM FLST FIX1)
+  (defun FIX1 (BNAM / BENAM BONAM)
+    (if (not (member BNAM FLST))
+      (progn
         (setq FLST  (cons BNAM FLST)
               BENAM (tblobjname "block" BNAM)
         )
-        (while (setq BENAM (entnext BENAM)) 
-          (if (= (cdr (assoc 0 (entget BENAM))) "INSERT") 
+        (while (setq BENAM (entnext BENAM))
+          (if (= (cdr (assoc 0 (entget BENAM))) "INSERT")
             (fix1 (cdr (assoc 2 (entget BENAM))))
-            (progn 
+            (progn
               (setq BONAM (vlax-ename->vla-object BENAM))
               (vl-catch-all-apply 'vla-put-layer (list BONAM "0"))
               (vl-catch-all-apply 'vla-put-color (list BONAM 0))
@@ -30,7 +30,7 @@
   )
   (setq SSET (ssget (list (cons 0 "INSERT"))))
   (vl-cmdf "_.undo" "_BEgin")
-  (repeat (setq intCount (sslength SSET)) 
+  (repeat (setq intCount (sslength SSET))
     (setq intCount (1- intCount)
           ENAM     (ssname SSET intCOunt)
           ELST     (entget ENAM)

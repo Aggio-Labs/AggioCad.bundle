@@ -1,16 +1,16 @@
 ;; ViewportToPaperSpace - Recreates viewport content in paper space
 ;; Copyright (C) 2026  Samuel Martineau
-;; 
+;;
 ;; This program is free software: you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation, either version 3 of the License, or
 ;; (at your option) any later version.
-;; 
+;;
 ;; This program is distributed in the hope that it will be useful,
 ;; but WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
-;; 
+;;
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
@@ -87,7 +87,7 @@
 ;;;   Arguments : matrix - list of rows
 ;;;   Returns   : transposed matrix
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:transpose (matrix) 
+(defun vp2ps:transpose (matrix)
   (apply 'mapcar (cons 'list matrix))
 )
 
@@ -98,7 +98,7 @@
 ;;;               vector - list of numbers (same length as a row)
 ;;;   Returns   : resulting vector
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:mxv (matrix vector) 
+(defun vp2ps:mxv (matrix vector)
   (mapcar '(lambda (row) (apply '+ (mapcar '* row vector))) matrix)
 )
 
@@ -108,7 +108,7 @@
 ;;;   Arguments : matrix-a, matrix-b - lists of rows
 ;;;   Returns   : resulting matrix
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:mxm (matrix-a matrix-b / columns-b) 
+(defun vp2ps:mxm (matrix-a matrix-b / columns-b)
   (setq columns-b (vp2ps:transpose matrix-b))
   (mapcar '(lambda (row) (vp2ps:mxv columns-b row)) matrix-a)
 )
@@ -120,7 +120,7 @@
 ;;;               factor - number
 ;;;   Returns   : scaled vector
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:vxs (vector factor) 
+(defun vp2ps:vxs (vector factor)
   (mapcar '(lambda (x) (* x factor)) vector)
 )
 
@@ -131,8 +131,8 @@
 ;;;               point  - 2D or 3D point
 ;;;   Returns   : transformed 3D point
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:transform-point (matrix point / homogeneous) 
-  (setq homogeneous (list (car point) 
+(defun vp2ps:transform-point (matrix point / homogeneous)
+  (setq homogeneous (list (car point)
                           (cadr point)
                           (if (caddr point) (caddr point) 0.0)
                           1.0
@@ -152,12 +152,12 @@
 ;;;   Arguments : points - list of 2D or 3D points
 ;;;   Returns   : ((min-x min-y) (max-x max-y))
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:points-extents (points) 
-  (list 
-    (list (apply 'min (mapcar 'car points)) 
+(defun vp2ps:points-extents (points)
+  (list
+    (list (apply 'min (mapcar 'car points))
           (apply 'min (mapcar 'cadr points))
     )
-    (list (apply 'max (mapcar 'car points)) 
+    (list (apply 'max (mapcar 'car points))
           (apply 'max (mapcar 'cadr points))
     )
   )
@@ -169,8 +169,8 @@
 ;;;   Arguments : extents-a, extents-b - ((min-x min-y) (max-x max-y))
 ;;;   Returns   : T if they overlap, nil otherwise
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:extents-overlap-p (extents-a extents-b) 
-  (and (<= (car (car extents-a)) (car (cadr extents-b))) 
+(defun vp2ps:extents-overlap-p (extents-a extents-b)
+  (and (<= (car (car extents-a)) (car (cadr extents-b)))
        (>= (car (cadr extents-a)) (car (car extents-b)))
        (<= (cadr (car extents-a)) (cadr (cadr extents-b)))
        (>= (cadr (cadr extents-a)) (cadr (car extents-b)))
@@ -183,10 +183,10 @@
 ;;;   Arguments : min-point, max-point - opposite corners of the box
 ;;;   Returns   : list of 8 3D points
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:box-corners (min-point max-point) 
-  (mapcar 
-    '(lambda (selector) 
-       (mapcar '(lambda (flag low high) (if (= flag 0) low high)) 
+(defun vp2ps:box-corners (min-point max-point)
+  (mapcar
+    '(lambda (selector)
+       (mapcar '(lambda (flag low high) (if (= flag 0) low high))
                selector
                min-point
                max-point
@@ -208,8 +208,8 @@
 ;;;   Arguments : vp-data - DXF data of the viewport (entget)
 ;;;   Returns   : real
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:get-scale (vp-data) 
-  (/ 
+(defun vp2ps:get-scale (vp-data)
+  (/
     (cdr (assoc 41 vp-data)) ; viewport height (paper space)
     (cdr (assoc 45 vp-data))
   ) ; view height (model space)
@@ -221,7 +221,7 @@
 ;;;   Arguments : vp-data - DXF data of the viewport
 ;;;   Returns   : T if perspective, nil otherwise
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:perspective-p (vp-data) 
+(defun vp2ps:perspective-p (vp-data)
   (= 1 (logand 1 (cdr (assoc 90 vp-data))))
 )
 
@@ -231,9 +231,9 @@
 ;;;   Arguments : vp-data - DXF data of the viewport
 ;;;   Returns   : T if plan view, nil otherwise
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:plan-view-p (vp-data / direction) 
+(defun vp2ps:plan-view-p (vp-data / direction)
   (setq direction (cdr (assoc 16 vp-data)))
-  (and (equal (car direction) 0.0 1e-10) 
+  (and (equal (car direction) 0.0 1e-10)
        (equal (cadr direction) 0.0 1e-10)
        (> (caddr direction) 0.0)
   )
@@ -250,9 +250,9 @@
 ;;;   Arguments : vp-data - DXF data of the viewport
 ;;;   Returns   : 4x4 matrix (list of 4 rows)
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:get-transform (vp-data / view-dir target twist scale view-center vp-center wcs-to-ocs twist-rotation linear 
+(defun vp2ps:get-transform (vp-data / view-dir target twist scale view-center vp-center wcs-to-ocs twist-rotation linear
                             offset
-                           ) 
+                           )
   (setq view-dir    (cdr (assoc 16 vp-data)) ; view direction (WCS)
         target      (cdr (assoc 17 vp-data)) ; view target (WCS)
         twist       (cdr (assoc 51 vp-data)) ; view twist angle
@@ -262,28 +262,28 @@
   )
 
   ;; Rows = view coordinate system axes expressed in WCS  ->  WCS to OCS
-  (setq wcs-to-ocs (list (trans '(1.0 0.0 0.0) view-dir 0 T) 
+  (setq wcs-to-ocs (list (trans '(1.0 0.0 0.0) view-dir 0 T)
                          (trans '(0.0 1.0 0.0) view-dir 0 T)
                          (trans '(0.0 0.0 1.0) view-dir 0 T)
                    )
   )
 
   ;; Rotation around the line of sight (view twist)
-  (setq twist-rotation (list (list (cos twist) (- (sin twist)) 0.0) 
+  (setq twist-rotation (list (list (cos twist) (- (sin twist)) 0.0)
                              (list (sin twist) (cos twist) 0.0)
                              '(0.0 0.0 1.0)
                        )
   )
 
   ;; Linear part : rotation + uniform scale
-  (setq linear (mapcar '(lambda (row) (vp2ps:vxs row scale)) 
+  (setq linear (mapcar '(lambda (row) (vp2ps:vxs row scale))
                        (vp2ps:mxm twist-rotation wcs-to-ocs)
                )
   )
 
   ;; Translation part
-  (setq offset (mapcar '- 
-                       (list (- (car vp-center) (* scale (car view-center))) 
+  (setq offset (mapcar '-
+                       (list (- (car vp-center) (* scale (car view-center)))
                              (- (cadr vp-center) (* scale (cadr view-center)))
                              0.0
                        )
@@ -292,7 +292,7 @@
   )
 
   ;; Assemble the 4x4 matrix
-  (append (mapcar '(lambda (row delta) (append row (list delta))) linear offset) 
+  (append (mapcar '(lambda (row delta) (append row (list delta))) linear offset)
           (list '(0.0 0.0 0.0 1.0))
   )
 )
@@ -303,12 +303,12 @@
 ;;;   Arguments : vp-data - DXF data of the viewport
 ;;;   Returns   : list of 4 2D points (counter-clockwise)
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:rectangle-points (vp-data / center half-width half-height) 
+(defun vp2ps:rectangle-points (vp-data / center half-width half-height)
   (setq center      (cdr (assoc 10 vp-data))
         half-width  (/ (cdr (assoc 40 vp-data)) 2.0)
         half-height (/ (cdr (assoc 41 vp-data)) 2.0)
   )
-  (list (list (- (car center) half-width) (- (cadr center) half-height)) 
+  (list (list (- (car center) half-width) (- (cadr center) half-height))
         (list (+ (car center) half-width) (- (cadr center) half-height))
         (list (+ (car center) half-width) (+ (cadr center) half-height))
         (list (- (car center) half-width) (+ (cadr center) half-height))
@@ -323,26 +323,26 @@
 ;;;   Arguments : curve-ename - entity name of the curve
 ;;;   Returns   : list of 2D points
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:curve-points (curve-ename / curve-obj start-param end-param points index step bulge) 
+(defun vp2ps:curve-points (curve-ename / curve-obj start-param end-param points index step bulge)
   (setq curve-obj   (vlax-ename->vla-object curve-ename)
         start-param (vlax-curve-getStartParam curve-ename)
         end-param   (vlax-curve-getEndParam curve-ename)
   )
 
-  (if (member (vla-get-ObjectName curve-obj) '("AcDbPolyline" "AcDb2dPolyline")) 
+  (if (member (vla-get-ObjectName curve-obj) '("AcDbPolyline" "AcDb2dPolyline"))
 
     ;; Polyline : one point per straight segment, several per arc segment
-    (progn 
+    (progn
       (setq index 0)
-      (while (< index (fix (+ end-param 0.5))) 
+      (while (< index (fix (+ end-param 0.5)))
         (setq bulge (vla-GetBulge curve-obj index))
-        (if (equal bulge 0.0 1e-10) 
+        (if (equal bulge 0.0 1e-10)
           (setq points (cons (vlax-curve-getPointAtParam curve-ename index) points))
-          (progn 
+          (progn
             (setq step 0)
-            (while (< step *vp2ps:arc-segments*) 
-              (setq points (cons 
-                             (vlax-curve-getPointAtParam 
+            (while (< step *vp2ps:arc-segments*)
+              (setq points (cons
+                             (vlax-curve-getPointAtParam
                                curve-ename
                                (+ index (/ (float step) *vp2ps:arc-segments*))
                              )
@@ -358,14 +358,14 @@
     )
 
     ;; Other curves : regular sampling along the curve parameter
-    (progn 
+    (progn
       (setq step 0)
-      (while (< step *vp2ps:curve-segments*) 
-        (setq points (cons 
-                       (vlax-curve-getPointAtParam 
+      (while (< step *vp2ps:curve-segments*)
+        (setq points (cons
+                       (vlax-curve-getPointAtParam
                          curve-ename
-                         (+ start-param 
-                            (* (- end-param start-param) 
+                         (+ start-param
+                            (* (- end-param start-param)
                                (/ (float step) *vp2ps:curve-segments*)
                             )
                          )
@@ -387,10 +387,10 @@
 ;;;   Arguments : vp-data - DXF data of the viewport
 ;;;   Returns   : list of 2D points
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:boundary-points (vp-data / clip-ename) 
+(defun vp2ps:boundary-points (vp-data / clip-ename)
   (setq clip-ename (cdr (assoc 340 vp-data)))
-  (if 
-    (and clip-ename 
+  (if
+    (and clip-ename
          (= 65536 (logand 65536 (cdr (assoc 90 vp-data)))) ; non-rect clipping on
          (entget clip-ename)
     )
@@ -405,8 +405,8 @@
 ;;;   Arguments : vp-data - DXF data of the viewport
 ;;;   Returns   : list of upper-case layer names
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:vp-frozen-layers (vp-data) 
-  (mapcar '(lambda (pair) (strcase (cdr (assoc 2 (entget (cdr pair)))))) 
+(defun vp2ps:vp-frozen-layers (vp-data)
+  (mapcar '(lambda (pair) (strcase (cdr (assoc 2 (entget (cdr pair))))))
           (vl-remove-if-not '(lambda (pair) (= 341 (car pair))) vp-data)
   )
 )
@@ -425,16 +425,16 @@
 ;;;               min-point / max-point are nil for unbounded objects
 ;;;               (XLINE, RAY) or objects without extents.
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:collect-model-objects (doc / result min-point max-point status) 
-  (vlax-for obj (vla-get-ModelSpace doc) 
-    (setq status (vl-catch-all-apply 'vla-GetBoundingBox 
+(defun vp2ps:collect-model-objects (doc / result min-point max-point status)
+  (vlax-for obj (vla-get-ModelSpace doc)
+    (setq status (vl-catch-all-apply 'vla-GetBoundingBox
                                      (list obj 'min-point 'max-point)
                  )
     )
-    (setq result (cons 
-                   (if (vl-catch-all-error-p status) 
+    (setq result (cons
+                   (if (vl-catch-all-error-p status)
                      (list obj nil nil)
-                     (list obj 
+                     (list obj
                            (vlax-safearray->list min-point)
                            (vlax-safearray->list max-point)
                      )
@@ -455,9 +455,9 @@
 ;;;               vp-frozen    - list of layers frozen in the viewport
 ;;;   Returns   : T if visible, nil otherwise
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:layer-visible-p (doc layer-name vp-frozen / layer) 
+(defun vp2ps:layer-visible-p (doc layer-name vp-frozen / layer)
   (setq layer (vl-catch-all-apply 'vla-Item (list (vla-get-Layers doc) layer-name)))
-  (and (not (vl-catch-all-error-p layer)) 
+  (and (not (vl-catch-all-error-p layer))
        (= (vla-get-LayerOn layer) :vlax-true)
        (= (vla-get-Freeze layer) :vlax-false)
        (not (member (strcase layer-name) vp-frozen))
@@ -476,26 +476,26 @@
 ;;;               allow-unbounded - T to include XLINE and RAY objects
 ;;;   Returns   : list of VLA objects
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:select-visible-objects (doc cache matrix bounds vp-frozen allow-unbounded / result obj paper-extents) 
-  (foreach item cache 
+(defun vp2ps:select-visible-objects (doc cache matrix bounds vp-frozen allow-unbounded / result obj paper-extents)
+  (foreach item cache
     (setq obj (car item))
-    (if (vp2ps:layer-visible-p doc (vla-get-Layer obj) vp-frozen) 
-      (cond 
+    (if (vp2ps:layer-visible-p doc (vla-get-Layer obj) vp-frozen)
+      (cond
         ;; Bounded object : compare its paper space extents
         ((cadr item)
-         (setq paper-extents (vp2ps:points-extents 
-                               (mapcar '(lambda (corner) (vp2ps:transform-point matrix corner)) 
+         (setq paper-extents (vp2ps:points-extents
+                               (mapcar '(lambda (corner) (vp2ps:transform-point matrix corner))
                                        (vp2ps:box-corners (cadr item) (caddr item))
                                )
                              )
          )
-         (if (vp2ps:extents-overlap-p paper-extents bounds) 
+         (if (vp2ps:extents-overlap-p paper-extents bounds)
            (setq result (cons obj result))
          )
         )
 
         ;; Unbounded object : only kept when the result will be clipped
-        ((and allow-unbounded 
+        ((and allow-unbounded
               (member (vla-get-ObjectName obj) '("AcDbXline" "AcDbRay"))
          )
          (setq result (cons obj result))
@@ -518,9 +518,9 @@
 ;;;               property - property name (quoted symbol)
 ;;;   Returns   : property value, or nil if unavailable
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:get-property (obj property / value) 
-  (if (vlax-property-available-p obj property) 
-    (progn 
+(defun vp2ps:get-property (obj property / value)
+  (if (vlax-property-available-p obj property)
+    (progn
       (setq value (vl-catch-all-apply 'vlax-get (list obj property)))
       (if (vl-catch-all-error-p value) nil value)
     )
@@ -537,14 +537,14 @@
 ;;;               owner   - target block / layout block (VLA)
 ;;;   Returns   : list of the new VLA objects
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:copy-objects (doc objects owner / copies single-copy) 
+(defun vp2ps:copy-objects (doc objects owner / copies single-copy)
   (setq copies (vl-catch-all-apply 'vlax-invoke (list doc 'CopyObjects objects owner)))
-  (if (vl-catch-all-error-p copies) 
-    (progn 
+  (if (vl-catch-all-error-p copies)
+    (progn
       (setq copies nil)
-      (foreach obj objects 
+      (foreach obj objects
         (setq single-copy (vl-catch-all-apply 'vlax-invoke (list doc 'CopyObjects (list obj) owner)))
-        (if (not (vl-catch-all-error-p single-copy)) 
+        (if (not (vl-catch-all-error-p single-copy))
           (setq copies (append copies single-copy))
         )
       )
@@ -561,9 +561,9 @@
 ;;;   Returns   : (measurement scale-factor text-height), or nil if the
 ;;;               object is not a dimension
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:dimension-state (obj) 
-  (if (wcmatch (vla-get-ObjectName obj) "AcDb*Dimension*") 
-    (list (vp2ps:get-property obj 'Measurement) 
+(defun vp2ps:dimension-state (obj)
+  (if (wcmatch (vla-get-ObjectName obj) "AcDb*Dimension*")
+    (list (vp2ps:get-property obj 'Measurement)
           (vp2ps:get-property obj 'ScaleFactor)
           (vp2ps:get-property obj 'TextHeight)
     )
@@ -581,9 +581,9 @@
 ;;;               scale  - viewport scale
 ;;;   Returns   : nothing meaningful
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:restore-dimension (obj before scale / measure-before factor-before height-before measure-after factor-after 
+(defun vp2ps:restore-dimension (obj before scale / measure-before factor-before height-before measure-after factor-after
                                 height-after linear-factor
-                               ) 
+                               )
   (setq measure-before (car before)
         factor-before  (cadr before)
         height-before  (caddr before)
@@ -593,21 +593,21 @@
   )
 
   ;; Keep the displayed measurement value
-  (if 
-    (and measure-before 
+  (if
+    (and measure-before
          measure-after
          (not (equal measure-after 0.0 1e-12))
          (not (equal measure-before measure-after 1e-9))
          (setq linear-factor (vp2ps:get-property obj 'LinearScaleFactor))
     )
-    (vl-catch-all-apply 'vlax-put 
+    (vl-catch-all-apply 'vlax-put
                         (list obj 'LinearScaleFactor (* linear-factor (/ measure-before measure-after)))
     )
   )
 
   ;; Keep the visual size of text and arrows
-  (if 
-    (and factor-before 
+  (if
+    (and factor-before
          factor-after
          height-before
          height-after
@@ -629,16 +629,16 @@
 ;;;               adjust-ltscale - T when PSLTSCALE = 0
 ;;;   Returns   : nothing meaningful
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:transform-copies (copies tmatrix scale adjust-ltscale / dim-state current-ltscale) 
-  (foreach obj copies 
+(defun vp2ps:transform-copies (copies tmatrix scale adjust-ltscale / dim-state current-ltscale)
+  (foreach obj copies
     (setq dim-state (vp2ps:dimension-state obj))
 
     ;; Geometric transformation (model -> paper)
     (vl-catch-all-apply 'vla-TransformBy (list obj tmatrix))
 
     ;; With PSLTSCALE = 0, dashes were scaled by the viewport : keep them
-    (if 
-      (and adjust-ltscale 
+    (if
+      (and adjust-ltscale
            (setq current-ltscale (vp2ps:get-property obj 'LinetypeScale))
       )
       (vl-catch-all-apply 'vlax-put (list obj 'LinetypeScale (* current-ltscale scale)))
@@ -661,7 +661,7 @@
 ;;;               width  - minimum number of characters
 ;;;   Returns   : string (e.g. 7, 3 -> "007")
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:pad-number (number width / text) 
+(defun vp2ps:pad-number (number width / text)
   (setq text (itoa number))
   (while (< (strlen text) width) (setq text (strcat "0" text)))
   text
@@ -673,10 +673,10 @@
 ;;;   Arguments : none
 ;;;   Returns   : string
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:unique-block-name (/ index name) 
+(defun vp2ps:unique-block-name (/ index name)
   (setq index 1)
-  (while 
-    (tblsearch "BLOCK" 
+  (while
+    (tblsearch "BLOCK"
                (setq name (strcat *vp2ps:block-prefix* (vp2ps:pad-number index 3)))
     )
     (setq index (1+ index))
@@ -691,10 +691,10 @@
 ;;;   Arguments : points - list of 2D points (paper space)
 ;;;   Returns   : entity name of the polyline
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:make-temp-polyline (points) 
-  (entmakex 
-    (append 
-      (list '(0 . "LWPOLYLINE") 
+(defun vp2ps:make-temp-polyline (points)
+  (entmakex
+    (append
+      (list '(0 . "LWPOLYLINE")
             '(100 . "AcDbEntity")
             '(8 . "0")
             (cons 410 (getvar "CTAB"))
@@ -715,7 +715,7 @@
 ;;;               points    - boundary points (paper space)
 ;;;   Returns   : nothing meaningful
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:clip-reference (block-ref points / boundary) 
+(defun vp2ps:clip-reference (block-ref points / boundary)
   (setq boundary (vp2ps:make-temp-polyline points))
   (command "_.XCLIP" (vlax-vla-object->ename block-ref) "" "_New" "_Select" boundary)
   (while (> (getvar "CMDACTIVE") 0) (command ""))
@@ -736,18 +736,18 @@
 ;;;               points         - viewport boundary (paper space)
 ;;;   Returns   : number of objects recreated
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:build-clipped-result (doc paper-space objects tmatrix scale adjust-ltscale points / block-name block-def 
+(defun vp2ps:build-clipped-result (doc paper-space objects tmatrix scale adjust-ltscale points / block-name block-def
                                    copies block-ref
-                                  ) 
+                                  )
   (setq block-name (vp2ps:unique-block-name)
         block-def  (vla-Add (vla-get-Blocks doc) (vlax-3d-point 0.0 0.0 0.0) block-name)
         copies     (vp2ps:copy-objects doc objects block-def)
   )
 
-  (if copies 
-    (progn 
+  (if copies
+    (progn
       (vp2ps:transform-copies copies tmatrix scale adjust-ltscale)
-      (setq block-ref (vla-InsertBlock paper-space 
+      (setq block-ref (vla-InsertBlock paper-space
                                        (vlax-3d-point 0.0 0.0 0.0)
                                        block-name
                                        1.0
@@ -773,7 +773,7 @@
 ;;;   Arguments : same as vp2ps:build-clipped-result, without points
 ;;;   Returns   : number of objects recreated
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:build-unclipped-result (doc paper-space objects tmatrix scale adjust-ltscale / copies) 
+(defun vp2ps:build-unclipped-result (doc paper-space objects tmatrix scale adjust-ltscale / copies)
   (setq copies (vp2ps:copy-objects doc objects paper-space))
   (vp2ps:transform-copies copies tmatrix scale adjust-ltscale)
   (length copies)
@@ -791,13 +791,13 @@
 ;;;               layer-name - layer name
 ;;;   Returns   : nothing meaningful
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:unlock-layer (doc layer-name / layer) 
+(defun vp2ps:unlock-layer (doc layer-name / layer)
   (setq layer (vl-catch-all-apply 'vla-Item (list (vla-get-Layers doc) layer-name)))
-  (if 
-    (and (not (vl-catch-all-error-p layer)) 
+  (if
+    (and (not (vl-catch-all-error-p layer))
          (= (vla-get-Lock layer) :vlax-true)
     )
-    (progn 
+    (progn
       (vla-put-Lock layer :vlax-false)
       (setq *vp2ps:relocked* (cons layer *vp2ps:relocked*))
     )
@@ -810,8 +810,8 @@
 ;;;   Arguments : none
 ;;;   Returns   : nothing meaningful
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:relock-layers () 
-  (foreach layer *vp2ps:relocked* 
+(defun vp2ps:relock-layers ()
+  (foreach layer *vp2ps:relocked*
     (vl-catch-all-apply 'vla-put-Lock (list layer :vlax-true))
   )
   (setq *vp2ps:relocked* nil)
@@ -831,14 +831,14 @@
 ;;;               vp-data   - DXF data of the viewport
 ;;;   Returns   : nothing meaningful
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:delete-viewport (doc vp-ename vp-data / clip-ename) 
+(defun vp2ps:delete-viewport (doc vp-ename vp-data / clip-ename)
   (setq clip-ename (cdr (assoc 340 vp-data)))
 
   (vp2ps:unlock-layer doc (cdr (assoc 8 vp-data)))
   (if (entget vp-ename) (entdel vp-ename))
 
-  (if (and clip-ename (entget clip-ename)) 
-    (progn 
+  (if (and clip-ename (entget clip-ename))
+    (progn
       (vp2ps:unlock-layer doc (cdr (assoc 8 (entget clip-ename))))
       (entdel clip-ename)
     )
@@ -851,8 +851,8 @@
 ;;;   Arguments : scale - viewport scale
 ;;;   Returns   : string
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:format-scale (scale) 
-  (if (<= scale 1.0) 
+(defun vp2ps:format-scale (scale)
+  (if (<= scale 1.0)
     (strcat "1:" (rtos (/ 1.0 scale) 2 4))
     (strcat (rtos scale 2 4) ":1")
   )
@@ -871,17 +871,17 @@
 ;;;               number         - viewport number (for messages)
 ;;;   Returns   : number of objects recreated, or nil if skipped
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:process-viewport (doc paper-space cache vp-ename mode adjust-ltscale number / vp-data scale matrix tmatrix 
+(defun vp2ps:process-viewport (doc paper-space cache vp-ename mode adjust-ltscale number / vp-data scale matrix tmatrix
                                points bounds vp-frozen objects count
-                              ) 
+                              )
   (setq vp-data (entget vp-ename))
 
-  (if (vp2ps:perspective-p vp-data) 
+  (if (vp2ps:perspective-p vp-data)
 
     ;; Perspective views cannot be reproduced with a linear transformation
-    (progn 
-      (princ 
-        (strcat "\n  Fenetre " 
+    (progn
+      (princ
+        (strcat "\n  Fenetre "
                 (itoa number)
                 " : vue en perspective, ignoree (non supprimee)."
         )
@@ -889,10 +889,10 @@
       nil
     )
 
-    (progn 
-      (if (not (vp2ps:plan-view-p vp-data)) 
-        (princ 
-          (strcat "\n  Fenetre " 
+    (progn
+      (if (not (vp2ps:plan-view-p vp-data))
+        (princ
+          (strcat "\n  Fenetre "
                   (itoa number)
                   " : vue 3D, les objets gardent leur profondeur (utiliser FLATTEN)."
           )
@@ -909,7 +909,7 @@
       )
 
       ;; Objects visible through the viewport
-      (setq objects (vp2ps:select-visible-objects 
+      (setq objects (vp2ps:select-visible-objects
                       doc
                       cache
                       matrix
@@ -920,7 +920,7 @@
       )
 
       ;; Recreate them in paper space
-      (setq count (cond 
+      (setq count (cond
                     ((null objects) 0)
                     ((= mode "Clip")
                      (vp2ps:build-clipped-result doc paper-space objects tmatrix scale adjust-ltscale points)
@@ -934,8 +934,8 @@
       ;; Remove the source viewport
       (vp2ps:delete-viewport doc vp-ename vp-data)
 
-      (princ 
-        (strcat "\n  Fenetre " 
+      (princ
+        (strcat "\n  Fenetre "
                 (itoa number)
                 " ("
                 (vp2ps:format-scale scale)
@@ -960,17 +960,17 @@
 ;;;   Arguments : none
 ;;;   Returns   : "Clip" or "Unclipped"
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:ask-mode (/ answer default-keyword) 
+(defun vp2ps:ask-mode (/ answer default-keyword)
   (setq default-keyword (if (= *vp2ps:mode* "Clip") "Decouper" "Libre"))
   (initget "Decouper Libre")
-  (setq answer (getkword 
-                 (strcat "\nMode de resultat [Decouper/Libre] <" 
+  (setq answer (getkword
+                 (strcat "\nMode de resultat [Decouper/Libre] <"
                          default-keyword
                          ">: "
                  )
                )
   )
-  (cond 
+  (cond
     ((= answer "Decouper") (setq *vp2ps:mode* "Clip"))
     ((= answer "Libre") (setq *vp2ps:mode* "Unclipped"))
   )
@@ -984,10 +984,10 @@
 ;;;   Arguments : none
 ;;;   Returns   : selection set, or nil
 ;;; --------------------------------------------------------------------------
-(defun vp2ps:select-viewports () 
+(defun vp2ps:select-viewports ()
   (princ "\nSelectionnez les fenetres a convertir : ")
-  (ssget 
-    (list '(0 . "VIEWPORT") 
+  (ssget
+    (list '(0 . "VIEWPORT")
           (cons 410 (getvar "CTAB"))
           '(-4 . "<NOT")
           '(69 . 1)
@@ -1014,26 +1014,26 @@
 ;; Viewport To Paper Space
 ;; Recreates the model space objects seen through the selected viewports in paper space, then deletes the viewports.
 
-(defun c:Dyl-ViewportToPaperSpace (/ *error* doc paper-space old-cmdecho undo-open mode selection cache adjust-ltscale index result total 
+(defun c:Dyl-ViewportToPaperSpace (/ *error* doc paper-space old-cmdecho undo-open mode selection cache adjust-ltscale index result total
                 processed skipped
-               ) 
+               )
 
   ;; ---- Error handler : restore the drawing state -------------------------
-  (defun *error* (msg) 
+  (defun *error* (msg)
     (vp2ps:relock-layers)
     (if old-cmdecho (setvar "CMDECHO" old-cmdecho))
     (if undo-open (vla-EndUndoMark doc))
-    (if (and msg (not (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*QUIT*"))) 
+    (if (and msg (not (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*QUIT*")))
       (princ (strcat "\nErreur : " msg))
     )
     (princ)
   )
 
   ;; ---- 1. Context validation ----------------------------------------------
-  (if (= 1 (getvar "TILEMODE")) 
+  (if (= 1 (getvar "TILEMODE"))
     (princ "\nVP2PS : lancer la commande depuis un onglet de presentation.")
 
-    (progn 
+    (progn
       (setq doc         (vla-get-ActiveDocument (vlax-get-acad-object))
             old-cmdecho (getvar "CMDECHO")
       )
@@ -1043,10 +1043,10 @@
       ;; ---- 2. User input ----------------------------------------------------
       (setq mode (vp2ps:ask-mode))
 
-      (if (not (setq selection (vp2ps:select-viewports))) 
+      (if (not (setq selection (vp2ps:select-viewports)))
         (princ "\nAucune fenetre selectionnee.")
 
-        (progn 
+        (progn
           (vla-StartUndoMark doc)
           (setq undo-open T)
 
@@ -1064,8 +1064,8 @@
           (if (= mode "Clip") (vp2ps:unlock-layer doc "0"))
 
           ;; ---- 4. Viewport loop ---------------------------------------------
-          (while (< index (sslength selection)) 
-            (setq result (vp2ps:process-viewport 
+          (while (< index (sslength selection))
+            (setq result (vp2ps:process-viewport
                            doc
                            paper-space
                            cache
@@ -1075,7 +1075,7 @@
                            (1+ index)
                          )
             )
-            (if result 
+            (if result
               (setq processed (1+ processed)
                     total     (+ total result)
               )
@@ -1090,15 +1090,15 @@
           (setq undo-open nil)
           (command "_.REGEN")
 
-          (princ 
-            (strcat "\nVP2PS : " 
+          (princ
+            (strcat "\nVP2PS : "
                     (itoa processed)
                     " fenetre(s) convertie(s), "
                     (itoa total)
                     " objet(s) recree(s) a l'echelle 1:1."
             )
           )
-          (if (> skipped 0) 
+          (if (> skipped 0)
             (princ (strcat "\n        " (itoa skipped) " fenetre(s) ignoree(s)."))
           )
         )

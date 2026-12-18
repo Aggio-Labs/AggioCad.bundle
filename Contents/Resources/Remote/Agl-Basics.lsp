@@ -25,16 +25,16 @@
 ;;  step 4 of the split moves it out of the module (HOST_IN_MODULE of Boundary.py); loads
 ;;  before the Dyl- files of the folder, Agl-LayerPhase.lsp reads Phase.csv with them.
 
-(defun Agl:LM:lst->str (lst del) 
-  (if (cdr lst) 
+(defun Agl:LM:lst->str (lst del)
+  (if (cdr lst)
     (strcat (car lst) del (Agl:LM:lst->str (cdr lst) del))
     (car lst)
   )
 )
 
-(defun Agl:LM:str->lst (str del / len lst pos) 
+(defun Agl:LM:str->lst (str del / len lst pos)
   (setq len (1+ (strlen del)))
-  (while (setq pos (vl-string-search del str)) 
+  (while (setq pos (vl-string-search del str))
     (setq lst (cons (substr str 1 pos) lst)
           str (substr str (+ pos len))
     )
@@ -42,28 +42,28 @@
   (reverse (cons str lst))
 )
 
-(defun Agl:LM:sublst (lst idx len / rtn) 
+(defun Agl:LM:sublst (lst idx len / rtn)
   (setq len (if len (min len (- (length lst) idx)) (- (length lst) idx))
         idx (+ idx len)
   )
   (repeat len (setq rtn (cons (nth (setq idx (1- idx)) lst) rtn)))
 )
 
-(defun Agl:LM:csv->lst (str sep pos / s) 
-  (cond 
+(defun Agl:LM:csv->lst (str sep pos / s)
+  (cond
     ((not (setq pos (vl-string-search sep str pos)))
-     (if (wcmatch str "\"*\"") 
+     (if (wcmatch str "\"*\"")
        (list (Agl:LM:csv-replacequotes (substr str 2 (- (strlen str) 2))))
        (list str)
      )
     )
-    ((or (wcmatch (setq s (substr str 1 pos)) "\"*[~\"]") 
+    ((or (wcmatch (setq s (substr str 1 pos)) "\"*[~\"]")
          (and (wcmatch s "~*[~\"]*") (= 1 (logand 1 pos)))
      )
      (Agl:LM:csv->lst str sep (+ pos 2))
     )
     ((wcmatch s "\"*\"")
-     (cons 
+     (cons
        (Agl:LM:csv-replacequotes (substr str 2 (- pos 2)))
        (Agl:LM:csv->lst (substr str (+ pos 2)) sep 0)
      )
@@ -72,9 +72,9 @@
   )
 )
 
-(defun Agl:LM:csv-replacequotes (str / pos) 
+(defun Agl:LM:csv-replacequotes (str / pos)
   (setq pos 0)
-  (while (setq pos (vl-string-search "\"\"" str pos)) 
+  (while (setq pos (vl-string-search "\"\"" str pos))
     (setq str (vl-string-subst "\"" "\"\"" str pos)
           pos (1+ pos)
     )
@@ -82,18 +82,18 @@
   str
 )
 
-(defun Agl:LM:lst->csv (lst sep) 
-  (if (cdr lst) 
+(defun Agl:LM:lst->csv (lst sep)
+  (if (cdr lst)
     (strcat (Agl:LM:csv-addquotes (car lst) sep) sep (Agl:LM:lst->csv (cdr lst) sep))
     (Agl:LM:csv-addquotes (car lst) sep)
   )
 )
 
-(defun Agl:LM:csv-addquotes (str sep / pos) 
-  (cond 
+(defun Agl:LM:csv-addquotes (str sep / pos)
+  (cond
     ((wcmatch str (strcat "*[`" sep "\"]*"))
      (setq pos 0)
-     (while (setq pos (vl-string-position 34 str pos)) 
+     (while (setq pos (vl-string-position 34 str pos))
        (setq str (vl-string-subst "\"\"" "\"" str pos)
              pos (+ pos 2)
        )
@@ -104,9 +104,9 @@
   )
 )
 
-(defun Agl:LM:writecsv (lst csv / des sep) 
-  (if (setq des (open csv "w")) 
-    (progn 
+(defun Agl:LM:writecsv (lst csv / des sep)
+  (if (setq des (open csv "w"))
+    (progn
       (setq sep (cond ((vl-registry-read "HKEY_CURRENT_USER\\Control Panel\\International" "sList")) (",")))
       (foreach row lst (write-line (Agl:LM:lst->csv row sep) des))
       (close des)
@@ -115,23 +115,23 @@
   )
 )
 
-(defun Agl:LM:ss->ent (ss / i l) 
-  (if ss 
-    (repeat (setq i (sslength ss)) 
+(defun Agl:LM:ss->ent (ss / i l)
+  (if ss
+    (repeat (setq i (sslength ss))
       (setq l (cons (ssname ss (setq i (1- i))) l))
     )
   )
 )
 
-(defun Agl:LM:browseforfolder (msg dir bit / err fld pth shl slf) 
-  (setq err (vl-catch-all-apply 
-              (function 
-                (lambda (/ app hwd) 
-                  (if 
+(defun Agl:LM:browseforfolder (msg dir bit / err fld pth shl slf)
+  (setq err (vl-catch-all-apply
+              (function
+                (lambda (/ app hwd)
+                  (if
                     (setq app (vlax-get-acad-object)
                           shl (vla-getinterfaceobject app "shell.application")
                           hwd (vl-catch-all-apply 'vla-get-hwnd (list app))
-                          fld (vlax-invoke-method shl 
+                          fld (vlax-invoke-method shl
                                                   'browseforfolder
                                                   (if (vl-catch-all-error-p hwd) 0 hwd)
                                                   msg
@@ -141,7 +141,7 @@
                     )
                     (setq slf (vlax-get-property fld 'self)
                           pth (vlax-get-property slf 'path)
-                          pth (vl-string-right-trim "\\" 
+                          pth (vl-string-right-trim "\\"
                                                     (vl-string-translate "/" "\\" pth)
                               )
                     )
@@ -153,7 +153,7 @@
   (if slf (vlax-release-object slf))
   (if fld (vlax-release-object fld))
   (if shl (vlax-release-object shl))
-  (if (vl-catch-all-error-p err) 
+  (if (vl-catch-all-error-p err)
     (prompt (vl-catch-all-error-message err))
     pth
   )

@@ -51,14 +51,14 @@
 </div>
 <h2>Program Description</h2>
 <p>This program enables the user to copy the formatting from a selected source field to multiple 'destination' fields in a drawing.</p>
-<p>Upon issuing the command syntax <span class="fixw">MFF</span> at the AutoCAD command-line, the user is prompted to select 
-                an annotation object (Text, MText, Attribute, Multileader, Dimension) containing a field expression with formatting applied. 
+<p>Upon issuing the command syntax <span class="fixw">MFF</span> at the AutoCAD command-line, the user is prompted to select
+                an annotation object (Text, MText, Attribute, Multileader, Dimension) containing a field expression with formatting applied.
                 If the selected object contains more than one field expression, the first field expression containing field formatting will
                 be used by the program.</p>
-<p>The user may then apply the formatting extracted from the source field to multiple selected destination fields in the 
+<p>The user may then apply the formatting extracted from the source field to multiple selected destination fields in the
                 drawing.</p>
-<p>The program is also compatible with nested fields and fields with no formatting applied. If a nested field has 
-                formatting applied, this formatting will be replaced by the formatting extracted from the source field expression; however, 
+<p>The program is also compatible with nested fields and fields with no formatting applied. If a nested field has
+                formatting applied, this formatting will be replaced by the formatting extracted from the source field expression; however,
                 only <u>primary</u> fields which contain no formatting will have new formatting applied - this program is designed to not
                 add field formatting to <u>nested</u> fields which did not previously contain formatting (for example, to ensure that no precision
                 is lost for formula fields summing a set of object property fields).</p>

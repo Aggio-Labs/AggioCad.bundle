@@ -52,13 +52,13 @@
 <h2>Program Description</h2>
 <p>This program enables the user to quickly remove multiple blocks from a drawing.</p>
 <p>After invoking the program with the command <span class="fixw">delblocks</span> at the
-                AutoCAD command-line, the user is prompted to select a block to delete. At this prompt, 
+                AutoCAD command-line, the user is prompted to select a block to delete. At this prompt,
                 the user may either select a block reference from the drawing, type <span class="fixw">N</span>
                 to choose a block by name, or exit the program by typing <span class="fixw">E</span> or by dismissing
                 the prompt.</p>
-<p>By opting to choose a block by name, the user is presented with a simple dialog interface 
+<p>By opting to choose a block by name, the user is presented with a simple dialog interface
                 consisting of a list box and filter. The dialog provides a list of all standard &amp;
-                dynamic blocks defined in the active drawing, excluding anonymous blocks and xrefs. 
+                dynamic blocks defined in the active drawing, excluding anonymous blocks and xrefs.
                 From this list, the user may select multiple blocks to be deleted from the active drawing.</p>
 <p>Upon the user selecting a block from the drawing or selecting one or more block names from
                 the dialog, the program will delete all primary &amp; nested references of the blocks from all
@@ -66,10 +66,10 @@
 <p>The user will be informed at the command-line of those blocks successfully deleted by the program,
                 and those blocks that the program was unable to remove.</p>
 <p>The program also defines the function <span class="fixw">LM:deleteblocks</span> so that users
-                who wish to remove multiple blocks from several drawings in a batch processing operation may bypass 
-                the dialog and call this function with a VLA Document Object and a list of block names (case-insensitive) 
-                from a Script or another LISP application. This function is also compatible with ObjectDBX and 
-                hence may be utilised in conjunction with my 
+                who wish to remove multiple blocks from several drawings in a batch processing operation may bypass
+                the dialog and call this function with a VLA Document Object and a list of block names (case-insensitive)
+                from a Script or another LISP application. This function is also compatible with ObjectDBX and
+                hence may be utilised in conjunction with my
                 <a href="https://lee-mac.com/odbxbase.html" target="_blank" title="ObjectDBX Wrapper">ObjectDBX Wrapper</a> function.</p>
 <div class="cent">
 <h2>Preview</h2>

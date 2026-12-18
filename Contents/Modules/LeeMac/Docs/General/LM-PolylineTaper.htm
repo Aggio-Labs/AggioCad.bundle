@@ -50,22 +50,22 @@
 </table>
 </div>
 <h2>Program Description</h2>
-<p>This program allows the user to apply a tapered width across all vertices of a selected polyline or 
+<p>This program allows the user to apply a tapered width across all vertices of a selected polyline or
                 multiple polylines in a selection.</p>
-<p>Upon issuing the command syntax <span class="fixw">ptaper</span> at the AutoCAD command-line, the user 
+<p>Upon issuing the command syntax <span class="fixw">ptaper</span> at the AutoCAD command-line, the user
                 may specify a starting width and an ending width for the taper. At these prompts, the last entered value
                 in the current drawing session will be offered as a default option which may be selected by pressing
                 <span class="fixw">ENTER</span> at the prompt.</p>
 <p>The program will then continuously prompt the user to select a 2D polyline (LWPolyline) to which to
                 apply the taper. Following a valid selection, the program will modify the selected polyline such that
-                the polyline segment width at the first vertex is equal to the specified starting width, and the 
+                the polyline segment width at the first vertex is equal to the specified starting width, and the
                 segment width at the final vertex is equal to the specified ending width, with the segment width
                 increasing uniformly along all vertices of the polyline.</p>
 <p>At this prompt, the program also offers the user a <span class="fixw">Multiple</span> option, which,
                 when activated, will allow the user to select multiple 2D polylines using any standard selection method
-                (window, crossing, polygon, fence, group etc.) and, following a valid selection, will proceed to apply 
+                (window, crossing, polygon, fence, group etc.) and, following a valid selection, will proceed to apply
                 the taper simultaneously to all polylines in the selection.</p>
-<p>The user may exit the program by pressing <span class="fixw">ENTER</span>, typing <span class="fixw">X</span>, 
+<p>The user may exit the program by pressing <span class="fixw">ENTER</span>, typing <span class="fixw">X</span>,
                 or right-clicking at the selection prompt.</p>
 <p>The taper direction may be reversed by either reversing the relevant polyline prior to using
                 this program (using the <span class="fixw">Reverse</span> option of the <span class="fixw">PEDIT</span>

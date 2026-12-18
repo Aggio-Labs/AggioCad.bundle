@@ -22,21 +22,21 @@
 
 ;; Toggles the prefix *val of its caller, a Pst-Dimension* command (its local), on the
 ;; text of the dimension picked.
-(defun Dyl:UtilDimText (/ *ent:nam *ent:prp *ent:str *new) 
+(defun Dyl:UtilDimText (/ *ent:nam *ent:prp *ent:str *new)
   (setq *ent:nam (entsel "\nSelect dimension:"))
   (setq *ent:prp (entget (car *ent:nam)))
   (setq *ent:str (cdr (assoc 1 *ent:prp)))
-  (if (= nil (wcmatch *ent:str (strcat "*" *val "*"))) 
-    (progn 
-      (if (= T (wcmatch *ent:str "*<>*")) 
-        (progn 
+  (if (= nil (wcmatch *ent:str (strcat "*" *val "*")))
+    (progn
+      (if (= T (wcmatch *ent:str "*<>*"))
+        (progn
           (setq *new (vl-string-subst (strcat *val "<>") "<>" *ent:str))
           (setq *ent:prp (subst (cons 1 *new) (assoc 1 *ent:prp) *ent:prp))
           (entmod *ent:prp)
         )
-        (progn 
-          (if (= T (wcmatch *ent:str "")) 
-            (progn 
+        (progn
+          (if (= T (wcmatch *ent:str ""))
+            (progn
               (setq *new (strcat *val "<>"))
               (setq *ent:prp (subst (cons 1 *new) (assoc 1 *ent:prp) *ent:prp))
               (entmod *ent:prp)
@@ -45,14 +45,14 @@
         )
       )
     )
-    (progn 
-      (if (= *ent:str (strcat *val "<>")) 
-        (progn 
+    (progn
+      (if (= *ent:str (strcat *val "<>"))
+        (progn
           (setq *new "")
           (setq *ent:prp (subst (cons 1 *new) (assoc 1 *ent:prp) *ent:prp))
           (entmod *ent:prp)
         )
-        (progn 
+        (progn
           (setq *new (vl-string-subst "<>" (strcat *val "<>") *ent:str))
           (setq *ent:prp (subst (cons 1 *new) (assoc 1 *ent:prp) *ent:prp))
           (entmod *ent:prp)
@@ -82,7 +82,7 @@
 ;; Dimension Text Plus-Minus
 ;; Toggles the plus-minus prefix on the text of the selected dimension.
 
-(defun c:Pst-DimensionTextPlusMinus (/ *typ *val) 
+(defun c:Pst-DimensionTextPlusMinus (/ *typ *val)
   (setq *typ "prefix"
         *val "± "
   )
@@ -102,7 +102,7 @@
 ;; Dimension Text Maximum
 ;; Toggles the max. prefix on the text of the selected dimension.
 
-(defun c:Pst-DimensionTextMaximum (/ *typ *val) 
+(defun c:Pst-DimensionTextMaximum (/ *typ *val)
   (setq *typ "prefix"
         *val "max. "
   )
@@ -112,7 +112,7 @@
 ;; Dimension Text Minimum
 ;; Toggles the min. prefix on the text of the selected dimension.
 
-(defun c:Pst-DimensionTextMinimum (/ *typ *val) 
+(defun c:Pst-DimensionTextMinimum (/ *typ *val)
   (setq *typ "prefix"
         *val "min. "
   )
@@ -122,7 +122,7 @@
 ;; Dimension Text Typical
 ;; Toggles the (TYP) suffix on the text of the selected dimension.
 
-(defun c:Pst-DimensionTextTypical (/ *typ *val) 
+(defun c:Pst-DimensionTextTypical (/ *typ *val)
   (setq *typ "sufix"
         *val " (TYP)"
   )
@@ -132,7 +132,7 @@
 ;; Dimension Text OB
 ;; Toggles the (OB) suffix on the text of the selected dimension.
 
-(defun c:Pst-DimensionTextOB (/ *typ *val) 
+(defun c:Pst-DimensionTextOB (/ *typ *val)
   (setq *typ "sufix"
         *val " (OB)"
   )
@@ -142,7 +142,7 @@
 ;; Dimension Text OL
 ;; Toggles the (OL) suffix on the text of the selected dimension.
 
-(defun c:Pst-DimensionTextOL (/ *typ *val) 
+(defun c:Pst-DimensionTextOL (/ *typ *val)
   (setq *typ "sufix"
         *val " (OL)"
   )

@@ -25,16 +25,16 @@
 ;;  The host has its own copy, under Agl:LM: (Remote\Agl-Basics.lsp, until it leaves the
 ;;  module): a module function is never called by the host.
 
-(defun Remote>>LM:lst->str (lst del) 
-  (if (cdr lst) 
+(defun Remote>>LM:lst->str (lst del)
+  (if (cdr lst)
     (strcat (car lst) del (Remote>>LM:lst->str (cdr lst) del))
     (car lst)
   )
 )
 
-(defun Remote>>LM:str->lst (str del / len lst pos) 
+(defun Remote>>LM:str->lst (str del / len lst pos)
   (setq len (1+ (strlen del)))
-  (while (setq pos (vl-string-search del str)) 
+  (while (setq pos (vl-string-search del str))
     (setq lst (cons (substr str 1 pos) lst)
           str (substr str (+ pos len))
     )
@@ -42,21 +42,21 @@
   (reverse (cons str lst))
 )
 
-(defun Remote>>LM:csv->lst (str sep pos / s) 
-  (cond 
+(defun Remote>>LM:csv->lst (str sep pos / s)
+  (cond
     ((not (setq pos (vl-string-search sep str pos)))
-     (if (wcmatch str "\"*\"") 
+     (if (wcmatch str "\"*\"")
        (list (Remote>>LM:csv-replacequotes (substr str 2 (- (strlen str) 2))))
        (list str)
      )
     )
-    ((or (wcmatch (setq s (substr str 1 pos)) "\"*[~\"]") 
+    ((or (wcmatch (setq s (substr str 1 pos)) "\"*[~\"]")
          (and (wcmatch s "~*[~\"]*") (= 1 (logand 1 pos)))
      )
      (Remote>>LM:csv->lst str sep (+ pos 2))
     )
     ((wcmatch s "\"*\"")
-     (cons 
+     (cons
        (Remote>>LM:csv-replacequotes (substr str 2 (- pos 2)))
        (Remote>>LM:csv->lst (substr str (+ pos 2)) sep 0)
      )
@@ -65,9 +65,9 @@
   )
 )
 
-(defun Remote>>LM:csv-replacequotes (str / pos) 
+(defun Remote>>LM:csv-replacequotes (str / pos)
   (setq pos 0)
-  (while (setq pos (vl-string-search "\"\"" str pos)) 
+  (while (setq pos (vl-string-search "\"\"" str pos))
     (setq str (vl-string-subst "\"" "\"\"" str pos)
           pos (1+ pos)
     )

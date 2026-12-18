@@ -1,16 +1,16 @@
 ;; Dyl-RemoteSub - All available Dynalisp remote subfunctions
 ;; Copyright (C) 2023  Samuel Martineau
-;; 
+;;
 ;; This program is free software: you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation, either version 3 of the License, or
 ;; (at your option) any later version.
-;; 
+;;
 ;; This program is distributed in the hope that it will be useful,
 ;; but WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
-;; 
+;;
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
@@ -25,10 +25,10 @@
 ;;  Arguments: *dir - directory path (with trailing separator), *fle - file name
 ;;  Result stored in global *lst
 
-(defun Remote>>Agl:fle->Lst (*dir *fle / *id *row) 
+(defun Remote>>Agl:fle->Lst (*dir *fle / *id *row)
   (setq *id (open (strcat *dir *fle) "r"))
   (setq *lst '())
-  (while (setq *row (read-line *id)) 
+  (while (setq *row (read-line *id))
     (setq *lst (cons *row *lst))
   )
   (setq *lst (reverse *lst))
@@ -42,12 +42,12 @@
 ;;  first 6 fields of each row as a list (list of lists)
 ;;  Arguments: *dir - directory path (with trailing separator), *fle - file name
 
-(defun Remote>>Agl:Lst->Lol (*dir *fle / *id *lst *row *col) 
+(defun Remote>>Agl:Lst->Lol (*dir *fle / *id *lst *row *col)
   (setq *id (open (strcat *dir *fle) "r"))
-  (while (setq *row (read-line *id)) 
-    (progn 
+  (while (setq *row (read-line *id))
+    (progn
       (setq *lst (Remote>>Agl:Sep->Lst *row))
-      (setq *col (list (nth 0 *lst) 
+      (setq *col (list (nth 0 *lst)
                        (nth 1 *lst)
                        (nth 2 *lst)
                        (nth 3 *lst)
@@ -68,16 +68,16 @@
 ;;  Argument: *row - string to split
 ;;  Returns the list of strings
 
-(defun Remote>>Agl:Sep->Lst (*row / *chr *ctr *lst *wrd) 
+(defun Remote>>Agl:Sep->Lst (*row / *chr *ctr *lst *wrd)
   (setq *ctr 1)
   (setq *lst '())
   (setq *wrd "")
-  (while (<= *ctr (strlen *row)) 
+  (while (<= *ctr (strlen *row))
     (setq *chr (substr *row *ctr 1))
-    (if (not (wcmatch *chr "\"")) 
-      (if (not (wcmatch *chr ";,:,\\,|,/,`,")) 
+    (if (not (wcmatch *chr "\""))
+      (if (not (wcmatch *chr ";,:,\\,|,/,`,"))
         (setq *wrd (strcat *wrd *chr))
-        (progn 
+        (progn
           (setq *lst (cons *wrd *lst))
           (setq *wrd "")
         )
@@ -93,14 +93,14 @@
 ;;  Requires global *lst to be set
 ;;  Result stored in global *str
 
-(defun Remote>>Agl:Lst->CmaStr (/ *ctr) 
+(defun Remote>>Agl:Lst->CmaStr (/ *ctr)
   (setq *ctr 0)
   (setq *str "")
-  (while (< *ctr (length *lst)) 
+  (while (< *ctr (length *lst))
     (setq *str (strcat *str (nth *ctr *lst) ","))
     (setq *ctr (+ 1 *ctr))
   )
-  (if (> (strlen *str) 0) 
+  (if (> (strlen *str) 0)
     (setq *str (substr *str 1 (1- (strlen *str))))
   )
   (princ)
@@ -110,8 +110,8 @@
 ;;  Copy a file as a .txt file in the same directory
 ;;  Requires globals *dir and *fle to be set
 
-(defun Remote>>Agl:FleCopyAsTxt () 
-  (vl-file-copy 
+(defun Remote>>Agl:FleCopyAsTxt ()
+  (vl-file-copy
     (strcat *dir "\\" *fle)
     (strcat *dir "\\" (vl-filename-base *fle) ".txt")
   )
@@ -123,8 +123,8 @@
 ;;  Copy a file from one directory to another
 ;;  Requires globals *dir:in, *dir:out and *fle to be set
 
-(defun Remote>>Agl:FleCopyTo () 
-  (vl-file-copy 
+(defun Remote>>Agl:FleCopyTo ()
+  (vl-file-copy
     (strcat *dir:in "\\" *fle)
     (strcat *dir:out "\\" *fle)
   )

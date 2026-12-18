@@ -1,16 +1,16 @@
 ;; LayerMake - Make layers from CSV files
 ;; Copyright (C) 2023  Samuel Martineau
-;; 
+;;
 ;; This program is free software: you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation, either version 3 of the License, or
 ;; (at your option) any later version.
-;; 
+;;
 ;; This program is distributed in the hope that it will be useful,
 ;; but WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
-;; 
+;;
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ;;
@@ -242,7 +242,7 @@
 
 
 
-  (foreach z *nwl 
+  (foreach z *nwl
 
     ;; default reset value
     (setq *lyr       (car z)
@@ -252,8 +252,8 @@
     )
 
     ;; Thickness assigmenet befor group override (color will be changed unless MinorColor is selected):
-    (if (not (wcmatch *lyr "?-Elev*")) 
-      (progn 
+    (if (not (wcmatch *lyr "?-Elev*"))
+      (progn
         (if (wcmatch *lyr "*Gcvr*,*Deck*") (setq *col "189"))
       )
     )
@@ -262,8 +262,8 @@
 
     ;;  Group override:
     (setq *id (substr *col 1 2))
-    (if (= "DesignatorColor" *cop) 
-      (progn 
+    (if (= "DesignatorColor" *cop)
+      (progn
         (if (wcmatch *lyr "A*") (setq *col (vl-string-subst "02" *id *col)))
         (if (wcmatch *lyr "S*") (setq *col (vl-string-subst "10" *id *col)))
         (if (wcmatch *lyr "M*") (setq *col (vl-string-subst "18" *id *col)))
@@ -274,9 +274,9 @@
         (if (wcmatch *lyr "P*") (setq *col (vl-string-subst "18" *id *col)))
       )
     )
-    (if (= "MajorColor" *cop) 
-      (progn 
-        (if (wcmatch *lyr "?-*") 
+    (if (= "MajorColor" *cop)
+      (progn
+        (if (wcmatch *lyr "?-*")
           (setq *exp (substr *lyr 3 4))
           (setq *exp (substr *lyr 4 4))
         )
@@ -285,7 +285,7 @@
         ;;  Hot Water, safety and healt systems:
         (if (wcmatch *exp "Mdgs,Alrm,Hwtr,Stem,Smok,Fume,Fire") (setq *col (vl-string-subst "02" *id *col)))
         ;;  Telecom, media and sound components:
-        (if (wcmatch *exp "Catv,Auxl,Data,Bell,Clok,Cctv,Comm,Soun,Nurs,Intc") 
+        (if (wcmatch *exp "Catv,Auxl,Data,Bell,Clok,Cctv,Comm,Soun,Nurs,Intc")
           (setq *col (vl-string-subst "24" *id *col))
         )
         ;;  Opening and transportation components:
@@ -293,8 +293,8 @@
         ;;  Design and graphical components:
         (if (wcmatch *exp "Crpt,Mill,Tile,Fnsh,Furn,Cswk") (setq *col (vl-string-subst "18" *id *col)))
         ;;  Space defining and structural components:
-        (if 
-          (wcmatch *exp 
+        (if
+          (wcmatch *exp
                    "
                       Bldg,
                       Clng,
@@ -318,19 +318,19 @@
         ;;  Graphical, Design and suggested components:
         (if (wcmatch *exp "Afld,Brdg,Tral,Pvmt,Road,Prkg,Rail") (setq *col (vl-string-subst "18" *id *col)))
         ;;  Electrical alimentation and appliances:
-        (if (wcmatch *exp "Cabl,Ener,Exhs,Ngas,Powr,Pvmd,Ltng,Lite,Elht,Rcov,Glyc,Fuel,") 
+        (if (wcmatch *exp "Cabl,Ener,Exhs,Ngas,Powr,Pvmd,Ltng,Lite,Elht,Rcov,Glyc,Fuel,")
           (setq *col (vl-string-subst "04" *id *col))
         )
         ;;  Cold Water and sanitary components:
-        (if (wcmatch *exp "Chan,Dfld,Swlk,Wetl,Wway,Rivr,Watr,Sswr,Strm,Irrg,Cndw,Cwtr,Domw,") 
+        (if (wcmatch *exp "Chan,Dfld,Swlk,Wetl,Wway,Rivr,Watr,Sswr,Strm,Irrg,Cndw,Cwtr,Domw,")
           (setq *col (vl-string-subst "16" *id *col))
         )
         ;;  Air and ventilation components:
         (if (wcmatch *exp "Rair,Hvac,Mkup,Rair") (setq *col (vl-string-subst "06" *id *col)))
       )
     )
-    (if (= "StackColor" *cop) 
-      (progn 
+    (if (= "StackColor" *cop)
+      (progn
         (if (wcmatch *lyr "*0001*") (setq *col (vl-string-subst "02" *id *col)))
         (if (wcmatch *lyr "*0002*") (setq *col (vl-string-subst "06" *id *col)))
         (if (wcmatch *lyr "*0003*") (setq *col (vl-string-subst "10" *id *col)))
@@ -343,8 +343,8 @@
         (if (wcmatch *lyr "*0010*") (setq *col (vl-string-subst "14" *id *col)))
       )
     )
-    (if (= "PhaseColor" *cop) 
-      (progn 
+    (if (= "PhaseColor" *cop)
+      (progn
         (if (wcmatch *lyr "*-E") (setq *col (vl-string-subst "20" *id *col)))
         (if (wcmatch *lyr "*-D") (setq *col (vl-string-subst "02" *id *col)))
         (if (wcmatch *lyr "*-N") (setq *col (vl-string-subst "16" *id *col)))
@@ -352,8 +352,8 @@
     )
 
     ;;  Always the same color:
-    (if (wcmatch *lyr "?-Elev*") 
-      (progn 
+    (if (wcmatch *lyr "?-Elev*")
+      (progn
         (if (wcmatch *lyr "*Main*") (setq *col "042"))
         (if (wcmatch *lyr "*Sect*") (setq *col "223"))
         (if (wcmatch *lyr "*Otln*") (setq *col "004"))
@@ -362,8 +362,8 @@
         (if (wcmatch *lyr "*Opng*") (setq *col "121"))
 
 
-        (if (wcmatch *lyr "*Bgrd*") 
-          (progn 
+        (if (wcmatch *lyr "*Bgrd*")
+          (progn
             (if (wcmatch *lyr "*0001*") (setq *col "061"))
             (if (wcmatch *lyr "*0002*") (setq *col "101"))
             (if (wcmatch *lyr "*0003*") (setq *col "141"))
@@ -371,8 +371,8 @@
             (if (wcmatch *lyr "*0005*") (setq *lyr "Delete"))
           )
         )
-        (if (wcmatch *lyr "*Mcut*") 
-          (cond 
+        (if (wcmatch *lyr "*Mcut*")
+          (cond
             ((wcmatch *lyr "*0001*") (setq *col "020"))
             ((wcmatch *lyr "*0002*") (setq *col "060"))
             ((wcmatch *lyr "*0003*") (setq *col "100"))
@@ -396,7 +396,7 @@
     (if (wcmatch *lyr "*Text*,*Data*") (setq *col "041"))
     (if (wcmatch *lyr "*Scrn*,*Grph*") (setq *col "008"))
     (if (wcmatch *lyr "*Exst*") (setq *col "009"))
-    (if (wcmatch *lyr "*Redl*") 
+    (if (wcmatch *lyr "*Redl*")
       (setq *col       "255,0,0"
             *truecolor "Yes"
       )
@@ -416,7 +416,7 @@
 
 
     ;; Default line weight attribution based on layer color:
-    (cond 
+    (cond
       ((wcmatch *col "##0") (setq *lw "0.13"))
       ((wcmatch *col "##1") (setq *lw "0.18"))
       ((wcmatch *col "##2") (setq *lw "0.25"))
@@ -441,8 +441,8 @@
     (if (wcmatch *lyr "*Phn2*") (setq *lt "Phantom2"))
     (if (wcmatch *lyr "*Grid*") (setq *lt "Center2"))
     (if (wcmatch *lyr "*Labl*,*Tags*") (setq *lt "Phantom"))
-    (if (wcmatch *lyr "?-Elev*") 
-      (progn 
+    (if (wcmatch *lyr "?-Elev*")
+      (progn
         (if (wcmatch *lyr "*Jnts*") (setq *lt "ACAD_ISO10W100"))
         (if (wcmatch *lyr "*Jntc*") (setq *lt "ACAD_ISO12W100"))
         (if (wcmatch *lyr "*Jnte*") (setq *lt "ACAD_ISO14W100"))
@@ -453,7 +453,7 @@
 
 
 
-    (if (wcmatch *lyr "*Redl*") 
+    (if (wcmatch *lyr "*Redl*")
       (setq *col       "255,0,0"
             *truecolor "Yes"
       )
@@ -539,12 +539,12 @@
 )
 ;; "Yes" when a string of the lists of strings *lol matches the pattern *pat, else "No"
 ;; (given back at the end: the result of the loop is a list, never "Yes"):
-(defun Local>>getMatching (*pat *lol / *trd) 
+(defun Local>>getMatching (*pat *lol / *trd)
   (setq *trd "No")
-  (mapcar 
-    (function 
-      (lambda (x) 
-        (mapcar 
+  (mapcar
+    (function
+      (lambda (x)
+        (mapcar
           '(lambda (s) (if (wcmatch s *pat) (setq *trd "Yes")))
           x
         )
@@ -559,10 +559,10 @@
   ;; Read CSV  -  Lee Mac
   ;; Parses a CSV file into a matrix list of cell values.
   ;; csv - [str] filename of CSV file to read
-(defun Local>>LM:readcsv (csv / des lst sep str) 
-  (if (setq des (open csv "r")) 
-    (progn 
-      (while (setq str (read-line des)) 
+(defun Local>>LM:readcsv (csv / des lst sep str)
+  (if (setq des (open csv "r"))
+    (progn
+      (while (setq str (read-line des))
         (if (not sep)
           (setq sep (cond ((vl-string-search ";" str) ";") ((vl-string-search "\t" str) "\t") (","))))
         (setq lst (cons (Local>>LM:csv->lst str sep 0) lst))
@@ -578,21 +578,21 @@
   ;; str - [str] string read from CSV file
   ;; sep - [str] CSV separator token
   ;; pos - [int] initial position index (always zero)
-(defun Local>>LM:csv->lst (str sep pos / s) 
-  (cond 
+(defun Local>>LM:csv->lst (str sep pos / s)
+  (cond
     ((not (setq pos (vl-string-search sep str pos)))
-     (if (wcmatch str "\"*\"") 
+     (if (wcmatch str "\"*\"")
        (list (Remote>>LM:csv-replacequotes (substr str 2 (- (strlen str) 2))))
        (list str)
      )
     )
-    ((or (wcmatch (setq s (substr str 1 pos)) "\"*[~\"]") 
+    ((or (wcmatch (setq s (substr str 1 pos)) "\"*[~\"]")
          (and (wcmatch s "~*[~\"]*") (= 1 (logand 1 pos)))
      )
      (Local>>LM:csv->lst str sep (+ pos 2))
     )
     ((wcmatch s "\"*\"")
-     (cons 
+     (cons
        (Remote>>LM:csv-replacequotes (substr str 2 (- pos 2)))
        (Local>>LM:csv->lst (substr str (+ pos 2)) sep 0)
      )
@@ -605,8 +605,8 @@
   ;; Concatenates each string in a supplied list, separated by a given delimiter
   ;; lst - [lst] List of strings to concatenate
   ;; del - [str] Delimiter string to separate each item
-(defun Local>>LM:lst->str (lst del) 
-  (if (cdr lst) 
+(defun Local>>LM:lst->str (lst del)
+  (if (cdr lst)
     (strcat (car lst) del (Local>>LM:lst->str (cdr lst) del))
     (car lst)
   )
@@ -615,18 +615,18 @@
 
   ;; ACI -> RGB  -  Lee Mac
   ;; Args: c - [int] ACI (AutoCAD Colour Index) Colour (1<=c<=255)
-(defun Local>>LM:ACI->RGB (c / o r) 
-  (if (setq o (vla-getinterfaceobject (Local>>LM:acapp) (strcat "autocad.accmcolor." (substr (getvar 'acadver) 1 2)))) 
-    (progn 
-      (setq r (vl-catch-all-apply 
-                '(lambda () 
+(defun Local>>LM:ACI->RGB (c / o r)
+  (if (setq o (vla-getinterfaceobject (Local>>LM:acapp) (strcat "autocad.accmcolor." (substr (getvar 'acadver) 1 2))))
+    (progn
+      (setq r (vl-catch-all-apply
+                '(lambda ()
                    (vla-put-colorindex o c)
                    (list (vla-get-red o) (vla-get-green o) (vla-get-blue o))
                  )
               )
       )
       (vlax-release-object o)
-      (if (vl-catch-all-error-p r) 
+      (if (vl-catch-all-error-p r)
         (prompt (strcat "\nError: " (vl-catch-all-error-message r)))
         r
       )
@@ -636,7 +636,7 @@
 
   ;; Application Object  -  Lee Mac
   ;; Returns the VLA Application Object
-(defun Local>>LM:acapp nil 
+(defun Local>>LM:acapp nil
   (eval (list 'defun 'Local>>LM:acapp 'nil (vlax-get-acad-object)))
   (Local>>LM:acapp)
 )
@@ -658,7 +658,7 @@
 ;; Make Basic Drawing Layers
 ;; Creates the basic drawing layers from the Dynalisp CSV layer list.
 
-(defun c:Pst-MakeBasicDrawingLayers (/ *dir *lst *typ) 
+(defun c:Pst-MakeBasicDrawingLayers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
         *lst '("Dyl\\Drawing\\Basic.csv")
@@ -669,7 +669,7 @@
 ;; Make Architectural Elevation Layers
 ;; Creates the architectural elevation, equipment and annotation layers from the CSV layer lists.
 
-(defun c:Pst-MakeArchitecturalElevationLayers (/ *dir *lst *typ) 
+(defun c:Pst-MakeArchitecturalElevationLayers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
         *lst '("Architecture\\A-Elevation.csv" "Architecture\\A-Anno.csv")
@@ -680,7 +680,7 @@
 ;; Make Architectural Section Layers
 ;; Creates the architectural section, equipment and annotation layers from the CSV layer lists.
 
-(defun c:Pst-MakeArchitecturalSectionLayers (/ *dir *lst *typ) 
+(defun c:Pst-MakeArchitecturalSectionLayers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
         *lst '("Architecture\\A-Elevation.csv" "Architecture\\A-Anno.csv")
@@ -691,7 +691,7 @@
 ;; Make Architectural Detail Layers
 ;; Creates the architectural detail, equipment and annotation layers from the CSV layer lists.
 
-(defun c:Pst-MakeArchitecturalDetailLayers (/ *dir *lst *typ) 
+(defun c:Pst-MakeArchitecturalDetailLayers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
         *lst '("Architecture\\A-Detail.csv" "Architecture\\A-Anno.csv")
@@ -702,7 +702,7 @@
 ;; Make Architectural Floor Plan Layers
 ;; Creates the architectural floor plan, equipment and annotation layers from the CSV layer lists.
 
-(defun c:Pst-MakeArchitecturalFloorPlanLayers (/ *dir *lst *typ) 
+(defun c:Pst-MakeArchitecturalFloorPlanLayers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
         *lst '("Dyl\\Model\\Floor.csv" "Architecture\\A-Anno.csv")
@@ -713,7 +713,7 @@
 ;; Make Architectural Roof Plan Layers
 ;; Creates the architectural roof plan, equipment and annotation layers from the CSV layer lists.
 
-(defun c:Pst-MakeArchitecturalRoofPlanLayers (/ *dir *lst *typ) 
+(defun c:Pst-MakeArchitecturalRoofPlanLayers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
         *lst '("Architecture\\A-Roof.csv" "Architecture\\A-Anno.csv")
@@ -724,7 +724,7 @@
 ;; Make Architectural Ceiling Plan Layers
 ;; Creates the architectural ceiling plan, floor, equipment and annotation layers from the CSV layer lists.
 
-(defun c:Pst-MakeArchitecturalCeilingPlanLayers (/ *dir *lst *typ) 
+(defun c:Pst-MakeArchitecturalCeilingPlanLayers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
         *lst '("Architecture\\A-Ceiling.csv" "Architecture\\A-Anno.csv")
@@ -735,7 +735,7 @@
 ;; Make Architectural Furniture Plan Layers
 ;; Creates the architectural furniture plan, floor and annotation layers from the CSV layer lists.
 
-(defun c:Pst-MakeArchitecturalFurniturePlanLayers (/ *dir *lst *typ) 
+(defun c:Pst-MakeArchitecturalFurniturePlanLayers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
         *lst '("Dyl\\Model\\Furniture.csv" "Dyl\\Model\\Floor.csv" "Architecture\\A-Anno.csv")
@@ -746,7 +746,7 @@
 ;; Make NCS Level 1 Layers
 ;; Creates the NCS level 1 layers of every discipline from the CSV layer lists.
 
-(defun c:Pst-MakeNCSLevel1Layers (/ *dir *lst *typ) 
+(defun c:Pst-MakeNCSLevel1Layers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
         *lst '("NCSv5\\1\\Architectural.csv" "NCSv5\\1\\Civil.csv" "NCSv5\\1\\Interior.csv" "NCSv5\\1\\Landscape.csv" "NCSv5\\1\\Structural.csv" "NCSv5\\1\\Plumbing.csv" "NCSv5\\1\\Electrical.csv" "NCSv5\\1\\Mechanical.csv")
@@ -757,7 +757,7 @@
 ;; Make NCS Level 2 Layers
 ;; Creates the NCS level 2 layers of every discipline from the CSV layer lists.
 
-(defun c:Pst-MakeNCSLevel2Layers (/ *dir *lst *typ) 
+(defun c:Pst-MakeNCSLevel2Layers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
         *lst '("NCSv5\\2\\Architectural.csv" "NCSv5\\2\\Civil.csv" "NCSv5\\2\\Interior.csv" "NCSv5\\2\\Landscape.csv" "NCSv5\\2\\Structural.csv" "NCSv5\\2\\Plumbing.csv" "NCSv5\\2\\Electrical.csv" "NCSv5\\2\\Mechanical.csv")
@@ -768,7 +768,7 @@
 ;; Make NCS Level 3 Layers
 ;; Creates the NCS level 3 layers of every discipline from the CSV layer lists.
 
-(defun c:Pst-MakeNCSLevel3Layers (/ *dir *lst *typ) 
+(defun c:Pst-MakeNCSLevel3Layers (/ *dir *lst *typ)
   (setq *typ "Csv"
         *dir nil
         *lst '("NCSv5\\3\\Architectural.csv" "NCSv5\\3\\Civil.csv" "NCSv5\\2\\Interior.csv" "NCSv5\\3\\Landscape.csv" "NCSv5\\3\\Structural.csv" "NCSv5\\2\\Plumbing.csv" "NCSv5\\3\\Electrical.csv" "NCSv5\\3\\Mechanical.csv")

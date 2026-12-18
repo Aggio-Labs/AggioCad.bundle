@@ -57,12 +57,12 @@
                 position, orientation &amp; rotation of the resulting textbox is automatically updated following modification to the associated
                 Text or MText object.</p>
 <p>The user may create an associative textbox by issuing the <span class="fixw">tbox</span> command at the AutoCAD command-line.
-                Upon calling the program, the user is prompted to specify an Offset Factor for the textbox, and indicate the shape of the 
+                Upon calling the program, the user is prompted to specify an Offset Factor for the textbox, and indicate the shape of the
                 textbox to be created.</p>
-<p>The Offset Factor controls the dimensions of the textbox relative to the size of the associated annotation object and is 
+<p>The Offset Factor controls the dimensions of the textbox relative to the size of the associated annotation object and is
                 a function of the text height. To provide an example, specifying an Offset Factor of <span class="fixw">0.35</span> will result
                 in a textbox which is offset from the text object by <span class="fixw">0.35</span> multiplied by the text height of the object.</p>
-<p>Upon entering a valid Offset Factor, the user may choose from four types of textbox: Circle, Rectangle, Slot, or Filleted Rectangle. 
+<p>Upon entering a valid Offset Factor, the user may choose from four types of textbox: Circle, Rectangle, Slot, or Filleted Rectangle.
                 The circular textbox will have diameter equal to the length of the diagonal of the rectangular textbox. The Slot textbox will have
                 dimensions equal to the rectangular textbox, however, the vertical edges (relative to the text object) will be semi-circular.
                 The Filleted Rectangle textbox will also have dimensions equal to the rectangular textbox, but all four corners will be filleted
@@ -75,21 +75,21 @@
                 at the AutoCAD command-line. When called, the user is prompted to select either a text or textbox object to remove the
                 associativity between the pair. At this prompt the user also has the option to remove associativity from all textboxes in the
                 drawing.</p>
-<p>Note that this program will only remove the associative nature of the textbox - the user may subsequently delete the text or 
+<p>Note that this program will only remove the associative nature of the textbox - the user may subsequently delete the text or
                 textbox object if required.</p>
 <h3>Associative Behaviour</h3>
-<p>The program utilises a combination of Object Reactors &amp; Command Reactors to monitor modification events to either the 
+<p>The program utilises a combination of Object Reactors &amp; Command Reactors to monitor modification events to either the
                 annotation object or surrounding textbox and will update either object accordingly.</p>
 <p>If the annotation object (Text or MText) is modified, the surrounding textbox will be automatically updated to reflect
                 the modifications.</p>
 <p>If the textbox is modified, the program will automatically revert all modifications applied to the textbox so as to
                 retain the correct size &amp; position relative to the associated annotation object.</p>
-<p>If the annotation object is copied, the associative textbox will also be copied and will form a new pair of associative 
+<p>If the annotation object is copied, the associative textbox will also be copied and will form a new pair of associative
                 text &amp; textbox objects.</p>
 <p>If either annotation object or textbox are erased during the drawing session, the textbox associativity will not be
-                lost until the drawing is closed. This enables the user to retain textbox associativity following an undo of the 
+                lost until the drawing is closed. This enables the user to retain textbox associativity following an undo of the
                 erase operation.</p>
-<p>All associative data is stored within the Extended Entity Data (xData) of both the annotation object and associated 
+<p>All associative data is stored within the Extended Entity Data (xData) of both the annotation object and associated
                 textbox object. This xData is removed upon using the <span class="fixw">rtbox</span> command on a text &amp; textbox pair.</p>
 <p>The use of xData enables the retention of textbox associativity between drawing sessions by rebuilding the required
                 reactors based on the available xData when the program is loaded.</p>

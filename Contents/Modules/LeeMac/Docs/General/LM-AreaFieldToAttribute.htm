@@ -52,7 +52,7 @@
 </div>
 <h2>Program Description</h2>
 <p>This program allows a user to populate a selected attribute with a Field Expression referencing the area, or sum of areas, of one or more objects.</p>
-<p>Upon issuing the command syntax <span class="fixw">A2A</span> the user is prompted to make a selection of objects for which to retrieve the area; 
+<p>Upon issuing the command syntax <span class="fixw">A2A</span> the user is prompted to make a selection of objects for which to retrieve the area;
                 if more than one object is selected, the cumulative area for all objects will be displayed by the resultant Field Expression.</p>
 <p>Following object selection, the user is then prompted to select either an attributed block or an attribute in which to house the Field Expression.
                 If the user directly selects an attribute, the attribute value will be populated with the Field Expression; if the user selects an attributed
@@ -63,17 +63,17 @@
                 selection of an attributed block containing an attribute with a matching tag name.</p>
 <p>The Field will display the sum of the areas of the selected objects, formatted using the Field formatting code specified at the top of the program.</p>
 <h2>Area Format</h2>
-<p>The field formatting code indicated at the top of the program source code (line 25) may be altered to display 
+<p>The field formatting code indicated at the top of the program source code (line 25) may be altered to display
                 the area in a desired format:</p>
 <div class="code"><pre><span class="brkt">(</span><span class="func">setq</span> fmt <span class="str">"%lu6%qf1"</span> <span class="cmt">;; Field Formatting</span></pre></div>
 <p>To determine the correct formatting code to be used, perform the following steps:</p>
 <div class="spacedbullets">
 <ul>
-<li>Type <span class="fixw">FIELD</span> at the AutoCAD command-line and press 
+<li>Type <span class="fixw">FIELD</span> at the AutoCAD command-line and press
                         <span class="fixw">ENTER</span> to open the Field dialog.</li>
 <li>Select <span class="fixw">Objects</span> from the 'Field Category' drop-down menu.</li>
 <li>Select <span class="fixw">Object</span> from the 'Field Names' section.</li>
-<li>Select an object (with area) from the drawing by clicking the object selection button 
+<li>Select an object (with area) from the drawing by clicking the object selection button
                         adjacent to the 'Object Type' box.</li>
 <li>Select the <span class="fixw">Area</span> property from the 'Property' panel.</li>
 <li>Configure the formatting options as desired.</li>
